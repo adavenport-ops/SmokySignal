@@ -263,6 +263,8 @@ test("429 runs the onError hook with the Retry-After", async () => {
   assert.equal(backoff, 3600);
   const lol = r.feeds.find((f) => f.src === "lol")!;
   assert.equal(lol.error_code, "rate_limited");
+  const wait = lol.retry_at! - Date.now();
+  assert.ok(wait > 3_590_000 && wait <= 3_600_000, `retry_at ~1h ahead, got ${wait}`);
 });
 
 test("latency and count are recorded per feed", async () => {

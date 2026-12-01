@@ -61,6 +61,8 @@ type PublicFeedStatus = {
   latency_ms?: number;
   count?: number;
   checked_at?: string;
+  /** 429 Retry-After: the feed is not asked again before this time. */
+  retry_at?: string;
 };
 
 function publicFeeds(rec: FeedStatusRecord | null): {
@@ -82,6 +84,7 @@ function publicFeeds(rec: FeedStatusRecord | null): {
     if (f.error_code) out.error_code = f.error_code;
     if (typeof f.latency_ms === "number") out.latency_ms = f.latency_ms;
     if (typeof f.count === "number") out.count = f.count;
+    if (typeof f.retry_at === "number") out.retry_at = new Date(f.retry_at).toISOString();
     if (typeof f.at === "number") out.checked_at = new Date(f.at).toISOString();
     feeds[src] = out;
     if (fresh && f.status === "ok") anyRegionalOk = true;
