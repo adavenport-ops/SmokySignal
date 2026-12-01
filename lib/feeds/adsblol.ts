@@ -12,8 +12,10 @@
 // feeder 7,200/day. Over quota returns 429 with Retry-After.
 //
 // That quota, not the tick cadence, sets how often we ask: see
-// lib/feed-budget.ts. Per-hex queries cost one metered request per hex,
-// so the single regional circle is the cheapest shape.
+// lib/feed-budget.ts. A comma-separated hex list (/v2/icao/a,b,c) costs
+// one metered request for the whole list (measured 2026-11-30 up to 1,000
+// hexes), so tracking by tail costs the same as the circle: see
+// docs/adr/ADR-multi-state-tracking.md and lib/feeds/hex-list.ts.
 //
 // Envelope field is `ac`; `now` is epoch milliseconds.
 
