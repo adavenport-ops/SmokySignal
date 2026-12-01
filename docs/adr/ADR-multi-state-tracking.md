@@ -18,11 +18,14 @@ of transponder codes instead, and what that costs.
 
 ## Measurements (2026-11-30, 21:20 to 21:40 PT, from a residential IP)
 
-All read-only GETs with the SmokySignal User-Agent. Probe:
-`npm run feeds:check -- --hex 60,300` (`scripts/feeds-live-check.ts`).
-The pool is the 224 hexes in `lib/seed.ts` plus `data/gov-aircraft/{wa,or,id}.json`,
-padded with hexes from the live regional circle (and, above 377, synthetic
-codes) so answers are not empty at night.
+All read-only GETs with the SmokySignal User-Agent. The 60- and 300-hex
+rows come from the committed probe, `npm run feeds:check -- --hex 60,300`
+(`scripts/feeds-live-check.ts`): its pool is the registry hexes in
+`lib/seed.ts` and `data/gov-aircraft/{wa,or,id}.json` (224 unique), padded
+with hexes from the live regional circle so answers are not empty at night.
+The 600, 1,000 and 1,200 rows were one-off manual GETs with that pool
+padded further with synthetic codes; `--hex 600 --batch 600` repeats the
+600 case with the probe.
 
 ### Multi-hex endpoints
 
@@ -74,21 +77,30 @@ A mix, chosen per feed:
 3. **adsb.fi carries the national list every tick.** It has no daily cap, so
    the cost is wall time: requests go out one after another, 1 s apart.
 4. **adsb.lol switches from the circle to the list** once a second state is
-   live. On the anonymous quota a single list keeps today's 192 s interval;
-   two lists double it. It stays the cross-check, not the primary.
+   live, with no circle of its own. On the anonymous quota a single list
+   then keeps today's 192 s interval; two lists double it. It stays the
+   cross-check, not the primary. (Lists of 1,000 would halve adsb.lol's
+   request count; one batch size for both feeds is kept until a key makes
+   the quota matter less.)
 
 ### Request budget per tick (30 s cadence)
 
-From `hexTickPlan()` in `lib/feeds/hex-list.ts` (tested):
+Request counts and intervals from `hexTickPlan()` in `lib/feeds/hex-list.ts`
+(tested), lists of 500 on both feeds. adsb.fi wall time is estimated as
+`(requests - 1) x 1 s spacing + about 0.4 s` for the last answer, from the
+latencies above. The 60-tail row is today: WA is covered by the circle on
+adsb.fi, and the adsb.lol column assumes it has dropped its circle for one
+list (decision 4); with a circle and a list it would be 2 requests a tick,
+384 s unkeyed.
 
 | Tails tracked | adsb.fi requests/tick | adsb.fi wall time | adsb.fi req/day | adsb.lol lists | adsb.lol interval, unkeyed / adhoc / feeder |
 |---|---|---|---|---|---|
 | 60 (WA today) | circle only: 1 | 0.4 s | 2,880 | 1 | 192 s / 96 s / 14 s |
 | 300 (WA, OR, ID and a few more) | 1 + 1 | 1.4 s | 5,760 | 1 | 192 s / 96 s / 14 s |
-| 1,500 (national estimate, research section 2) | 1 + 3 | 3.6 s | 11,520 | 3 (or 2 at 1,000 per list) | 576 s / 288 s / 40 s |
+| 1,500 (national estimate, research section 2) | 1 + 3 | 3.4 s | 11,520 | 3 | 576 s / 288 s / 40 s |
 
 The adsb.fi wall time fits inside the 10 s `UPSTREAM_BUDGET_MS` in
-`lib/adsb.ts`. A list that grows past about 3,000 tails (7 requests, 7 s)
+`lib/adsb.ts`. A list that grows past about 3,000 tails (7 requests, about 6.4 s)
 would need the list spread across ticks or a feeder arrangement with
 adsb.fi.
 

@@ -8,7 +8,7 @@
 // The limit is the request line, not a documented batch size: adsb.fi's
 // nginx answered 414 at 1,200 hexes (8.4 KB URL) and 200 at 600 (4.2 KB);
 // adsb.lol answered 200 at 1,000 (7 KB). A list costs one request against
-// either feed's limit, whatever its length (adsb.lol's ratelimit-remaining
+// either feed's limit, whatever its length (adsb.lol's x-ratelimit-remaining
 // fell by one per call at 1, 60, 300, 600 and 1,000 hexes).
 
 import type { ProviderLimit } from "../feed-budget";
@@ -16,7 +16,10 @@ import { minIntervalS } from "../feed-budget";
 
 export type HexFeed = "fi" | "lol";
 
-/** Hexes per request. 500 keeps the adsb.fi URL near 3.6 KB, well under its 414. */
+/**
+ * Hexes per request, both feeds. 500 keeps the URL near 3.6 KB, well under
+ * adsb.fi's 414. adsb.lol took 1,000 in one list; one size keeps the plan simple.
+ */
 export const HEX_BATCH = 500;
 
 const HEX_BASE: Record<HexFeed, string> = {
