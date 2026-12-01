@@ -7,6 +7,7 @@ import {
   EARCON_SPEECH_GAP_MS,
   earconDurationMs,
   earconForPushTitle,
+  pushReadbackText,
   earconSchedule,
   planSpokenAlert,
 } from "./earcon-core";
@@ -64,6 +65,10 @@ test("push titles: takeoffs get the rising tone, down or clear the falling one",
   assert.equal(earconForPushTitle("Smokey’s down."), "clear");
   assert.equal(earconForPushTitle("All clear."), "clear");
   assert.equal(earconForPushTitle("Smokey 4 landed."), "clear");
+  // B24 titles: rider zone labels and names after "·" never set the tone.
+  assert.equal(earconForPushTitle("Smokey 4 up · 3 mi from Clear Lake"), "up");
+  assert.equal(earconForPushTitle("Smokey 4 up · 3 mi from Down"), "up");
+  assert.equal(earconForPushTitle("Smokey up · Landed Gentry"), "up");
   assert.equal(earconForPushTitle(undefined), "up");
   assert.equal(earconForPushTitle("Downtown pass"), "up");
 });
@@ -90,4 +95,15 @@ test("preview labels follow the brand rules", () => {
     assert.ok(!/[!]/.test(l));
     assert.ok(/^[A-Za-z ]+$/.test(l));
   }
+});
+
+test("pushReadbackText: separator as a pause, miles spelled out", () => {
+  assert.equal(
+    pushReadbackText("Smokey 4 up · 6 mi from Home", "I-5 near Fife. 2,600 ft."),
+    "Smokey 4 up, 6 miles from Home. I-5 near Fife. 2,600 ft.",
+  );
+  assert.equal(pushReadbackText("Smokey 4 up · under 1 mi from Home", ""), "Smokey 4 up, under 1 mile from Home");
+  assert.equal(pushReadbackText(undefined, "Airborne."), "Airborne.");
+  // "mi" inside a word is left alone.
+  assert.equal(pushReadbackText("Smokey up · Mill Creek", null), "Smokey up, Mill Creek");
 });

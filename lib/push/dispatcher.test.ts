@@ -180,3 +180,31 @@ test("dispatchTakeoff: rolling pool keeps exactly 10 in flight and never more", 
   assert.deepStrictEqual(r, { sent: 35, removed: 0, skipped: 0 });
   assert.equal(peak, 10);
 });
+
+test("dispatchTakeoff: lock-screen copy per rider, one tag per tail, renotify on (B24)", async () => {
+  const anywhere = makeSub("anywhere");
+  const home = makeSub("home");
+  home.prefs = {
+    ...home.prefs,
+    userZones: [{ lat: 47.65, lon: -122.3, radiusNm: 10, label: "Home" }],
+  };
+  const payloads = new Map<string, Record<string, unknown>>();
+  const h = harness([anywhere, home], async (sub, payload) => {
+    payloads.set(sub.endpoint.split("/").pop()!, JSON.parse(String(payload)));
+    return {};
+  });
+  const r = await dispatchTakeoff({ ...ARGS, nickname: "Smokey 3" }, h.deps, OPTS);
+  assert.deepStrictEqual(r, { sent: 2, removed: 0, skipped: 0 });
+  const a = payloads.get("anywhere")!;
+  const b = payloads.get("home")!;
+  assert.equal(a.title, "Smokey 3 up");
+  // 0.05° of latitude = 3 nm = 3.45 mi → "3 mi".
+  assert.equal(b.title, "Smokey 3 up · 3 mi from Home");
+  assert.equal(a.body, b.body);
+  assert.match(String(a.body), /3,500 ft\.$/);
+  for (const p of [a, b]) {
+    assert.equal(p.tag, "smokey-N305DK");
+    assert.equal(p.renotify, true);
+    assert.deepStrictEqual(p.data, { url: "/plane/N305DK", tail: "N305DK", role: "police" });
+  }
+});

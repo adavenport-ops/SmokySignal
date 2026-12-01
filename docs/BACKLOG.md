@@ -27,7 +27,7 @@ exclamation marks, none of the voice-gate words).
 
 ## This week
 
-_Nothing picked yet._
+### B24 · Lock-screen alert copy · 2026-11-30
 
 ## Roadmap
 

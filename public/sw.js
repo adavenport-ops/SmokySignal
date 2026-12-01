@@ -188,7 +188,9 @@ self.addEventListener("push", (event) => {
     icon: "/icons/icon-192.png",
     badge: "/icons/favicon-96.png",
     tag: payload.tag || "smokey",
-    renotify: false,
+    // Same tag replaces the earlier alert for that aircraft; renotify makes
+    // the replacement sound and buzz instead of swapping in silently.
+    renotify: payload.renotify === true && typeof payload.tag === "string",
     data: payload.data || {},
     silent: payload.silent === true,
   };

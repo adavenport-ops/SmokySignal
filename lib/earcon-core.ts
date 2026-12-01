@@ -66,14 +66,32 @@ export function earconSchedule(kind: EarconKind, t0 = 0): ScheduledNote[] {
 }
 
 /**
- * Which tone a pushed alert gets. Pushes are takeoffs today ("Smokey's
- * up.", "SAR run."); a title that says down, landed or clear gets the
- * falling tone so a future landing push needs no change here.
+ * Which tone a pushed alert gets. Pushes are takeoffs today ("Smokey 4
+ * up · 6 mi from Home", "SAR run."); a title that says down, landed or
+ * clear gets the falling tone so a future landing push needs no change
+ * here. Only the lead segment (before the first "·") decides: what follows
+ * is a name or a rider's zone label ("Clear Lake"), never the verb.
  */
 export function earconForPushTitle(title: string | undefined | null): EarconKind {
-  const t = (title ?? "").toLowerCase();
-  if (/\b(clear|down|landed)\b/.test(t)) return "clear";
+  const lead = (title ?? "").split("·")[0]!.toLowerCase();
+  if (/\b(clear|down|landed)\b/.test(lead)) return "clear";
   return "up";
+}
+
+/**
+ * What voice readback says for a push: title then body, the "·" separator
+ * read as a pause and "mi" as "miles" so a synthesizer does not spell it.
+ */
+export function pushReadbackText(
+  title: string | undefined | null,
+  body: string | undefined | null,
+): string {
+  return [title, body]
+    .filter((s): s is string => typeof s === "string" && s.trim() !== "")
+    .join(". ")
+    .replace(/\s*·\s*/g, ", ")
+    .replace(/\b1 mi\b/g, "1 mile")
+    .replace(/\bmi\b/g, "miles");
 }
 
 /**

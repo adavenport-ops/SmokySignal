@@ -26,10 +26,10 @@ import {
 import type { Mission, MissionScope, PoliceUnit, RoleConfidence } from "../types";
 import { effectiveMissions } from "./types";
 import { inWashingtonAirspace, normalizeMission } from "../mission";
+import { alertBase, alertForRider } from "./alert-copy";
 
 /** One alert per tail per 20 minutes, claimed atomically (SET NX EX). */
 export const COOLDOWN_TTL_SECONDS = 20 * 60;
-const MAX_BODY_CHARS = 140;
 /** Push TTL: an alert older than 10 minutes is stale, let the service drop it. */
 const PUSH_TTL_SECONDS = 600;
 
@@ -125,7 +125,10 @@ export async function dispatchTakeoff(
   }
 
   const matchMission = missionForMatching(args);
-  const payload = JSON.stringify(composePayload(args));
+  // Shared copy once; the title's distance is per rider (lib/push/alert-copy.ts).
+  const base = alertBase(args);
+  const payloadFor = (s: StoredSubscription) =>
+    JSON.stringify(alertForRider(base, args, s.prefs.userZones));
   const aircraftZone =
     args.lat != null && args.lon != null
       ? zoneIdForPoint(args.lat, args.lon)
@@ -151,7 +154,7 @@ export async function dispatchTakeoff(
   // takeoffs are one-shot diffs, so a retry path would need its own queue.
   const summary = await sendToSubscriptions(
     targets,
-    payload,
+    payloadFor,
     { ...opts, ttl: PUSH_TTL_SECONDS },
     deps,
   );
@@ -263,69 +266,4 @@ export function insideQuietHours(prefs: AlertPrefs, now: Date = new Date()): boo
   }
   // wrap-around: e.g. 23 → 6
   return hour >= start || hour < end;
-}
-
-type PushPayload = {
-  title: string;
-  body: string;
-  tag: string;
-  data: Record<string, unknown>;
-};
-
-function composePayload(args: DispatchTakeoffArgs): PushPayload {
-  const name = args.nickname ?? args.tail;
-  const altStr = args.alt_ft != null ? `${args.alt_ft.toLocaleString()}'` : "alt unk";
-  const mission = normalizeMission(args.role);
-  let title: string;
-  let body: string;
-  // Only police read "Smokey's up." Every other mission names itself.
-  switch (mission) {
-    case "police":
-      title = "Smokey’s up.";
-      body =
-        args.policeUnit === "wsp"
-          ? trimBody(`${name} watching. ${altStr}.`)
-          : trimBody(`${name} airborne. ${altStr}.`);
-      break;
-    case "federal_le":
-      title = "Federal up.";
-      body = trimBody(`${name} airborne. Not Smokey. ${altStr}.`);
-      break;
-    case "sar":
-      title = "SAR run.";
-      body = trimBody(`${name} on a rescue run.`);
-      break;
-    case "wildfire":
-      title = "Fire run.";
-      body = trimBody(`${name} on a fire run.`);
-      break;
-    case "medevac":
-      title = "Medevac up.";
-      body = trimBody(`${name} on a medical run.`);
-      break;
-    case "survey":
-      title = "Survey up.";
-      body = trimBody(`${name} airborne. ${altStr}.`);
-      break;
-    case "transport":
-      title = "Transport up.";
-      body = trimBody(`${name} airborne. ${altStr}.`);
-      break;
-    case "unknown":
-    default:
-      title = "Unconfirmed bird up.";
-      body = trimBody(`${name} airborne. Not confirmed as Smokey. ${altStr}.`);
-      break;
-  }
-  return {
-    title,
-    body,
-    tag: `smokey-${args.tail}`,
-    data: { url: `/plane/${args.tail}`, tail: args.tail, role: mission },
-  };
-}
-
-function trimBody(s: string): string {
-  if (s.length <= MAX_BODY_CHARS) return s;
-  return s.slice(0, MAX_BODY_CHARS - 1) + "…";
 }

@@ -225,18 +225,19 @@ async function recordStrike(id: string, deps: PushDeps): Promise<boolean> {
 
 /**
  * Fans `payload` out to `targets` with bounded concurrency and an overall
- * deadline. Never throws.
+ * deadline. Never throws. `payload` may be a function of the subscription
+ * when riders get different copy (takeoff titles carry their own distance).
  */
 export async function sendToSubscriptions(
   targets: readonly StoredSubscription[],
-  payload: string,
+  payload: string | ((s: StoredSubscription) => string),
   opts: SendOptions,
   deps: PushDeps = defaultPushDeps,
 ): Promise<SendSummary> {
   const results = await runPool(
     targets,
     opts.concurrency ?? SEND_CONCURRENCY,
-    (s) => sendOne(s, payload, opts, deps),
+    (s) => sendOne(s, typeof payload === "function" ? payload(s) : payload, opts, deps),
     opts.overallDeadlineMs ?? OVERALL_DEADLINE_MS,
   );
   const summary: SendSummary = { sent: 0, removed: 0, skipped: 0 };

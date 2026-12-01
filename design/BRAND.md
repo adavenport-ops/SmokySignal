@@ -73,8 +73,9 @@ Smokey (the bear / the trooper / the plane) + smoke signal (the original beacon-
 
 ### Voice examples
 
-**Push notification — bird went up:**
-> Smokey's up. I-5 northbound at Tukwila. 1,800′.
+**Push notification — bird went up** (title, then body; `lib/push/alert-copy.ts`):
+> Smokey 4 up · 6 mi from Home
+> I-5 near Tukwila. 1,800 ft.
 
 **Push notification — bird stood down:**
 > Air's clean. Back door clear.
