@@ -27,7 +27,7 @@ exclamation marks, none of the voice-gate words).
 
 ## This week
 
-### B24 · Lock-screen alert copy · 2026-11-30
+_Nothing picked yet._
 
 ## Roadmap
 
@@ -38,13 +38,13 @@ current month into full items here and ranks them.
 
 ## Ranked
 
-### B24 · Lock-screen alert copy
-- **Why:** Push is what reaches a locked phone and, on some setups, the helmet. The text should read well on a lock screen and when Siri announces it: who, how far, which road.
+### B30a · adsb.fi circle to the v3 endpoint
+- **Why:** adsb.fi marks `/api/v2/lat/.../dist/...`, the circle every tick uses, as deprecated (README, checked 2026-11-30). Moving before it is switched off keeps the primary feed up.
 - **Size:** S
 - **One weekly run:** yes
-- **Files:** `lib/push/dispatcher.ts`, `lib/push/types.ts`, `public/sw.js`, `lib/push/*.test.ts`
-- **Acceptance:** titles lead with the nickname and distance band ("Smokey 4 up · 6 mi from your zone"); bodies name the nearest corridor when known; updates for the same flight replace the previous notification (same tag, renotify) instead of stacking; tests pin the copy and the tag rules; voice gate passes.
-- **Blog line:** Alerts on a locked phone now say who, how far and which road, and update in place instead of piling up.
+- **Files:** `lib/feeds/adsbfi.ts`, `lib/feeds/adapters.test.ts`, `lib/feeds/fixtures/adsbfi-point.json`
+- **Acceptance:** the circle uses `/api/v3/lat/{lat}/lon/{lon}/dist/{nm}`; the adapter reads the `ac` envelope and millisecond `now` (fixture refreshed from a live v3 answer); `/api/health` shows `feeds.fi` ok after deploy; `npm run feeds:check` matches before and after. See `docs/adr/ADR-multi-state-tracking.md`.
+- **Blog line:** Behind the scenes: the main feed moved to its current endpoint before the old one retires.
 
 ### B45 · "Hey Siri, is Smokey up" Shortcut
 - **Why:** Riders asked for alerts in their coms. Siri works with the phone locked and speaks through the helmet. A Shortcut that fetches our one-line status and speaks it needs no app.
@@ -107,14 +107,6 @@ current month into full items here and ranks them.
 - **Files:** `lib/bots/telegram*`, `docs/bots.md`, a new section on `/help/iphone`
 - **Acceptance:** webhook registered, /start and /stop work on prod, a test alert arrives; help text explains turning on Announce Notifications for Telegram on iPhone and Android Auto; p14 claim for the bot status endpoint.
 - **Blog line:** Want alerts read into your helmet with the phone locked: the Telegram bot does that now.
-
-### B30 · Multi-state spike: track by tail, not by circle
-- **Why:** Feeds are queried as one circle around Washington. Adding states by adding circles multiplies requests. Most feeds can be asked for a list of transponder codes instead, which scales with the registry, not the map.
-- **Size:** S
-- **One weekly run:** yes
-- **Files:** a new `docs/adr/ADR-multi-state-tracking.md`, `scripts/feeds-check.ts`
-- **Acceptance:** for adsb.fi, adsb.lol and airplanes.live, record whether a multi-hex query exists, its batch size and rate limits (tested live, read-only); measure a tick for 60 and 300 hexes; ADR picks hex lists, circles or a mix (circle for discovery near the home region, hex list nationally) with the request budget per tick.
-- **Blog line:** Behind the scenes: the groundwork for tracking state patrol aircraft beyond Washington.
 
 ### B28 · Nightly archive reconcile
 - **Why:** Live feeds drop points (receiver gaps, timeouts), which split flights and leave holes. adsb.lol publishes a complete daily archive; merging it nightly makes history complete. It also rebuilt the record after the 2026-11-19 wipe.
@@ -182,7 +174,7 @@ current month into full items here and ranks them.
 - **Route:** `/states`
 - **Size:** M
 - **One weekly run:** yes
-- **Blocked:** needs B30, B39
+- **Blocked:** needs B39 (B30 done: `docs/adr/ADR-multi-state-tracking.md`)
 - **Files:** a new `app/(tabs)/states/page.tsx`, `app/(tabs)/state/[st]/page.tsx`, `lib/seo/*`
 - **Acceptance:** a national map of active police aircraft; one page per state (active fleet, agencies, aerial enforcement status with sources, drone programs); a state with none says so plainly; sitemap and llms.txt updated.
 - **Blog line:** All 50 states are on the map now, each with its own page.
@@ -397,6 +389,8 @@ current month into full items here and ranks them.
 ## Shipped
 
 <!-- The weekly job prepends one line per shipped item: - YYYY-MM-DD · B0x · Title · #PR -->
+- 2026-11-30 · B24 · Lock-screen alert copy · #210
+- 2026-11-30 · B30 · Multi-state spike: track by tail list, home-region circle (ADR) · #209
 - 2026-11-25 · B23 · Alert earcon before voice · #205
 - 2026-11-23 · B31 · State registry pipeline (WA, OR, ID pulled; `npm run registry:state`) · #203
 - 2026-11-23 · B22 · iPhone setup page · #202
