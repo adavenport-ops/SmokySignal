@@ -7,7 +7,7 @@
 
 import { mergeByHex } from "./feed-merge";
 import { summarizeSources } from "./feed-sources";
-import { feedErrorCode, type FeedErrorCode } from "./feeds/http";
+import { FeedHttpError, feedErrorCode, type FeedErrorCode } from "./feeds/http";
 import type { FeedSrc, NormalizedAc, Snapshot, SnapshotSource } from "./types";
 
 export type FeedStatusCode =
@@ -31,6 +31,8 @@ export type SourceStatus = {
   count?: number;
   /** Skipped tick that reused the feed's last answer (count = rows reused). */
   carried?: boolean;
+  /** Epoch ms until which a 429 Retry-After keeps this feed shut. */
+  retry_at?: number;
 };
 
 export type FeedResult = {
@@ -171,7 +173,15 @@ async function runFeed(spec: FeedSpec, clock: () => number): Promise<Outcome> {
       console.warn(`[adsb] ${src} onError hook failed:`, hookErr);
     }
     return {
-      status: { src, status: "error", error_code: feedErrorCode(e), latency_ms },
+      status: {
+        src,
+        status: "error",
+        error_code: feedErrorCode(e),
+        latency_ms,
+        ...(e instanceof FeedHttpError && e.status === 429 && e.retryAfterS
+          ? { retry_at: Date.now() + e.retryAfterS * 1000 }
+          : {}),
+      },
       rows: [],
       answered: false,
       carried: false,
