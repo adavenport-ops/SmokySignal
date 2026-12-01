@@ -47,7 +47,7 @@ header to `/api/relay/manage`.
 - Username **SmokySignal**, mentions switched off (`allowed_mentions`
   is empty, so nothing can ping `@everyone` or a role).
 - Title **Smokey's up.** for police takeoffs. Every other mission names
-  itself, in the same voice as push alerts: "Federal up.", "SAR run.",
+  itself: "Federal up.", "SAR run.",
   "Fire run.", "Medevac up.", "Survey up.", "Transport up.",
   "Unconfirmed bird up."; landings read "... down.".
 - The bird's nickname, tail and police unit (WSP, Sheriff, ...), the corridor ("I-5 · Fife"), altitude,
