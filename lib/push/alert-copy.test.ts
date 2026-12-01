@@ -117,12 +117,27 @@ test("alertForRider: distance only for riders with saved zones; tag and renotify
   assert.equal(unnamed.title, "Smokey 4 up · under 1 mi from your zone");
 });
 
-test("alertForRider: title stays within the lock-screen budget", () => {
-  const base = alertBase({ ...WSP, nickname: "Thurston County Air Unit Two", role: "unknown" });
+test("alertForRider: long names and labels clip, the distance always survives", () => {
+  const base = alertBase({ ...WSP, nickname: "Thurston County Air Unit Two Reserve", role: "unknown" });
   const p = alertForRider(base, WSP, [
-    { lat: FIFE.lat + 1, lon: FIFE.lon, radiusNm: 10, label: "My long zone label here" },
+    { lat: FIFE.lat + 1, lon: FIFE.lon, radiusNm: 10, label: "My long zone label here and more" },
   ]);
   assert.ok(p.title.length <= MAX_TITLE_CHARS, p.title);
+  assert.match(p.title, / mi from /);
+  assert.equal(p.title, "Unconfirmed up · Thurston County Air Uni… · 70 mi from My l…");
+});
+
+test("alertWho: only police read as Smokey, whatever the nickname says", () => {
+  assert.equal(alertWho("Smokey 4", "N1FED", "federal_le"), "Federal up · N1FED");
+  assert.equal(alertWho("Old Smokey", "N2MED", "medevac"), "Medevac up · N2MED");
+  for (const m of ["federal_le", "sar", "wildfire", "medevac", "survey", "transport", "unknown"] as const) {
+    assert.doesNotMatch(alertWho("Smokey 9", "N9", m), /smokey/i);
+  }
+});
+
+test("clip: never splits a surrogate pair", () => {
+  const who = alertWho("Air 1 \u{1F681}\u{1F681}\u{1F681}\u{1F681}\u{1F681}\u{1F681}\u{1F681}\u{1F681}\u{1F681}\u{1F681}\u{1F681}\u{1F681}\u{1F681}\u{1F681}\u{1F681}\u{1F681}\u{1F681}\u{1F681}\u{1F681}\u{1F681}", "N1", "police");
+  assert.ok(!/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/.test(who), "no lone high surrogate");
 });
 
 test("copy rules: no exclamation marks, no emoji, earcon still reads as up", () => {

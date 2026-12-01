@@ -25,6 +25,8 @@ export const MAX_TITLE_CHARS = 60;
 export const MAX_BODY_CHARS = 140;
 /** Zone labels are rider text; keep the lock-screen title short. */
 export const MAX_ZONE_LABEL_CHARS = 20;
+/** Long aircraft names are clipped so the distance always fits the title. */
+export const MAX_NAME_CHARS = 24;
 const MI_PER_NM = 1.150779;
 
 export type AlertCopyInput = {
@@ -77,8 +79,10 @@ const MISSION_BODY: Record<Mission, string | null> = {
   unknown: "Not confirmed as Smokey",
 };
 
+/** Clip by code point, so an emoji or accent is never cut in half. */
 function clip(s: string, max: number): string {
-  return s.length <= max ? s : s.slice(0, max - 1).trimEnd() + "…";
+  const cps = Array.from(s);
+  return cps.length <= max ? s : cps.slice(0, max - 1).join("").trimEnd() + "…";
 }
 
 function capitalize(s: string): string {
@@ -96,11 +100,14 @@ export function altitudeText(altFt: number | null | undefined): string | null {
  * Who is up, as the lock screen should lead. A police aircraft whose
  * nickname already says Smokey ("Smokey 4") reads as itself; any other
  * police name ("Guardian One", a bare tail) gets "Smokey" in front so the
- * lock screen still says Smokey. Other missions put the mission first.
+ * lock screen still says Smokey. Other missions put the mission first,
+ * and a nickname that says Smokey is replaced by the tail: only police
+ * read as Smokey.
  */
 export function alertWho(nickname: string | null, tail: string, mission: Mission): string {
-  const name = (nickname ?? "").trim() || tail.toUpperCase();
   const word = MISSION_TITLE[mission];
+  let name = clip((nickname ?? "").trim(), MAX_NAME_CHARS);
+  if (!name || (word && /smokey/i.test(name))) name = tail.toUpperCase();
   if (word) return `${word} up · ${name}`;
   return /^smokey\b/i.test(name) ? `${name} up` : `Smokey up · ${name}`;
 }
@@ -136,13 +143,16 @@ export function distanceBand(nm: number): string {
 }
 
 /** Rider label for a zone, short and plain; "your zone" when empty. */
-export function zoneName(label: string | null | undefined): string {
+export function zoneName(
+  label: string | null | undefined,
+  max: number = MAX_ZONE_LABEL_CHARS,
+): string {
   const clean = (label ?? "")
     .replace(/[\u0000-\u001f\u007f]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
   if (!clean) return "your zone";
-  return clip(clean, MAX_ZONE_LABEL_CHARS);
+  return clip(clean, Math.min(MAX_ZONE_LABEL_CHARS, max));
 }
 
 /** Nearest saved zone to the fix and its distance, or null. */
@@ -168,9 +178,14 @@ export function alertForRider(
   zones?: readonly UserZoneSpec[],
 ): AlertPayload {
   const near = nearestZone(a.lat, a.lon, zones);
-  const title = near
-    ? `${base.title} · ${distanceBand(near.nm)} from ${zoneName(near.zone.label)}`
-    : base.title;
+  let title = base.title;
+  if (near) {
+    // The label takes what is left of the title budget (at least 8), so
+    // the distance band is never the part that gets cut.
+    const lead = `${base.title} · ${distanceBand(near.nm)} from `;
+    const room = Math.max(8, MAX_TITLE_CHARS - Array.from(lead).length);
+    title = lead + zoneName(near.zone.label, room);
+  }
   return {
     title: clip(title, MAX_TITLE_CHARS),
     body: base.body,

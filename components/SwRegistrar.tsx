@@ -10,7 +10,7 @@
 // bundle hydrates.
 
 import { useEffect } from "react";
-import { earconForPushTitle } from "@/lib/earcon-core";
+import { earconForPushTitle, pushReadbackText } from "@/lib/earcon-core";
 import { isEarconRunning, primeEarcons } from "@/lib/earcon";
 import { isVoiceModeEnabled, speakAlert } from "@/lib/voice-mode";
 
@@ -88,11 +88,7 @@ export function SwRegistrar() {
     const onMsg = (e: MessageEvent) => {
       const d = e.data as { kind?: string; title?: string; body?: string } | null;
       if (!d || d.kind !== "ss-voice-readback") return;
-      // "·" in a lock-screen title reads as a pause, not a symbol name.
-      const text = [d.title, d.body]
-        .filter(Boolean)
-        .join(". ")
-        .replace(/\s*·\s*/g, ", ");
+      const text = pushReadbackText(d.title, d.body);
       if (text) speakAlert(text, earconForPushTitle(d.title));
     };
     navigator.serviceWorker.addEventListener("message", onMsg);
