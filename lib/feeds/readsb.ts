@@ -1,11 +1,11 @@
 // Normalizer for readsb-style v2 JSON. adsb.fi, adsb.lol and
 // airplanes.live all serve this row shape (ADSBexchange v2 compatible);
 // they differ only in the envelope:
-//   adsb.fi         { aircraft: [...], now: <epoch SECONDS, float> }
+//   adsb.fi (v3)    { ac: [...],       now: <epoch MILLISECONDS> }
 //   adsb.lol        { ac: [...],       now: <epoch MILLISECONDS> }
 //   airplanes.live  { ac: [...],       now: <epoch ms> }
-// The 2026-04-30 incident (reading `ac` off adsb.fi, whose field is
-// `aircraft`) classified every tail as grounded for days, so each adapter
+// The 2026-04-30 incident (reading `ac` off adsb.fi's v2 circle, whose
+// field was `aircraft`) classified every tail as grounded for days, so each adapter
 // names its envelope field explicitly and a missing array throws instead
 // of reading as an empty sky.
 //

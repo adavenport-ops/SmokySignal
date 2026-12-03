@@ -27,7 +27,13 @@ exclamation marks, none of the voice-gate words).
 
 ## This week
 
-_Nothing picked yet._
+### B30a · adsb.fi circle to the v3 endpoint (picked 2026-12-02)
+- **Why:** adsb.fi marks `/api/v2/lat/.../dist/...`, the circle every tick uses, as deprecated (README, checked 2026-11-30). Moving before it is switched off keeps the primary feed up.
+- **Size:** S
+- **One weekly run:** yes
+- **Files:** `lib/feeds/adsbfi.ts`, `lib/feeds/adapters.test.ts`, `lib/feeds/fixtures/adsbfi-point.json`
+- **Acceptance:** the circle uses `/api/v3/lat/{lat}/lon/{lon}/dist/{nm}`; the adapter reads the `ac` envelope and millisecond `now` (fixture refreshed from a live v3 answer); `/api/health` shows `feeds.fi` ok after deploy; `npm run feeds:check` matches before and after. See `docs/adr/ADR-multi-state-tracking.md`.
+- **Blog line:** Behind the scenes: the main feed moved to its current endpoint before the old one retires.
 
 ## Roadmap
 
@@ -37,14 +43,6 @@ unblocked one-run items remain below, a run expands the next P-items for the
 current month into full items here and ranks them.
 
 ## Ranked
-
-### B30a · adsb.fi circle to the v3 endpoint
-- **Why:** adsb.fi marks `/api/v2/lat/.../dist/...`, the circle every tick uses, as deprecated (README, checked 2026-11-30). Moving before it is switched off keeps the primary feed up.
-- **Size:** S
-- **One weekly run:** yes
-- **Files:** `lib/feeds/adsbfi.ts`, `lib/feeds/adapters.test.ts`, `lib/feeds/fixtures/adsbfi-point.json`
-- **Acceptance:** the circle uses `/api/v3/lat/{lat}/lon/{lon}/dist/{nm}`; the adapter reads the `ac` envelope and millisecond `now` (fixture refreshed from a live v3 answer); `/api/health` shows `feeds.fi` ok after deploy; `npm run feeds:check` matches before and after. See `docs/adr/ADR-multi-state-tracking.md`.
-- **Blog line:** Behind the scenes: the main feed moved to its current endpoint before the old one retires.
 
 ### B45 · "Hey Siri, is Smokey up" Shortcut
 - **Why:** Riders asked for alerts in their coms. Siri works with the phone locked and speaks through the helmet. A Shortcut that fetches our one-line status and speaks it needs no app.
