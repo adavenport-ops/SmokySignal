@@ -7,10 +7,12 @@ import { pageMeta } from "@/lib/seo/site";
 import { JsonLd } from "@/components/JsonLd";
 import { simplePageJsonLd } from "@/lib/seo/jsonld";
 
+const ALERTS_DESCRIPTION =
+  "A push alert when a tracked aircraft takes off or nears your zones: who is up, how far, which road, read off the lock screen. No account.";
+
 export const metadata = pageMeta({
   title: "Alerts: a ping when Smokey takes off",
-  description:
-    "Get a push alert when a tracked aircraft takes off or enters one of your zones. No account; quiet hours by default.",
+  description: ALERTS_DESCRIPTION,
   path: "/settings/alerts",
 });
 
@@ -24,7 +26,7 @@ export default async function AlertsPage() {
         data={simplePageJsonLd({
           path: "/settings/alerts",
           name: "Alerts: a ping when Smokey takes off",
-          description: "Get a push alert when a tracked aircraft takes off or enters one of your zones. No account; quiet hours by default.",
+          description: ALERTS_DESCRIPTION,
           crumb: "Alerts",
         })}
       />
