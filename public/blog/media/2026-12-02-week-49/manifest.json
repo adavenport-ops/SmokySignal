@@ -1,0 +1,81 @@
+{
+  "post": "2026-12-02-week-49",
+  "generatedAt": "2026-12-03T05:52:13.336Z",
+  "totalBytes": 296244,
+  "items": [
+    {
+      "id": "feature-phone",
+      "kind": "screenshot",
+      "viewport": "phone",
+      "width": 780,
+      "height": 1688,
+      "displayWidth": 390,
+      "caption": "Top right, the live line: seconds since the last read and the feeds that answered it.",
+      "alt": "SmokySignal home at phone width. The header reads UPDATED with a seconds count and FI+LOL beside a green dot, above a Smokey's up status card.",
+      "illustrative": false,
+      "files": {
+        "webp": {
+          "path": "/blog/media/2026-12-02-week-49/feature-phone.webp",
+          "bytes": 48446
+        },
+        "png": {
+          "path": "/blog/media/2026-12-02-week-49/feature-phone.png",
+          "bytes": 45763
+        }
+      },
+      "source": "https://www.smokysignal.app/",
+      "capturedAt": "2026-12-03T05:51:49.596Z"
+    },
+    {
+      "id": "feature-desktop",
+      "kind": "screenshot",
+      "viewport": "desktop",
+      "width": 1440,
+      "height": 900,
+      "displayWidth": 720,
+      "caption": "Hover the line on desktop and it says which receiver networks fed the last read.",
+      "alt": "SmokySignal home at desktop width with the sidebar. A tooltip under the UPDATED line explains the time since the last data pull and names the feeds behind it.",
+      "illustrative": false,
+      "files": {
+        "webp": {
+          "path": "/blog/media/2026-12-02-week-49/feature-desktop.webp",
+          "bytes": 60014
+        },
+        "png": {
+          "path": "/blog/media/2026-12-02-week-49/feature-desktop.png",
+          "bytes": 90601
+        }
+      },
+      "source": "https://www.smokysignal.app/",
+      "capturedAt": "2026-12-03T05:52:00.025Z"
+    },
+    {
+      "id": "feature-clip",
+      "kind": "clip",
+      "viewport": "phone",
+      "width": 708,
+      "height": 180,
+      "displayWidth": 708,
+      "caption": "The count climbs between reads. FI+LOL: both networks answered the last one.",
+      "alt": "A phone-width clip of the home header: the UPDATED seconds count climbs from the low twenties while the green dot blinks, followed by FI+LOL, the two feeds that answered.",
+      "illustrative": false,
+      "duration": 7,
+      "files": {
+        "mp4": {
+          "path": "/blog/media/2026-12-02-week-49/feature-clip.mp4",
+          "bytes": 18305
+        },
+        "webm": {
+          "path": "/blog/media/2026-12-02-week-49/feature-clip.webm",
+          "bytes": 25676
+        },
+        "jpg": {
+          "path": "/blog/media/2026-12-02-week-49/feature-clip.jpg",
+          "bytes": 7439
+        }
+      },
+      "source": "https://www.smokysignal.app/",
+      "capturedAt": "2026-12-03T05:52:13.247Z"
+    }
+  ]
+}

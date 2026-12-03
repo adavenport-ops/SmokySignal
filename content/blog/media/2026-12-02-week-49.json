@@ -1,0 +1,48 @@
+{
+  "post": "2026-12-02-week-49",
+  "shots": [
+    {
+      "id": "feature-phone",
+      "kind": "screenshot",
+      "url": "/",
+      "viewport": "phone",
+      "steps": [
+        "waitfor [data-testid=\"hero-headline\"]",
+        "wait 2500"
+      ],
+      "caption": "Top right, the live line: seconds since the last read and the feeds that answered it.",
+      "alt": "SmokySignal home at phone width. The header reads UPDATED with a seconds count and FI+LOL beside a green dot, above a Smokey's up status card."
+    },
+    {
+      "id": "feature-desktop",
+      "kind": "screenshot",
+      "url": "/",
+      "viewport": "desktop",
+      "steps": [
+        "waitfor [data-testid=\"hero-headline\"]",
+        "wait 2000",
+        "hover header span.ss-mono[tabindex=\"0\"]",
+        "wait 800"
+      ],
+      "caption": "Hover the line on desktop and it says which receiver networks fed the last read.",
+      "alt": "SmokySignal home at desktop width with the sidebar. A tooltip under the UPDATED line explains the time since the last data pull and names the feeds behind it."
+    },
+    {
+      "id": "feature-clip",
+      "kind": "clip",
+      "url": "/",
+      "viewport": "phone",
+      "element": "header",
+      "steps": [
+        "waitfor [data-testid=\"hero-headline\"]",
+        "wait 2000",
+        "start",
+        "wait 7000"
+      ],
+      "duration": 7,
+      "posterAt": 3,
+      "caption": "The count climbs between reads. FI+LOL: both networks answered the last one.",
+      "alt": "A phone-width clip of the home header: the UPDATED seconds count climbs from the low twenties while the green dot blinks, followed by FI+LOL, the two feeds that answered."
+    }
+  ]
+}

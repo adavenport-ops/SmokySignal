@@ -27,13 +27,7 @@ exclamation marks, none of the voice-gate words).
 
 ## This week
 
-### B30a · adsb.fi circle to the v3 endpoint (picked 2026-12-02)
-- **Why:** adsb.fi marks `/api/v2/lat/.../dist/...`, the circle every tick uses, as deprecated (README, checked 2026-11-30). Moving before it is switched off keeps the primary feed up.
-- **Size:** S
-- **One weekly run:** yes
-- **Files:** `lib/feeds/adsbfi.ts`, `lib/feeds/adapters.test.ts`, `lib/feeds/fixtures/adsbfi-point.json`
-- **Acceptance:** the circle uses `/api/v3/lat/{lat}/lon/{lon}/dist/{nm}`; the adapter reads the `ac` envelope and millisecond `now` (fixture refreshed from a live v3 answer); `/api/health` shows `feeds.fi` ok after deploy; `npm run feeds:check` matches before and after. See `docs/adr/ADR-multi-state-tracking.md`.
-- **Blog line:** Behind the scenes: the main feed moved to its current endpoint before the old one retires.
+_Nothing picked yet._
 
 ## Roadmap
 
@@ -387,6 +381,7 @@ current month into full items here and ranks them.
 ## Shipped
 
 <!-- The weekly job prepends one line per shipped item: - YYYY-MM-DD · B0x · Title · #PR -->
+- 2026-12-02 · B30a · adsb.fi circle to the v3 endpoint · #213
 - 2026-11-30 · B24 · Lock-screen alert copy · #210
 - 2026-11-30 · B30 · Multi-state spike: track by tail list, home-region circle (ADR) · #209
 - 2026-11-25 · B23 · Alert earcon before voice · #205
