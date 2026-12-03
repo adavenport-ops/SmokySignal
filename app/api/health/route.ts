@@ -94,7 +94,7 @@ function publicFeeds(rec: FeedStatusRecord | null): {
 
 export async function GET() {
   const adsbfiUrl =
-    "https://opendata.adsb.fi/api/v2/lat/47.6/lon/-122.3/dist/1";
+    "https://opendata.adsb.fi/api/v3/lat/47.6/lon/-122.3/dist/1";
 
   const [
     kv,

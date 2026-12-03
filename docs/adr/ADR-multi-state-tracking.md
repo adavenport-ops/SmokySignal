@@ -57,7 +57,7 @@ eleven; the 5 s adapter timeout already covers that.
 - adsb.fi marks `/api/v2/lat/{lat}/lon/{lon}/dist/{nm}`, the circle we use
   today, as deprecated in favour of `/api/v3/lat/.../dist/...`. The v3 answer
   uses the `ac` envelope and millisecond `now`, not `aircraft` and seconds.
-  The v2 path still works. Follow-up B30a.
+  The v2 path still works. Follow-up B30a (moved to v3 2026-12-02).
 - The comment in `lib/feeds/adsblol.ts` said per-hex queries cost one metered
   request per hex. A comma list costs one request for the whole list;
   corrected.

@@ -9,11 +9,16 @@ import { mergeByHex } from "./feed-merge";
 import { describeSource, parseSources, summarizeSources } from "./feed-sources";
 import { normalizeAdsbFi } from "./feeds/adsbfi";
 import { normalizeAdsbLol } from "./feeds/adsblol";
-import fiFixture from "./feeds/fixtures/adsbfi-point.json";
+import fiV2Fixture from "./feeds/fixtures/adsbfi-v2-point.json";
 import lolFixture from "./feeds/fixtures/adsblol-point.json";
 import type { NormalizedAc } from "./types";
 
 const T = 1_795_059_348_000;
+
+// adsb.fi and adsb.lol answered within 2 s of each other on 2026-11-18, so
+// they share hexes. adsb.fi then served the v2 circle (`aircraft`, seconds);
+// its rows are re-wrapped here in the v3 envelope the adapter reads now.
+const fiFixture = { ac: fiV2Fixture.aircraft, now: Math.round(fiV2Fixture.now * 1000) };
 
 test("real fixtures: union by hex, fresher adsb.fi fix wins the shared hex", () => {
   const fi = normalizeAdsbFi(fiFixture, 0);

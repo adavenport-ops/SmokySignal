@@ -67,7 +67,7 @@ Primary and fallback **must both** be implemented; primary fails ~hourly during 
 
 **Primary — adsb.fi**
 - `https://opendata.adsb.fi/api/v2/icao/<icao24>` — single aircraft by ICAO hex
-- `https://opendata.adsb.fi/api/v2/lat/<lat>/lon/<lon>/dist/<nm>` — bbox query
+- `https://opendata.adsb.fi/api/v3/lat/<lat>/lon/<lon>/dist/<nm>` — circle query (`ac` envelope, ms `now`)
 - Free, no key, ~5s refresh upstream, CORS-friendly. Be a good citizen: cache 10s, max 1 req/s.
 
 **Fallback — OpenSky Network**
