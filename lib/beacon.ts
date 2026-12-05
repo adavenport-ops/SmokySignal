@@ -88,6 +88,27 @@ export function formatBeaconText(b: BeaconStatus): string {
   return lines.join("\n") + "\n";
 }
 
+const SPOKEN_COUNT = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
+
+/**
+ * One sentence for a voice assistant to read aloud (B45, /api/status.say).
+ * Siri, Google Assistant and Home Assistant TTS all read it as is: no
+ * key=value lines, no timestamps, counts as words under ten so the
+ * helmet speaker doesn't swallow a lone digit.
+ */
+export function formatBeaconSpeech(b: BeaconStatus): string {
+  if (b.state === "stale") {
+    return "No fresh read. Status unknown.\n";
+  }
+  if (b.state === "down") {
+    return "All clear. Nothing up.\n";
+  }
+  const n = Math.max(1, b.count);
+  const word = SPOKEN_COUNT[n] ?? String(n);
+  const unit = n === 1 ? "bird" : "birds";
+  return `Smokey's up. ${word.charAt(0).toUpperCase()}${word.slice(1)} ${unit} in the air.\n`;
+}
+
 export type BeaconJson = {
   state: BeaconState;
   count: number;
@@ -109,7 +130,7 @@ export function formatBeaconJson(b: BeaconStatus): BeaconJson {
  * age_s ticks every second, so it stays out of the tag: a client holding
  * the same read gets a 304 until the next snapshot lands.
  */
-export function beaconEtag(b: BeaconStatus, variant: "txt" | "json"): string {
+export function beaconEtag(b: BeaconStatus, variant: "txt" | "json" | "say"): string {
   const raw = `${variant}|${b.state}|${b.count}|${b.fetched_at ?? "none"}`;
   // FNV-1a 32-bit. Not cryptographic; it only has to differ between reads.
   let h = 0x811c9dc5;

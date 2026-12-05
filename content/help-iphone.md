@@ -40,7 +40,7 @@ Voice reads each alert aloud, which is handy with helmet coms.
 1. In SmokySignal, open [Settings › Alerts](/settings/alerts#voice) and tick **Enabled** under **Voice**.
 2. Pair your coms before you ride and turn the volume up.
 
-Voice only speaks while SmokySignal is open on screen. With the phone locked you still get the notification, but nothing is read aloud.
+Voice only speaks while SmokySignal is open on screen. With the phone locked you still get the notification, but nothing is read aloud. To ask with the phone locked, [build the Siri shortcut](/help/siri): "Hey Siri, is Smokey up."
 
 ## Quick check
 

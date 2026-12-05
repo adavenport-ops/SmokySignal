@@ -14,6 +14,7 @@ import {
   beaconFromSnapshot,
   etagMatches,
   formatBeaconJson,
+  formatBeaconSpeech,
   formatBeaconText,
   isFeedStale,
 } from "./beacon";
@@ -160,4 +161,24 @@ test("etagMatches: weak compare, lists, wildcard", () => {
   assert.equal(etagMatches('W/"other", W/"txt-0badf00d"', tag), true);
   assert.equal(etagMatches("*", tag), true);
   assert.equal(etagMatches('W/"other"', tag), false);
+});
+
+test("speech: one sentence per state, counts as words, brand voice", () => {
+  const up = (count: number) => formatBeaconSpeech({ state: "up", count, fetched_at: NOW, age_s: 3 });
+  assert.equal(up(1), "Smokey's up. One bird in the air.\n");
+  assert.equal(up(3), "Smokey's up. Three birds in the air.\n");
+  assert.equal(up(12), "Smokey's up. 12 birds in the air.\n");
+  assert.equal(up(0), "Smokey's up. One bird in the air.\n", "up never reads as zero");
+  assert.equal(
+    formatBeaconSpeech({ state: "down", count: 0, fetched_at: NOW, age_s: 3 }),
+    "All clear. Nothing up.\n",
+  );
+  const stale = formatBeaconSpeech({ state: "stale", count: 2, fetched_at: null, age_s: null });
+  assert.match(stale, /unknown/);
+  assert.doesNotMatch(stale, /clear/i, "stale never says clear");
+  for (const s of [up(1), up(4), stale]) {
+    assert.ok(!s.includes("!"), "no exclamation marks");
+    assert.equal(s.trim().split("\n").length, 1, "one line");
+  }
+  assert.match(beaconEtag(beaconFromSnapshot(snap([[smokey, true]]), fleet, NOW), "say"), /^W\/"say-/);
 });

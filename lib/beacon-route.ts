@@ -1,5 +1,5 @@
-// Shared GET handler for the Beacon routes (/api/status.txt and
-// /api/status.json). Server-only: reads the snapshot pipeline and the
+// Shared GET handler for the Beacon routes (/api/status.txt,
+// /api/status.json and the spoken /api/status.say). Server-only: reads the snapshot pipeline and the
 // registry, then hands off to the pure formatters in lib/beacon.ts.
 
 import { getSnapshot, peekHealthSnapshot } from "./snapshot";
@@ -11,6 +11,7 @@ import {
   beaconFromSnapshot,
   etagMatches,
   formatBeaconJson,
+  formatBeaconSpeech,
   formatBeaconText,
 } from "./beacon";
 import { parseEmbedRegion, restrictSnapshotToRegion } from "./embed";
@@ -43,7 +44,7 @@ async function readSnapshot(): Promise<Snapshot | null> {
 
 export async function beaconResponse(
   req: Request,
-  variant: "txt" | "json",
+  variant: "txt" | "json" | "say",
 ): Promise<Response> {
   const [rawSnap, registry] = await Promise.all([readSnapshot(), getRegistry()]);
   // ?region=<id> narrows "up" to birds inside that region (used by the
@@ -78,7 +79,8 @@ export async function beaconResponse(
       headers: { ...headers, "Content-Type": "application/json; charset=utf-8" },
     });
   }
-  return new Response(formatBeaconText(beacon), {
+  const body = variant === "say" ? formatBeaconSpeech(beacon) : formatBeaconText(beacon);
+  return new Response(body, {
     headers: { ...headers, "Content-Type": "text/plain; charset=utf-8" },
   });
 }
