@@ -194,3 +194,51 @@
     font-size: clamp(20px, 4vw, 34px);
   }
 }
+
+/* Ride mode (B25): START RIDE, or RIDING + STOP while a ride is on. */
+.ride {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.riding {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--g-fg);
+  color: var(--g-bg);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.rideBtn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--g-dim);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--g-fg);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.rideNote {
+  flex: 0 0 auto;
+  margin: 6px 0 0;
+  color: var(--g-dim);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.rideRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  margin-top: 6px;
+}

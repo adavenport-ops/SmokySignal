@@ -129,6 +129,8 @@ The map shows the in-progress flight if the plane is currently up (with a pulsin
 
 Distance and bearing appear only when your browser has already been given location access for SmokySignal. Handlebar mode never asks. If the feed goes quiet it says NO READ with the time of the last good read; it never shows DOWN on an old read.
 
+**Ride mode.** Tap **Ride mode** on the home screen, or **START RIDE** at the top of /glance, before you leave. That one tap turns on voice readback, keeps the screen on and opens this screen. While RIDING shows, it speaks when Smokey goes up, when another bird goes up, and when it is all clear. It never calls a quiet feed clear. **STOP** ends the ride and puts voice readback back the way you had it. The phone has to stay unlocked with this screen in front: a locked phone or another app in front stays silent.
+
 **Mounting and safety.** Set it before you ride; don't interact while moving. Mount the phone, open /glance, check the read time, then ride. If something needs a tap, pull over.
 
 ### Speed warning

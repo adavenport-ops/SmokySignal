@@ -24,6 +24,7 @@ import { ArmAlertsCallout } from "./ArmAlertsCallout";
 import { AlertsResetBanner } from "./AlertsResetBanner";
 import { AlertsStateChip } from "./AlertsStateChip";
 import { IOSInstallPrompt } from "./IOSInstallPrompt";
+import { RideModeButton } from "./RideModeButton";
 import { HomeMiniMap } from "./HomeMiniMap";
 import { ScreenAwakeToggle } from "./ScreenAwake";
 import { HomeRecent } from "./HomeRecent";
@@ -227,6 +228,8 @@ export function Glanceable({
           <Hero status={status} />
 
           <QuickLinks />
+
+          <RideModeButton />
 
           {contextLine && (
             <p

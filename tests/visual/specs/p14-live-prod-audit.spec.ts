@@ -3808,3 +3808,65 @@ test.describe("p14 live-prod audit · flight narratives", () => {
     expect(pass).toBe(true);
   });
 });
+
+test.describe("p14 live-prod audit · ride mode", () => {
+  test("98. Ride mode: one tap on /glance shows RIDING, the unlocked-phone note and STOP; STOP restores voice (B25)", async ({
+    browser,
+  }) => {
+    // Local-only: ride mode and voice are localStorage keys. Nothing server side.
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
+    try {
+      const page = await ctx.newPage();
+      await page.addInitScript(() => {
+        // Keep the test silent and observable.
+        const said: string[] = [];
+        (window as unknown as { __ssSaid: string[] }).__ssSaid = said;
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.speak = (u: SpeechSynthesisUtterance) => void said.push(u.text);
+        }
+      });
+      const r = await page.goto("/glance", { waitUntil: "load" });
+      const start = page.locator('[data-testid="ride-mode-start"]');
+      await start.waitFor({ state: "visible", timeout: 8000 });
+      const startBox = await start.boundingBox();
+      await start.click();
+      const badge = await page.locator('[data-testid="ride-mode-badge"]').isVisible().catch(() => false);
+      const note = (await page.locator('[data-testid="ride-mode-note"]').innerText().catch(() => "")).trim();
+      const voiceOn = await page.evaluate(() => localStorage.getItem("ss_voice_mode"));
+      const said = await page.evaluate(() => (window as unknown as { __ssSaid?: string[] }).__ssSaid ?? []);
+      const screenshot = await shot(page, "98-ride-mode");
+      await page.locator('[data-testid="ride-mode-stop"]').click();
+      const after = await page.evaluate(() => ({
+        ride: localStorage.getItem("ss_ride_mode"),
+        voice: localStorage.getItem("ss_voice_mode"),
+      }));
+      const startBack = await page.locator('[data-testid="ride-mode-start"]').isVisible().catch(() => false);
+
+      await page.goto("/", { waitUntil: "load" });
+      const homeBtn = await page.locator('[data-testid="ride-mode-home"]').isVisible().catch(() => false);
+
+      const pass =
+        r?.status() === 200 &&
+        !!startBox && startBox.height >= 44 &&
+        badge &&
+        /unlocked/.test(note) &&
+        voiceOn === "1" &&
+        said.some((t) => /Ride mode on/.test(t)) &&
+        after.ride === null &&
+        after.voice === "0" &&
+        startBack &&
+        homeBtn &&
+        !/!/.test(note);
+      record({
+        claim: "/glance START RIDE turns on voice and shows RIDING with the unlocked-phone note; STOP ends it and restores voice; home has a Ride mode button",
+        category: pass ? "working_as_designed" : "unshipped",
+        pass,
+        evidence: `HTTP ${r?.status()} · startH=${startBox?.height ?? "-"} badge=${badge} note=${JSON.stringify(note)} voice=${voiceOn} said=${JSON.stringify(said)} after=${JSON.stringify(after)} startBack=${startBack} home=${homeBtn}`,
+        screenshot,
+      });
+      expect(pass).toBe(true);
+    } finally {
+      await ctx.close();
+    }
+  });
+});
