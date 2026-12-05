@@ -14,6 +14,7 @@ import { SpottedButton } from "./SpottedButton";
 import { HotZoneLayer, RADAR_DATA_EXTENT_EVENT } from "./HotZoneLayer";
 import { FlightPathLayer } from "./FlightPathLayer";
 import { UserZoneLayer } from "./UserZoneLayer";
+import { CameraLayer } from "./CameraLayer";
 import { AircraftTrailLayer } from "./AircraftTrailLayer";
 import { TrailStatusBadge } from "./TrailStatusBadge";
 import {
@@ -435,6 +436,7 @@ export function RadarShell({
       />
       <FlightPathLayer map={map} suppressed={historyOn || live3d} initialPalette={palette} />
       <UserZoneLayer map={map} />
+      <CameraLayer map={map} suppressed={historyOn || live3d} />
       <AircraftTrailLayer map={map} airborne={airborne} hidden={historyOn} />
       <HistoryOverlay
         map={map}

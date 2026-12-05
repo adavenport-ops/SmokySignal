@@ -4061,3 +4061,23 @@ test.describe("p14 live-prod audit · drone programs", () => {
   });
 });
 });
+
+test.describe("p14 live-prod audit · fixed cameras", () => {
+  test("105. /cameras: plate-reader, speed and red-light counts with OSM attribution; /api/cameras serves points", async ({ page, request }) => {
+    const r = await page.goto("/cameras", { waitUntil: "load" });
+    const alpr = Number((await page.locator('[data-testid="cameras-counts"] [data-kind="alpr"]').innerText().catch(() => "0")).replace(/,/g, ""));
+    const attr = await page.locator('[data-testid="cameras-attribution"]').innerText().catch(() => "");
+    const screenshot = await shot(page, "105-cameras");
+    const api = await (await request.get("/api/cameras")).json().catch(() => ({}));
+    const n = Array.isArray(api?.features) ? api.features.length : 0;
+    const pass = r?.status() === 200 && alpr > 0 && /OpenStreetMap/.test(attr) && /ODbL/.test(attr) && n >= alpr;
+    record({
+      claim: "fixed cameras page and radar GeoJSON are live with attribution",
+      category: pass ? "working_as_designed" : "unshipped",
+      pass,
+      evidence: `status=${r?.status()} alpr=${alpr} features=${n} attr=${JSON.stringify(attr)}`,
+      screenshot,
+    });
+    expect(pass).toBe(true);
+  });
+});
