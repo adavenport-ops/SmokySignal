@@ -55,15 +55,6 @@ current month into full items here and ranks them.
 - **Acceptance:** a script compares session counts from archive-complete days against the live-only period; gap and ground thresholds tuned so a fuel stop is two flights and a receiver gap is one; before and after counts in the PR.
 - **Blog line:** Flight counts are more honest now: a receiver gap no longer turns one flight into three.
 
-### B41 · Police drone programs by agency
-- **Why:** Agencies are adding drones fast, and riders and locals ask about them. Police drones rarely broadcast ADS-B and Remote ID is local radio, so there is no live feed, but which agencies run drone programs is public.
-- **Size:** M
-- **One weekly run:** yes
-- **Blocked:** voice gate bans the word on rider pages (design/BRAND.md §3); needs Alex's call on wording before it can show on agency pages (B42 shipped)
-- **Files:** a new `data/drone-programs.json`, a new `scripts/drone-programs.ts`, agency pages (B42)
-- **Acceptance:** import EFF's Atlas of Surveillance drone entries (CC BY, attributed), add FAA waiver or authorization records and council or news sources where found; per agency: program yes/no, since when, drone-as-first-responder yes/no, source; shown on agency and state pages; no live drone positions claimed.
-- **Blog line:** Agency pages now say which departments fly drones, since when, and where that comes from.
-
 ### B34a · Home state picker
 - **Size:** S
 - **One weekly run:** yes
@@ -300,6 +291,7 @@ current month into full items here and ranks them.
 ## Shipped
 
 <!-- The weekly job prepends one line per shipped item: - YYYY-MM-DD · B0x · Title · #PR -->
+- 2026-12-05 · B41 · Drone programs on agency pages, sourced, Atlas of Surveillance attributed · #227
 - 2026-12-05 · B42 · Agency pages: fleet, monthly activity, where it flies, speed status with source · #226
 - 2026-12-05 · B40 · Aircraft dossiers: agency, base, type, activity and sourced facts on every plane page · #225
 - 2026-12-05 · B47 · MCP server, slice 1: status, aircraft, what_flew_over at /mcp · #224

@@ -52,7 +52,7 @@ Smokey (the bear / the trooper / the plane) + smoke signal (the original beacon-
 ### Vocabulary
 | Use | Don't use |
 |---|---|
-| Smokey, the bird | the plane, aircraft, drone |
+| Smokey, the bird | the plane, aircraft, drone (agency pages may name an agency's drone program; the bird is never a drone) |
 | up / down | active / inactive |
 | watching | surveilling, monitoring |
 | eye in the sky, nearest eye | nearest threat, nearest cop |
