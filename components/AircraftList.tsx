@@ -11,6 +11,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Tooltip } from "@/components/Tooltip";
 import { filterAircraft, type AircraftFilter, type AircraftRow, type AircraftSort } from "@/lib/aircraft-list";
+import { ACTIVE_DAYS, activityStatus, isListed } from "@/lib/activity-status";
 import { MISSIONS } from "@/lib/mission";
 import {
   confidenceBadgeStyle,
@@ -49,6 +50,7 @@ function readParams(): Partial<AircraftFilter> {
     q: p.get("q") ?? "",
     mission: mission && (MISSIONS as readonly string[]).includes(mission) ? (mission as Mission) : "all",
     sort: SORTS.some((s) => s.id === sort) ? (sort as AircraftSort) : "last_flew",
+    showIdle: p.get("idle") === "1",
   };
 }
 
@@ -59,11 +61,12 @@ function writeParams(f: AircraftFilter) {
   set("q", f.q.trim(), "");
   set("mission", f.mission, "all");
   set("sort", f.sort, "last_flew");
+  set("idle", f.showIdle ? "1" : "", "");
   window.history.replaceState(null, "", url.toString());
 }
 
-export function AircraftList({ rows }: { rows: AircraftListRow[] }) {
-  const [filter, setFilter] = useState<AircraftFilter>({ q: "", mission: "all", sort: "last_flew" });
+export function AircraftList({ rows, nowMs }: { rows: AircraftListRow[]; nowMs: number }) {
+  const [filter, setFilter] = useState<AircraftFilter>({ q: "", mission: "all", sort: "last_flew", showIdle: false });
   // URL state applies after mount so the server render and hydration match.
   useEffect(() => {
     setFilter((f) => ({ ...f, ...readParams() }));
@@ -80,7 +83,12 @@ export function AircraftList({ rows }: { rows: AircraftListRow[] }) {
     const present = new Set(rows.map((r) => r.mission));
     return MISSIONS.filter((m) => present.has(m));
   }, [rows]);
-  const shown = useMemo(() => filterAircraft(rows, filter), [rows, filter]) as AircraftListRow[];
+  // nowMs comes from the server render, so hydration sees the same split.
+  const shown = useMemo(() => filterAircraft(rows, filter, nowMs), [rows, filter, nowMs]) as AircraftListRow[];
+  const idleCount = useMemo(
+    () => rows.filter((r) => !isListed(activityStatus(r, nowMs))).length,
+    [rows, nowMs],
+  );
 
   return (
     <section aria-label="Aircraft list" data-testid="aircraft-list" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
@@ -129,16 +137,35 @@ export function AircraftList({ rows }: { rows: AircraftListRow[] }) {
         </label>
       </div>
 
-      <p className="ss-mono" role="status" style={{ fontSize: 12, color: SS_TOKENS.fg1, margin: 0 }}>
-        {shown.length === rows.length
-          ? `${rows.length} tails`
-          : `${shown.length} of ${rows.length} tails`}
-        {filter.mission !== "all" ? ` · ${missionBlurb(filter.mission)}` : ""}
-      </p>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center", justifyContent: "space-between" }}>
+        <p className="ss-mono" role="status" style={{ fontSize: 12, color: SS_TOKENS.fg1, margin: 0 }}>
+          {shown.length === rows.length
+            ? `${rows.length} tails`
+            : `${shown.length} of ${rows.length} tails`}
+          {filter.mission !== "all" ? ` · ${missionBlurb(filter.mission)}` : ""}
+        </p>
+        {idleCount > 0 ? (
+          <label
+            className="ss-mono"
+            style={{ fontSize: 12, color: SS_TOKENS.fg1, display: "flex", gap: 6, alignItems: "center", cursor: "pointer" }}
+            title={`Idle: no flight on file in the last ${ACTIVE_DAYS} days. A tail steps back in the moment it flies.`}
+          >
+            <input
+              type="checkbox"
+              checked={!!filter.showIdle}
+              onChange={(e) => update({ showIdle: e.target.checked })}
+              data-testid="aircraft-show-idle"
+            />
+            Show {idleCount} idle
+          </label>
+        ) : null}
+      </div>
 
       {shown.length === 0 ? (
         <p style={{ fontSize: 14, color: SS_TOKENS.fg1, margin: 0 }} data-testid="aircraft-empty">
-          No tail matches that. Clear the search or pick Every mission.
+          {!filter.showIdle && idleCount > 0
+            ? "Nothing flying matches that. Tick Show idle to search every tail."
+            : "No tail matches that. Clear the search or pick Every mission."}
         </p>
       ) : (
         <ul className="ss-aircraft-grid" data-testid="aircraft-rows">

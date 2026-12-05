@@ -38,15 +38,6 @@ current month into full items here and ranks them.
 
 ## Ranked
 
-### B45 · "Hey Siri, is Smokey up" Shortcut
-- **Why:** Riders asked for alerts in their coms. Siri works with the phone locked and speaks through the helmet. A Shortcut that fetches our one-line status and speaks it needs no app.
-- **Route:** `/help/siri`
-- **Size:** S
-- **One weekly run:** yes
-- **Files:** `app/api/status.txt/*` (exists), a new `app/(tabs)/help/siri/page.tsx`, `public/shortcuts/*`, `lib/nav.ts`
-- **Acceptance:** the status text reads well aloud (tested strings: up, down, multiple, stale); a help page with step-by-step setup for "Get contents of URL" plus "Speak text", and an optional region parameter; a downloadable .shortcut file or iCloud link if Alex publishes one; Android Assistant routine steps on the same page; linked from /help/iphone and ride mode.
-- **Blog line:** Ask Siri if Smokey is up, phone in your pocket, answer in your helmet.
-
 ### B46 · Flight narratives (template)
 - **Why:** A flight page is a map and numbers; people search in sentences. A short written account of each flight is readable, shareable and indexable.
 - **Route:** `/flight/[id]`
@@ -64,15 +55,6 @@ current month into full items here and ranks them.
 - **Files:** a new `app/mcp/route.ts`, a new `lib/mcp/*`, `docs/mcp.md`, `app/llms.txt`
 - **Acceptance:** Streamable HTTP MCP endpoint (use current MCP TypeScript SDK docs) with read-only tools `status`, `aircraft`, `what_flew_over`; each result carries the canonical page URL; rate limited per IP; no auth, no writes, no rider data; tested with the MCP Inspector; documented with a copy-paste config for Claude.
 - **Blog line:** SmokySignal now speaks MCP: ask your AI assistant if Smokey is up and it answers from live data.
-
-### B39 · Activity status: show only active aircraft
-- **Why:** As the registry grows nationally, most tails will be idle on any given day. Lists, alerts and the speed warning should only carry aircraft that are actually flying this season.
-- **Route:** `/aircraft`
-- **Size:** S
-- **One weekly run:** yes
-- **Files:** a new `lib/activity-status.ts`, `lib/registry.ts`, `app/(tabs)/aircraft/page.tsx`, `lib/push/dispatcher.ts`, `lib/speed-warning.ts`, `lib/history-digest.ts`
-- **Acceptance:** rule, pure and tested: on first discovery an aircraft is active only if it flew in the last 30 days; any flight makes it active at once; 60 days without a flight hides it from lists, alerts and the warning; its page stays, marked "last flew YYYY-MM-DD"; last-flight time comes from stored tracks (cached daily by the rollup cron); /aircraft has a "show inactive" toggle.
-- **Blog line:** The aircraft list now shows who is actually flying; tails idle for two months step back until they fly again.
 
 ### B25 · Ride mode
 - **Why:** Rider question: "Does it have an audible notification you can hear in your coms?" Voice readback only speaks while the page is open. Ride mode makes that the default state for a ride: screen awake, voice on, glance view.
@@ -166,7 +148,6 @@ current month into full items here and ranks them.
 - **Route:** `/states`
 - **Size:** M
 - **One weekly run:** yes
-- **Blocked:** needs B39 (B30 done: `docs/adr/ADR-multi-state-tracking.md`)
 - **Files:** a new `app/(tabs)/states/page.tsx`, `app/(tabs)/state/[st]/page.tsx`, `lib/seo/*`
 - **Acceptance:** a national map of active police aircraft; one page per state (active fleet, agencies, aerial enforcement status with sources, drone programs); a state with none says so plainly; sitemap and llms.txt updated.
 - **Blog line:** All 50 states are on the map now, each with its own page.
@@ -220,7 +201,6 @@ current month into full items here and ranks them.
 - **Route:** `/blog`
 - **Size:** S
 - **One weekly run:** yes
-- **Blocked:** needs B39
 - **Files:** a new `scripts/blog-monthly.ts`, `lib/blog-monthly.ts`
 - **Acceptance:** `npm run blog:monthly -- --month YYYY-MM` drafts a post: active aircraft by state, busiest aircraft and agencies, hours flown, new and newly idle tails, method note; draft only, a person edits before publishing.
 - **Blog line:** A monthly report: who flew, how much, and where, across every state we track.
@@ -381,6 +361,8 @@ current month into full items here and ranks them.
 ## Shipped
 
 <!-- The weekly job prepends one line per shipped item: - YYYY-MM-DD · B0x · Title · #PR -->
+- 2026-12-04 · B39 · Activity status: idle tails step back on /aircraft · #219
+- 2026-12-04 · B45 · "Hey Siri, is Smokey up" Shortcut and /api/status.say · #217
 - 2026-12-02 · B30a · adsb.fi circle to the v3 endpoint · #213
 - 2026-11-30 · B24 · Lock-screen alert copy · #210
 - 2026-11-30 · B30 · Multi-state spike: track by tail list, home-region circle (ADR) · #209
