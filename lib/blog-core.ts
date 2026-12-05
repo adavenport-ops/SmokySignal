@@ -167,7 +167,7 @@ export const ROUTE_LABELS: Record<string, string> = {
   "/data": "Data and CSV",
   "/relay": "Discord and webhooks",
   "/embed/help": "Embed on your site",
-  "/glance": "Handlebar mode",
+  "/glance": "Ride mode",
   "/board": "Shop board",
   "/legal": "Privacy and terms",
 };

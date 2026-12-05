@@ -272,11 +272,11 @@ export function navSections(nowMs: number = Date.now()): NavSection[] {
       items: [
         {
           id: "glance",
-          label: "Handlebar mode",
-          blurb: "Huge-type status for a phone mount",
+          label: "Ride mode",
+          blurb: "Handlebar screen: big type, screen on, status read aloud",
           href: "/glance",
           icon: "glance",
-          keywords: ["glance", "handlebar", "mount", "big text", "riding", "kiosk"],
+          keywords: ["glance", "handlebar", "mount", "big text", "riding", "ride mode", "helmet", "voice", "kiosk"],
         },
         {
           id: "board",
@@ -450,7 +450,7 @@ export const SHIPPED: ReadonlyArray<{ id: string; date: string; pr: number }> = 
   { id: "telegram", date: "2026-11-18", pr: 157 },
   { id: "embed", date: "2026-11-18", pr: 156 },
   { id: "calendar", date: "2026-11-18", pr: 156 },
-  { id: "glance", date: "2026-11-18", pr: 156 },
+  { id: "glance", date: "2026-12-05", pr: 222 },
   { id: "relay", date: "2026-11-18", pr: 155 },
   { id: "rss", date: "2026-11-18", pr: 155 },
   { id: "board", date: "2026-11-18", pr: 145 },

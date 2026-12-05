@@ -16,9 +16,9 @@ import { GlanceView } from "./GlanceView";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Handlebar mode",
+  title: "Ride mode",
   description:
-    "Huge-type Smokey status for a handlebar mount. Up or down, nearest bird, Pacific 24-hour clock.",
+    "Huge-type Smokey status for a handlebar mount. Up or down, nearest bird, Pacific 24-hour clock. Ride mode reads changes aloud.",
   robots: { index: false, follow: false },
 };
 

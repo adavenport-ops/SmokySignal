@@ -1,6 +1,6 @@
 "use client";
 
-// /glance body. Read-only: the only control is the small EXIT link.
+// /glance body. Read-only but for the small EXIT link and the ride button.
 //
 //   - Polls /api/aircraft every 15 s while visible (the server holds the
 //     same read for ~10 s) and re-reads when the tab comes back.
@@ -11,9 +11,13 @@
 //   - Forces high contrast on <body> and restores it on exit.
 //   - A stale or missing read renders FEED QUIET, never DOWN
 //     (lib/glance.ts glanceModel).
+//   - Ride mode (B25): a START RIDE button turns on voice readback in the
+//     same tap (the iOS audio unlock) and re-takes the wake lock. While
+//     riding, status changes are spoken (lib/ride-mode-core.ts) and a
+//     RIDING badge with a STOP button stays in the top bar.
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { formatTs } from "@/lib/time";
 import {
   fmtMiles,
@@ -23,6 +27,9 @@ import {
 } from "@/lib/glance";
 import type { Snapshot } from "@/lib/types";
 import { SpeedWarning } from "@/components/SpeedWarning";
+import { RIDE_UNLOCKED_NOTE, rideCallout } from "@/lib/ride-mode-core";
+import { isRiding, startRide, stopRide, subscribeRide } from "@/lib/ride-mode";
+import { speakAlert } from "@/lib/voice-mode";
 import s from "./glance.module.css";
 
 const POLL_MS = 15_000;
@@ -47,7 +54,12 @@ type Props = {
 
 const WORD = { up: "UP", down: "DOWN", stale: "NO READ" } as const;
 
-export function GlanceView({ initialSnapshot, serverNow, mock, speedWarningAvailable = true }: Props) {
+export function GlanceView({
+  initialSnapshot,
+  serverNow,
+  mock,
+  speedWarningAvailable = true,
+}: Props) {
   const [snap, setSnap] = useState<Snapshot | null>(initialSnapshot);
   const [now, setNow] = useState(serverNow);
   const [rider, setRider] = useState<RiderPos | null>(null);
@@ -157,6 +169,7 @@ export function GlanceView({ initialSnapshot, serverNow, mock, speedWarningAvail
 
   // Screen wake lock: hold while visible, release when hidden.
   const sentinel = useRef<WakeSentinel | null>(null);
+  const acquireRef = useRef<() => Promise<void>>(async () => {});
   useEffect(() => {
     const nav = navigator as WakeNav;
     if (!nav.wakeLock) return;
@@ -176,6 +189,7 @@ export function GlanceView({ initialSnapshot, serverNow, mock, speedWarningAvail
       if (cur && !cur.released) void cur.release().catch(() => {});
     };
     const onVis = () => (document.hidden ? release() : void acquire());
+    acquireRef.current = acquire;
     void acquire();
     document.addEventListener("visibilitychange", onVis);
     return () => {
@@ -186,6 +200,20 @@ export function GlanceView({ initialSnapshot, serverNow, mock, speedWarningAvail
   }, []);
 
   const m = glanceModel(snap, now, rider);
+
+  // Ride mode: speak status changes while riding.
+  const riding = useSyncExternalStore(subscribeRide, isRiding, () => false);
+  const lastRead = useRef<{ kind: GlanceModel["kind"]; count: number } | null>(
+    null,
+  );
+  useEffect(() => {
+    const next = { kind: m.kind, count: m.count };
+    const prev = lastRead.current;
+    lastRead.current = next;
+    if (!riding) return;
+    const say = rideCallout(prev, next);
+    if (say) speakAlert(say.text, say.earcon);
+  }, [m.kind, m.count, riding]);
   const clock = mounted ? formatTs(now, "time-sec") : "--:--:--";
   const read = m.readAt != null ? formatTs(m.readAt, "time-sec") : null;
 
@@ -194,15 +222,59 @@ export function GlanceView({ initialSnapshot, serverNow, mock, speedWarningAvail
       className={s.root}
       data-glance
       data-kind={m.kind}
+      data-riding={riding ? "1" : "0"}
       aria-label="Smokey status at a glance"
     >
       <div className={s.bar}>
-        <Link href="/" className={`${s.exit} ss-mono`} aria-label="Leave handlebar mode, back to SmokySignal" data-testid="escape-link">
+        <Link
+          href="/"
+          className={`${s.exit} ss-mono`}
+          aria-label="Leave handlebar mode, back to SmokySignal"
+          data-testid="escape-link"
+        >
           ← SmokySignal
         </Link>
-        <span className={`${s.clock} ss-mono`} data-glance-clock suppressHydrationWarning>
+        <span
+          className={`${s.clock} ss-mono`}
+          data-glance-clock
+          suppressHydrationWarning
+        >
           {clock}
         </span>
+      </div>
+
+      <div className={s.rideRow}>
+        {mounted && riding ? (
+          <span className={s.ride}>
+            <span
+              className={`${s.riding} ss-mono`}
+              data-testid="ride-mode-badge"
+            >
+              RIDING
+            </span>
+            <button
+              type="button"
+              className={`${s.rideBtn} ss-mono`}
+              data-testid="ride-mode-stop"
+              onClick={() => stopRide()}
+            >
+              STOP
+            </button>
+          </span>
+        ) : (
+          <button
+            type="button"
+            className={`${s.rideBtn} ss-mono`}
+            data-testid="ride-mode-start"
+            onClick={() => {
+              lastRead.current = { kind: m.kind, count: m.count };
+              startRide();
+              void acquireRef.current();
+            }}
+          >
+            START RIDE
+          </button>
+        )}
       </div>
 
       <div className={s.main}>
@@ -215,13 +287,27 @@ export function GlanceView({ initialSnapshot, serverNow, mock, speedWarningAvail
         <Panel m={m} read={read} />
       </div>
 
+      {mounted && riding && (
+        <p className={s.rideNote} data-testid="ride-mode-note">
+          {RIDE_UNLOCKED_NOTE}
+        </p>
+      )}
+
       <div className={`${s.foot} ss-mono`}>
         <span>{read ? `READ ${read}` : "NO READ YET"}</span>
-        <span>{m.ageS != null && m.kind !== "stale" ? `${m.ageS}s ago` : "smokysignal.app"}</span>
+        <span>
+          {m.ageS != null && m.kind !== "stale"
+            ? `${m.ageS}s ago`
+            : "smokysignal.app"}
+        </span>
       </div>
 
       {/* N1b speed warning: on-device only, opt-in from /settings. */}
-      <SpeedWarning aircraft={snap?.aircraft} available={speedWarningAvailable} variant="full" />
+      <SpeedWarning
+        aircraft={snap?.aircraft}
+        available={speedWarningAvailable}
+        variant="full"
+      />
     </main>
   );
 }
@@ -238,11 +324,18 @@ function subLine(m: GlanceModel): string {
 function Panel({ m, read }: { m: GlanceModel; read: string | null }) {
   if (m.kind === "up" && m.nearest) {
     return (
-      <section className={s.nearest} aria-label="Nearest Smokey" data-glance-nearest>
-        <span className={`${s.label} ss-mono`}>Nearest &middot; {m.nearest.name}</span>
+      <section
+        className={s.nearest}
+        aria-label="Nearest Smokey"
+        data-glance-nearest
+      >
+        <span className={`${s.label} ss-mono`}>
+          Nearest &middot; {m.nearest.name}
+        </span>
         <span className={`${s.dist} ss-mono`}>{fmtMiles(m.nearest.miles)}</span>
         <span className={`${s.bearing} ss-mono`}>
-          {m.nearest.compass} {String(m.nearest.bearingDeg).padStart(3, "0")}&deg;
+          {m.nearest.compass} {String(m.nearest.bearingDeg).padStart(3, "0")}
+          &deg;
         </span>
       </section>
     );
@@ -250,10 +343,12 @@ function Panel({ m, read }: { m: GlanceModel; read: string | null }) {
   if (m.kind === "up") {
     return (
       <section className={s.nearest} aria-label="Nearest Smokey">
-        <span className={`${s.label} ss-mono`}>Nearest{m.leadName ? ` · ${m.leadName}` : ""}</span>
+        <span className={`${s.label} ss-mono`}>
+          Nearest{m.leadName ? ` · ${m.leadName}` : ""}
+        </span>
         <p className={s.note}>
-          Distance needs location. It is off for this site, or not reporting. Allow it in
-          your browser settings before you ride.
+          Distance needs location. It is off for this site, or not reporting.
+          Allow it in your browser settings before you ride.
         </p>
       </section>
     );
@@ -263,7 +358,8 @@ function Panel({ m, read }: { m: GlanceModel; read: string | null }) {
       <section className={s.nearest} aria-label="Sky">
         <span className={`${s.label} ss-mono`}>Sky</span>
         <p className={s.note}>
-          Nothing up over Washington on the last read. Smokey can be up at any hour.
+          Nothing up over Washington on the last read. Smokey can be up at any
+          hour.
         </p>
       </section>
     );

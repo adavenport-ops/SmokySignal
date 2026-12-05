@@ -47,15 +47,6 @@ current month into full items here and ranks them.
 - **Acceptance:** Streamable HTTP MCP endpoint (use current MCP TypeScript SDK docs) with read-only tools `status`, `aircraft`, `what_flew_over`; each result carries the canonical page URL; rate limited per IP; no auth, no writes, no rider data; tested with the MCP Inspector; documented with a copy-paste config for Claude.
 - **Blog line:** SmokySignal now speaks MCP: ask your AI assistant if Smokey is up and it answers from live data.
 
-### B25 · Ride mode
-- **Why:** Rider question: "Does it have an audible notification you can hear in your coms?" Voice readback only speaks while the page is open. Ride mode makes that the default state for a ride: screen awake, voice on, glance view.
-- **Route:** `/glance`
-- **Size:** M
-- **One weekly run:** yes
-- **Files:** `app/glance/*`, `components/ScreenAwake.tsx`, `lib/voice-mode.ts`, `lib/nav.ts`, `components/Sidebar.tsx`
-- **Acceptance:** a Ride mode button on home and /glance turns on wake lock, voice readback and the glance layout in one tap (one user gesture primes audio on iOS); a visible "Riding" state with an exit; it says plainly that the phone must stay unlocked; p14 claim added.
-- **Blog line:** Ride mode: one tap keeps the screen on and reads alerts into your helmet.
-
 ### B26 · Spoken updates while riding
 - **Why:** In ride mode the rider wants the plane's movement without looking: "Smokey 4, 3 miles north, closing".
 - **Size:** M
@@ -344,6 +335,7 @@ current month into full items here and ranks them.
 ## Shipped
 
 <!-- The weekly job prepends one line per shipped item: - YYYY-MM-DD · B0x · Title · #PR -->
+- 2026-12-05 · B25 · Ride mode: one tap for screen on, voice on, glance view · #222
 - 2026-12-04 · B46 · Flight narratives: a written account on every flight page · #221
 - 2026-12-04 · B28 · Nightly archive reconcile (helm job; install pending) · #220
 - 2026-12-04 · B39 · Activity status: idle tails step back on /aircraft · #219

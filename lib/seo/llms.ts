@@ -46,7 +46,7 @@ export const KEY_PAGES: readonly Link[] = [
   { path: "/about", title: "About", note: "What SmokySignal is, key facts about the tracked aircraft, and every tool past the main tabs." },
   { path: "/press", title: "Press kit", note: "Description, key facts, logos, screenshots and how to cite the open data." },
   { path: "/board", title: "Shop board", note: "Full-screen split-flap departures board for a shop or garage TV: which birds are up and which came down." },
-  { path: "/glance", title: "Handlebar mode", note: "One big status word for a phone on the handlebars, readable at a glance." },
+  { path: "/glance", title: "Ride mode", note: "One big status word for a phone on the handlebars; Ride mode keeps the screen on and reads status changes aloud while the phone stays unlocked." },
   { path: "/embed/help", title: "Embed widget", note: "Copy-paste status widget and badge for a club site or blog, with every variant." },
   { path: "/relay", title: "Discord and webhooks", note: "Post Smokey takeoffs to a Discord channel or any HTTPS webhook, plus feeds and phone recipes." },
 ];
