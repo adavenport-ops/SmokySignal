@@ -132,6 +132,7 @@ export const STATIC_ROUTES: readonly StaticRoute[] = [
   { path: "/help", changeFrequency: "monthly", priority: 0.6 },
   { path: "/help/iphone", changeFrequency: "monthly", priority: 0.6 },
   { path: "/help/siri", changeFrequency: "monthly", priority: 0.5 },
+  { path: "/help/antenna", changeFrequency: "monthly", priority: 0.5 },
   { path: "/settings/alerts", changeFrequency: "monthly", priority: 0.5 },
   { path: "/blog", changeFrequency: "weekly", priority: 0.6 },
   { path: "/relay", changeFrequency: "monthly", priority: 0.4 },
