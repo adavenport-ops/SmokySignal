@@ -1,0 +1,121 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  OVERPASS_QUERY,
+  cameraKind,
+  cameraLine,
+  camerasFromOverpass,
+  camerasGeoJson,
+  countByKind,
+  operatorName,
+  osmUrl,
+  topValues,
+  townCounts,
+  validateCameras,
+  type CameraFile,
+} from "./cameras";
+import { CAMERAS } from "./cameras-data";
+
+test("kinds come from OSM tags", () => {
+  assert.equal(cameraKind({ "surveillance:type": "ALPR", man_made: "surveillance" }), "alpr");
+  assert.equal(cameraKind({ highway: "speed_camera" }), "speed");
+  assert.equal(cameraKind({ type: "enforcement", enforcement: "maxspeed" }), "speed");
+  assert.equal(cameraKind({ type: "enforcement", enforcement: "traffic_signals" }), "red_light");
+  assert.equal(cameraKind({ type: "enforcement", enforcement: "check" }), null);
+  assert.equal(cameraKind({ "surveillance:type": "camera" }), null);
+  assert.equal(cameraKind(undefined), null);
+});
+
+test("camerasFromOverpass: positions from node or centre, WA box, dedupe, tags trimmed", () => {
+  const out = camerasFromOverpass([
+    { type: "node", id: 2, lat: 47.1, lon: -122.5, tags: { "surveillance:type": "ALPR", manufacturer: "Flock Safety", operator: " City of Lakewood ", direction: "90" } },
+    { type: "node", id: 2, lat: 47.1, lon: -122.5, tags: { "surveillance:type": "ALPR" } },
+    { type: "relation", id: 9, center: { lat: 47.25, lon: -122.44 }, tags: { type: "enforcement", enforcement: "traffic_signals" } },
+    { type: "node", id: 3, lat: 40, lon: -100, tags: { highway: "speed_camera" } },
+    { type: "way", id: 4, tags: { "surveillance:type": "ALPR" } },
+    { type: "node", id: 5, lat: 47.6, lon: -122.3, tags: { amenity: "cafe" } },
+  ]);
+  assert.deepEqual(out.map((c) => c.id), ["n2", "r9"]);
+  assert.equal(out[0]?.brand, "Flock Safety");
+  assert.equal(out[0]?.operator, "City of Lakewood");
+  assert.equal(out[0]?.direction, "90");
+  assert.equal(out[1]?.kind, "red_light");
+});
+
+test("validateCameras catches bad rows and licence", () => {
+  const f: CameraFile = {
+    region: "US-WA",
+    fetched: "2026-12-05T00:00:00Z",
+    osm_base: null,
+    source: { name: "x", url: "https://x", license: "CC0", license_url: "https://x" },
+    cameras: [
+      { id: "n1", kind: "alpr", lat: 47, lon: -122 },
+      { id: "n1", kind: "alpr", lat: 47, lon: -122 },
+      { id: "z9", kind: "alpr", lat: 30, lon: -122 },
+    ],
+  };
+  const errs = validateCameras(f);
+  assert.ok(errs.some((e) => /licence/.test(e)));
+  assert.ok(errs.some((e) => /duplicate/.test(e)));
+  assert.ok(errs.some((e) => /bad id/.test(e)));
+  assert.ok(errs.some((e) => /outside WA/.test(e)));
+});
+
+test("the committed file is valid ODbL data", () => {
+  assert.deepEqual(validateCameras(CAMERAS), []);
+  assert.equal(CAMERAS.source.license, "ODbL 1.0");
+  assert.match(CAMERAS.source.url, /openstreetmap\.org\/copyright/);
+});
+
+test("counts, top values, town counts", () => {
+  const cams = [
+    { id: "n1", kind: "alpr" as const, lat: 47.16, lon: -122.52, brand: "Flock Safety", operator: "City of Lakewood" },
+    { id: "n2", kind: "alpr" as const, lat: 47.17, lon: -122.5, brand: "Flock Safety" },
+    { id: "n3", kind: "speed" as const, lat: 47.6, lon: -122.33 },
+  ];
+  assert.deepEqual(countByKind(cams), { alpr: 2, speed: 1, red_light: 0 });
+  assert.deepEqual(topValues(cams, "brand"), [{ name: "Flock Safety", count: 2 }]);
+  const towns = [
+    { name: "Lakewood", slug: "lakewood", lat: 47.17, lon: -122.51 },
+    { name: "Nowhere", slug: "nowhere", lat: 46.0, lon: -118.0 },
+  ];
+  const rows = townCounts(cams, towns, 4);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0]?.total, 2);
+});
+
+test("GeoJSON, card line and OSM links", () => {
+  const g = camerasGeoJson([{ id: "w7", kind: "speed", lat: 47, lon: -122 }]);
+  assert.deepEqual(g.features[0]?.geometry, { type: "Point", coordinates: [-122, 47] });
+  assert.equal(cameraLine({ kind: "alpr", brand: "Flock Safety", operator: "City of Lakewood" }), "Plate reader · Flock Safety · City of Lakewood");
+  assert.equal(cameraLine({ kind: "red_light" }), "Red-light camera");
+  assert.equal(osmUrl("n12"), "https://www.openstreetmap.org/node/12");
+  assert.equal(osmUrl("r3"), "https://www.openstreetmap.org/relation/3");
+  assert.match(OVERPASS_QUERY, /US-WA/);
+  assert.match(OVERPASS_QUERY, /out center tags/);
+});
+
+test("operator names keep the voice: departments read as PD and fold together", () => {
+  assert.equal(operatorName("Lakewood Police Department"), "Lakewood PD");
+  assert.equal(operatorName("Everett Police"), "Everett PD");
+  assert.equal(operatorName("Puyallup Police Dept."), "Puyallup PD");
+  assert.equal(operatorName("Clark County Sheriff's Office"), "Clark County Sheriff's Office");
+  assert.equal(operatorName("Lowe's"), "Lowe's");
+  assert.equal(operatorName("State Police"), "State PD");
+  assert.equal(operatorName("Police"), undefined);
+  assert.equal(operatorName(undefined), undefined);
+  const top = topValues(
+    [
+      { id: "n1", kind: "alpr", lat: 47, lon: -122, operator: "Everett Police" },
+      { id: "n2", kind: "alpr", lat: 47, lon: -122, operator: "Everett Police Department" },
+    ],
+    "operator",
+  );
+  assert.deepEqual(top, [{ name: "Everett PD", count: 2 }]);
+});
+
+test("nothing the committed data renders says a banned word", () => {
+  for (const c of CAMERAS.cameras) {
+    assert.doesNotMatch(cameraLine(c), /\b(?:police|cops?|law enforcement)\b|!/i, c.id);
+  }
+});

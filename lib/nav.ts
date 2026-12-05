@@ -173,6 +173,14 @@ export function navSections(nowMs: number = Date.now()): NavSection[] {
           keywords: ["town", "towns", "city", "neighbourhood", "neighborhood", "near me", "over my house", "circling over"],
         },
         {
+          id: "cameras",
+          label: "Fixed cameras",
+          blurb: "Plate readers, speed and red-light cameras",
+          href: "/cameras",
+          icon: "road",
+          keywords: ["camera", "cameras", "flock", "alpr", "plate reader", "license plate", "lpr", "speed camera", "red light", "deflock"],
+        },
+        {
           id: "wrap",
           label: "Season wrap",
           blurb: `The ${wrapYear} season in one card`,
@@ -442,6 +450,7 @@ const DAY_MS = 86_400_000;
  * purpose: add a row when a feature ships, and it ages out on its own.
  */
 export const SHIPPED: ReadonlyArray<{ id: string; date: string; pr: number }> = [
+  { id: "cameras", date: "2026-12-05", pr: 229 },
   { id: "drones", date: "2026-12-04", pr: 228 },
   { id: "antenna", date: "2026-12-04", pr: 218 },
   { id: "siri", date: "2026-12-04", pr: 217 },

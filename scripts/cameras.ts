@@ -8,7 +8,8 @@
 // Overpass is a shared free service: run this by hand, weekly at most.
 // Licence ODbL 1.0; see lib/cameras.ts.
 
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
 import {
   OSM_SOURCE,
   OVERPASS_QUERY,
@@ -58,6 +59,7 @@ async function main() {
   const errs = validateCameras(file);
   if (errs.length) throw new Error(errs.join("\n"));
   if (cameras.length < 50) throw new Error(`only ${cameras.length} cameras; refusing to overwrite`);
+  mkdirSync(dirname(OUT), { recursive: true });
   writeFileSync(OUT, JSON.stringify(file, null, 0).replace(/\},\{"id"/g, '},\n{"id"') + "\n");
   console.log(`wrote ${OUT}: ${cameras.length}`, countByKind(cameras), `osm_base ${file.osm_base}`);
 }

@@ -9,7 +9,7 @@
 //   Missions   — Everything + one chip per mission (default Smokey only)
 //   Operators  — multi-select chips per registry operator
 //   Tails      — typeahead + chip set, follow a single tail
-//   Layers     — Hot zones / Flight paths toggles inside the panel
+//   Layers     — Hot zones / Flight paths / Cameras toggles inside the panel
 //   Colors     — radar palette swatches (lib/radar-palettes.ts)
 //
 // The pre-P19 Quick filter row (All / Smokey / Operator) duplicated
@@ -26,6 +26,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { SS_TOKENS } from "@/lib/tokens";
+import { CAMERAS_VISIBLE_KEY, LAYER_VISIBILITY_EVENT, readCamerasVisible, setCamerasVisible } from "@/lib/camera-toggle";
 import {
   OPERATORS,
   RIDER_BUCKETS,
@@ -214,6 +215,7 @@ export function FilterPanel({
               <Pill active={flightPathsEnabled} onClick={onToggleFlightPaths}>
                 Flight paths
               </Pill>
+              <CamerasPill />
             </Group>
 
             <Group label="Missions">
@@ -402,6 +404,25 @@ function TailGroup({
         </div>
       )}
     </div>
+  );
+}
+
+/** Fixed cameras layer (components/CameraLayer.tsx). Owns its pref. */
+function CamerasPill() {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    setOn(readCamerasVisible());
+    const onVis = (e: Event) => {
+      const d = (e as CustomEvent<{ key: string; enabled: boolean }>).detail;
+      if (d?.key === CAMERAS_VISIBLE_KEY) setOn(d.enabled);
+    };
+    window.addEventListener(LAYER_VISIBILITY_EVENT, onVis);
+    return () => window.removeEventListener(LAYER_VISIBILITY_EVENT, onVis);
+  }, []);
+  return (
+    <Pill active={on} onClick={() => setCamerasVisible(!on)}>
+      Cameras
+    </Pill>
   );
 }
 

@@ -133,6 +133,22 @@ function round6(n: number): number {
   return Math.round(n * 1e6) / 1e6;
 }
 
+/**
+ * Operator as shown. Brand voice keeps "police" out of rider copy, so a
+ * department reads as its PD ("Lakewood Police Department" -> "Lakewood
+ * PD"), which also folds "Everett Police" and "Everett Police Department"
+ * together. A name that still holds a banned word is dropped.
+ */
+export function operatorName(raw: string | undefined): string | undefined {
+  if (!raw) return undefined;
+  const s = raw
+    .replace(/\s+Police(?:\s+(?:Department|Dept\.?|Services))?(?=\s|,|$)/gi, " PD")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (/\b(?:police|cops?|law enforcement)\b/i.test(s)) return undefined;
+  return s || undefined;
+}
+
 /** Problems with a camera file; empty when it is fine to ship. */
 export function validateCameras(f: CameraFile): string[] {
   const out: string[] = [];
@@ -163,7 +179,7 @@ export function topValues(
 ): Array<{ name: string; count: number }> {
   const m = new Map<string, number>();
   for (const c of cams) {
-    const v = c[field];
+    const v = field === "operator" ? operatorName(c.operator) : c[field];
     if (v) m.set(v, (m.get(v) ?? 0) + 1);
   }
   return [...m.entries()]
@@ -204,7 +220,7 @@ export function camerasGeoJson(cams: readonly Camera[]): GeoJSON.FeatureCollecti
         id: c.id,
         kind: c.kind,
         ...(c.brand ? { brand: c.brand } : {}),
-        ...(c.operator ? { operator: c.operator } : {}),
+        ...(operatorName(c.operator) ? { operator: operatorName(c.operator) } : {}),
       },
     })),
   };
@@ -212,7 +228,7 @@ export function camerasGeoJson(cams: readonly Camera[]): GeoJSON.FeatureCollecti
 
 /** One tap-card line: "Plate reader · Flock Safety · City of Lakewood". */
 export function cameraLine(c: Pick<Camera, "kind" | "brand" | "operator">): string {
-  return [KIND_ONE[c.kind], c.brand, c.operator].filter(Boolean).join(" · ");
+  return [KIND_ONE[c.kind], c.brand, operatorName(c.operator)].filter(Boolean).join(" · ");
 }
 
 /** Link to the point on OpenStreetMap, where corrections go. */
