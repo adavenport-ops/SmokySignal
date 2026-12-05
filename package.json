@@ -38,12 +38,14 @@
     "@deck.gl/mesh-layers": "9.4.1",
     "@luma.gl/core": "9.4.2",
     "@luma.gl/engine": "9.4.2",
+    "@modelcontextprotocol/server": "^2.4.0",
     "@radix-ui/react-tooltip": "^1.2.8",
     "@upstash/ratelimit": "^2.2.1",
     "@upstash/redis": "^1.37.0",
     "@vercel/analytics": "^2.0.1",
     "@vercel/functions": "^3.10.6",
     "maplibre-gl": "^5.24.0",
+    "mcp-handler": "^2.5.0",
     "next": "^14.2.16",
     "qrcode": "1.5.4",
     "react": "^18.3.1",
@@ -52,7 +54,8 @@
     "rehype-autolink-headings": "^7.1.0",
     "rehype-slug": "^6.0.0",
     "remark-gfm": "^4.0.1",
-    "web-push": "^3.6.7"
+    "web-push": "^3.6.7",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/eslintrc": "3.3.7",

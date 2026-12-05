@@ -3909,3 +3909,38 @@ test.describe("p14 live-prod audit · ride callouts", () => {
     }
   });
 });
+
+test.describe("p14 live-prod audit · MCP server", () => {
+  test("100. /mcp answers initialize, lists status, aircraft and what_flew_over, and status links back (B47)", async ({ request }) => {
+    const headers = { "content-type": "application/json", accept: "application/json, text/event-stream" };
+    const call = async (body: unknown) => {
+      const r = await request.post("/mcp", { headers, data: body });
+      const raw = await r.text();
+      const line = raw.split("\n").find((l) => l.startsWith("data: "));
+      return { status: r.status(), json: line ? JSON.parse(line.slice(6)) : raw ? JSON.parse(raw) : null };
+    };
+    const init = await call({
+      jsonrpc: "2.0",
+      id: 1,
+      method: "initialize",
+      params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "p14", version: "1" } },
+    });
+    const list = await call({ jsonrpc: "2.0", id: 2, method: "tools/list", params: {} });
+    const status = await call({ jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "status", arguments: {} } });
+    const names = ((list.json?.result?.tools ?? []) as { name: string }[]).map((t) => t.name).sort();
+    const statusText: string = status.json?.result?.content?.[0]?.text ?? "";
+    const pass =
+      init.status === 200 &&
+      init.json?.result?.serverInfo?.name === "SmokySignal" &&
+      JSON.stringify(names) === JSON.stringify(["aircraft", "status", "what_flew_over"]) &&
+      /smokysignal\.app\//.test(statusText) &&
+      !/!/.test(statusText);
+    record({
+      claim: "/mcp is a working read-only MCP server with status, aircraft and what_flew_over",
+      category: pass ? "working_as_designed" : "unshipped",
+      pass,
+      evidence: `init=${init.status} server=${init.json?.result?.serverInfo?.name} tools=${names.join(",")} status=${JSON.stringify(statusText.slice(0, 120))}`,
+    });
+    expect(pass).toBe(true);
+  });
+});
