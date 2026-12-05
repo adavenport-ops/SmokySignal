@@ -13,6 +13,7 @@ import { unstable_cache } from "next/cache";
 import { getRegistry } from "@/lib/registry";
 import { CORRIDORS } from "@/lib/corridor";
 import { TOWNS } from "@/lib/towns";
+import { agencySlugs } from "@/lib/agency-page";
 import { hasKv } from "@/lib/cache";
 import { loadHistory } from "@/lib/history";
 import { parseHistoryQuery } from "@/lib/history-core";
@@ -74,6 +75,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     tails: fleet.map((f) => f.tail),
     corridorIds: CORRIDORS.map((c) => c.id),
     townSlugs: TOWNS.map((t) => t.slug),
+    // Only agencies that fly something on the registry get a page.
+    agencySlugs: agencySlugs()
+      .filter((a) => fleet.some((f) => f.operator === a.code))
+      .map((a) => a.slug),
     wrapYears,
     blog,
     sessions,

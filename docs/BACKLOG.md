@@ -55,20 +55,11 @@ current month into full items here and ranks them.
 - **Acceptance:** a script compares session counts from archive-complete days against the live-only period; gap and ground thresholds tuned so a fuel stop is two flights and a receiver gap is one; before and after counts in the PR.
 - **Blog line:** Flight counts are more honest now: a receiver gap no longer turns one flight into three.
 
-### B42 · Agency pages
-- **Why:** "Does [county] sheriff have a plane" and "does [state] patrol use aircraft for speeding" are real searches. One page per agency answers both.
-- **Route:** `/agency/[slug]`
-- **Size:** M
-- **One weekly run:** yes
-- **Files:** a new `app/(tabs)/agency/[slug]/page.tsx`, `lib/agencies.ts`, `lib/seo/*`, `app/sitemap.ts`
-- **Acceptance:** fleet (active first), activity per month, where it flies (from tracks), aerial speed enforcement status with source, drone program (B41); JSON-LD GovernmentOrganization; in the sitemap; linked from aircraft and state pages.
-- **Blog line:** Every agency we track has its own page: fleet, activity and sources.
-
 ### B41 · Police drone programs by agency
 - **Why:** Agencies are adding drones fast, and riders and locals ask about them. Police drones rarely broadcast ADS-B and Remote ID is local radio, so there is no live feed, but which agencies run drone programs is public.
 - **Size:** M
 - **One weekly run:** yes
-- **Blocked:** needs B42 (where it shows)
+- **Blocked:** voice gate bans the word on rider pages (design/BRAND.md §3); needs Alex's call on wording before it can show on agency pages (B42 shipped)
 - **Files:** a new `data/drone-programs.json`, a new `scripts/drone-programs.ts`, agency pages (B42)
 - **Acceptance:** import EFF's Atlas of Surveillance drone entries (CC BY, attributed), add FAA waiver or authorization records and council or news sources where found; per agency: program yes/no, since when, drone-as-first-responder yes/no, source; shown on agency and state pages; no live drone positions claimed.
 - **Blog line:** Agency pages now say which departments fly drones, since when, and where that comes from.
@@ -309,6 +300,7 @@ current month into full items here and ranks them.
 ## Shipped
 
 <!-- The weekly job prepends one line per shipped item: - YYYY-MM-DD · B0x · Title · #PR -->
+- 2026-12-05 · B42 · Agency pages: fleet, monthly activity, where it flies, speed status with source · #226
 - 2026-12-05 · B40 · Aircraft dossiers: agency, base, type, activity and sourced facts on every plane page · #225
 - 2026-12-05 · B47 · MCP server, slice 1: status, aircraft, what_flew_over at /mcp · #224
 - 2026-12-05 · B26 · Spoken callouts while riding: distance, direction, clear · #223

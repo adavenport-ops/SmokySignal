@@ -18,6 +18,8 @@ export type SitemapInput = {
   corridorIds: readonly string[];
   /** Town page slugs (lib/towns.ts); omitted means none. */
   townSlugs?: readonly string[];
+  /** /agency/[slug] pages (B42). */
+  agencySlugs?: string[];
   wrapYears: readonly number[];
   /** Posts from lib/blog.ts; null or empty leaves the blog out. */
   blog: readonly BlogPost[] | null;
@@ -55,6 +57,10 @@ export function buildSitemap(input: SitemapInput): MetadataRoute.Sitemap {
 
   for (const id of input.corridorIds) {
     out.push({ url: absUrl(`/road/${id}`), lastModified: liveStamp, changeFrequency: "daily", priority: 0.7 });
+  }
+
+  for (const slug of input.agencySlugs ?? []) {
+    out.push({ url: absUrl(`/agency/${slug}`), lastModified: liveStamp, changeFrequency: "weekly", priority: 0.6 });
   }
 
   for (const slug of input.townSlugs ?? []) {

@@ -3,6 +3,8 @@
 // The file comes from scripts/dossier.ts (lib/dossier-index.ts); the
 // activity lines come from the same cached logbook the Logbook card reads.
 
+import Link from "next/link";
+import type { ReactNode } from "react";
 import { Card } from "@/components/Card";
 import { dossierView, type DossierView } from "@/lib/dossier";
 import { DOSSIERS } from "@/lib/dossier-index";
@@ -22,7 +24,14 @@ function monthLabel(m: string): string {
 }
 
 export function Dossier({ view }: { view: DossierView }) {
-  const rows: Array<[string, string]> = [["AGENCY", view.agency]];
+  const agency: ReactNode = view.agencyHref ? (
+    <Link href={view.agencyHref} data-testid="dossier-agency-link" style={{ color: SS_TOKENS.fg0, textDecoration: "underline" }}>
+      {view.agency}
+    </Link>
+  ) : (
+    view.agency
+  );
+  const rows: Array<[string, ReactNode]> = [["AGENCY", agency]];
   if (view.unit && view.unit !== view.agency) rows.push(["UNIT", view.unit]);
   rows.push(["TYPE", view.year ? `${view.year} ${view.type}` : view.type]);
   if (view.baseFromTracks) {
