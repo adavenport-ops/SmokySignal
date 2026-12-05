@@ -9,6 +9,7 @@ import {
   type TimeFormat,
 } from "@/lib/user-prefs";
 import { PALETTE_COOKIE } from "@/lib/radar-palettes";
+import { HOME_STATE_COOKIE, parseHomeState } from "@/lib/states";
 
 const ONE_YEAR_SECONDS = 365 * 24 * 60 * 60;
 
@@ -27,6 +28,22 @@ export async function setTimeFormatAction(formData: FormData): Promise<void> {
   });
   // Revalidate every page that renders times so the new format takes effect
   // on the next paint instead of waiting for a navigation.
+  revalidatePath("/", "layout");
+}
+
+/** Persist the rider's home state. Only a populated state sticks; anything
+ *  else (a hand-edited form, a state not lit yet) stores Washington. */
+export async function setHomeStateAction(formData: FormData): Promise<void> {
+  const raw = formData.get("state");
+  const next = parseHomeState(typeof raw === "string" ? raw : null);
+  cookies().set({
+    name: HOME_STATE_COOKIE,
+    value: next,
+    path: "/",
+    maxAge: ONE_YEAR_SECONDS,
+    sameSite: "lax",
+    httpOnly: false,
+  });
   revalidatePath("/", "layout");
 }
 
@@ -53,5 +70,6 @@ export async function resetPreferenceCookiesAction(): Promise<void> {
   jar.delete(TIME_FORMAT_COOKIE);
   jar.delete(CONTRAST_COOKIE);
   jar.delete(PALETTE_COOKIE);
+  jar.delete(HOME_STATE_COOKIE);
   revalidatePath("/", "layout");
 }

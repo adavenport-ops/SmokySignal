@@ -7,8 +7,9 @@ import { PaletteSetting } from "@/components/PaletteSetting";
 import { TimeFormatSetting } from "@/components/TimeFormatSetting";
 import { ContrastSetting } from "@/components/ContrastSetting";
 import { RegionSetting } from "@/components/RegionSetting";
+import { HomeStateSetting } from "@/components/HomeStateSetting";
 import { ResetPreferencesButton } from "@/components/ResetPreferencesButton";
-import { getContrastPref, getTimeFormatPref } from "@/lib/user-prefs";
+import { getContrastPref, getHomeStatePref, getTimeFormatPref } from "@/lib/user-prefs";
 import { pageMeta } from "@/lib/seo/site";
 
 export const metadata = pageMeta({
@@ -39,6 +40,7 @@ const HUB_LINKS = [
 
 export default function SettingsHub() {
   const timeFormat = getTimeFormatPref();
+  const homeState = getHomeStatePref();
   const contrast = getContrastPref();
   return (
     <main className="ss-page">
@@ -143,6 +145,7 @@ export default function SettingsHub() {
         <div id="map-palette" style={{ scrollMarginTop: 16 }}>
           <PaletteSetting contrastHigh={contrast === "high"} />
         </div>
+        <HomeStateSetting current={homeState} />
         <RegionSetting />
         <div id="screen-awake" style={{ scrollMarginTop: 16 }}>
           <ScreenAwakeToggle variant="row" />
