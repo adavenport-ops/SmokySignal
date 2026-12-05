@@ -18,6 +18,7 @@ import { sessionsFromDay } from "@/lib/flights";
 import { getTrackLengths, getTracksForPairs } from "@/lib/tracks";
 import { aircraftActivity, type TailActivity } from "@/lib/aircraft-activity";
 import { fmtAgoTs } from "@/lib/time";
+import { ACTIVE_DAYS, activityStatus, lastFlewDate } from "@/lib/activity-status";
 import type { FleetEntry } from "@/lib/types";
 import type { RollupSession } from "@/lib/rollup-core";
 import { pageMeta } from "@/lib/seo/site";
@@ -71,7 +72,9 @@ const loadActivity = unstable_cache(
   { revalidate: 300 },
 );
 
-function toRow(f: FleetEntry, act: TailActivity | undefined, up: boolean): AircraftListRow {
+function toRow(f: FleetEntry, act: TailActivity | undefined, up: boolean, nowMs: number): AircraftListRow {
+  const last = act?.last_flew_ts ?? null;
+  const idle = activityStatus({ up, last_flew_ts: last }, nowMs) === "idle";
   return {
     tail: f.tail,
     nickname: displayNickname(f.nickname),
@@ -80,7 +83,8 @@ function toRow(f: FleetEntry, act: TailActivity | undefined, up: boolean): Aircr
     model: f.model,
     mission: normalizeMission(f.role),
     last_flew_ts: act?.last_flew_ts ?? null,
-    last_flew_label: act?.last_flew_ts ? fmtAgoTs(act.last_flew_ts) : undefined,
+    // Idle tails show the day, not "93d ago" (B39).
+    last_flew_label: last ? (idle ? lastFlewDate(last) : fmtAgoTs(last)) : undefined,
     flights_30d: act?.flights_30d ?? 0,
     up,
     hex: fleetHex(f).toUpperCase(),
@@ -102,7 +106,8 @@ export default async function AircraftPage() {
     }),
   ]);
   const upNow = new Set((snap?.aircraft ?? []).filter((a) => a.airborne).map((a) => a.tail));
-  const rows = fleet.map((f) => toRow(f, activity[f.tail], upNow.has(f.tail)));
+  const nowMs = Date.now();
+  const rows = fleet.map((f) => toRow(f, activity[f.tail], upNow.has(f.tail), nowMs));
   return (
     <main className="ss-page ss-aircraft-page">
       <JsonLd
@@ -131,7 +136,8 @@ export default async function AircraftPage() {
         <p style={{ fontSize: 14, lineHeight: 1.55, color: SS_TOKENS.fg1, margin: 0 }}>
           The {fleet.length} tails this app watches. Each one is checked against the FAA
           registry and, where we found one, an agency or press source. Only a Smokey up turns the
-          status orange. 30-day flights counts the flights each tail started in the last 30 days. Who flies them and why is
+          status orange. 30-day flights counts the flights each tail started in the last 30 days. Tails with no flight on file in {ACTIVE_DAYS} days
+          step back until they fly again. Who flies them and why is
           on{" "}
           <Link href="/program" style={{ color: SS_TOKENS.fg0, textDecoration: "underline" }}>
             the program
@@ -140,7 +146,7 @@ export default async function AircraftPage() {
         </p>
       </header>
 
-      <AircraftList rows={rows} />
+      <AircraftList rows={rows} nowMs={nowMs} />
     </main>
   );
 }
