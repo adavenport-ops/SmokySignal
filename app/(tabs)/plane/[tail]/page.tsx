@@ -19,7 +19,8 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { PlaneRelated } from "@/components/NavRelated";
 import { ShareLinkButton } from "@/components/ShareLinkButton";
 import { FlightIntel } from "@/components/FlightIntel";
-import { Logbook } from "@/components/Logbook";
+import { Logbook, loadLogbook } from "@/components/Logbook";
+import { Dossier, getDossierView } from "@/components/Dossier";
 import { Tooltip } from "@/components/Tooltip";
 import {
   confidenceBadgeStyle,
@@ -125,6 +126,11 @@ export default async function PlanePage({ params, searchParams }: Props) {
   const up = Boolean(live?.airborne);
   const updatedSec = Math.max(0, Math.floor((Date.now() - snap.fetched_at) / 1000));
   const hour12 = isHour12(getTimeFormatPref());
+  const lb = await loadLogbook(entry.tail, entry.nickname).catch((e) => {
+    console.warn(`[dossier] ${tail} logbook load failed:`, e);
+    return null;
+  });
+  const dossier = getDossierView(entry, lb);
 
   return (
     <main
@@ -181,7 +187,7 @@ export default async function PlanePage({ params, searchParams }: Props) {
 
       <JsonLd
         data={[
-          planePageJsonLd(entry, fleetHex(entry)),
+          planePageJsonLd(entry, fleetHex(entry), dossier),
           breadcrumbJsonLd([
             { name: "SmokySignal", path: "/" },
             { name: "All aircraft", path: "/aircraft" },
@@ -335,6 +341,10 @@ export default async function PlanePage({ params, searchParams }: Props) {
           <GroundedNote live={live} />
         )}
       </section>
+
+      <div style={{ order: 2 }}>
+        <Dossier view={dossier} />
+      </div>
 
       <div style={{ order: 5 }}>
         <Logbook tail={entry.tail} nickname={entry.nickname} hour12={hour12} />

@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "tail": "N9446P",
+  "unit": "Pierce County Sheriff Air Unit",
+  "registry_base": "KPLU",
+  "faa": {
+    "model": "CESSNA T206H",
+    "year": 2012,
+    "serial": "T20609070",
+    "owner": "PIERCE COUNTY SHERIFFS DEPARTMENT",
+    "owner_city_state": "PUYALLUP WA",
+    "status": "Valid",
+    "cert_issued": null,
+    "last_action": null,
+    "expires": "2029-01-31",
+    "url": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N9446P"
+  },
+  "facts": [
+    {
+      "text": "The FAA registry lists Pierce County Sheriffs Department of Puyallup, WA as the registered owner.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N9446P",
+      "by": "script"
+    },
+    {
+      "text": "Built as a 2012 Cessna T206H, serial T20609070.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N9446P",
+      "by": "script"
+    },
+    {
+      "text": "Its FAA registration runs to 31 January 2029.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N9446P",
+      "by": "script"
+    },
+    {
+      "text": "Where it works, per public reporting: Pierce County.",
+      "source": "https://www.piercecountywa.gov/2156/Air-Operations",
+      "by": "script"
+    }
+  ],
+  "reviewed": false,
+  "built": "2026-12-05"
+}

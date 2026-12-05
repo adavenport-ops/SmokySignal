@@ -10,6 +10,7 @@
 // Copy rules: these strings are page markup. Same voice rules as visible
 // copy (design/BRAND.md §3); the test sweeps every string value.
 
+import { dossierSentence, type DossierView } from "../dossier";
 import type { FleetEntry } from "../types";
 import type { Corridor } from "../corridor";
 import type { Town } from "../towns";
@@ -232,8 +233,14 @@ function aircraftThing(e: FleetEntry, hex: string): JsonLdObject {
  * WebPage about the airframe (a Thing typed as aircraft via Wikidata)
  * and about the operating agency.
  */
-export function planePageJsonLd(e: FleetEntry, hex: string): JsonLdObject {
+export function planePageJsonLd(e: FleetEntry, hex: string, dossier?: DossierView): JsonLdObject {
   const url = absUrl(`/plane/${e.tail}`);
+  const thing = aircraftThing(e, hex);
+  if (dossier) {
+    thing.description = dossierSentence(dossier);
+    if (dossier.year) thing.additionalProperty = [{ "@type": "PropertyValue", name: "Year built", value: dossier.year }];
+  }
+  const citations = dossier ? [...new Set(dossier.facts.map((f) => f.source))] : [];
   return {
     "@context": CONTEXT,
     "@type": "WebPage",
@@ -243,9 +250,10 @@ export function planePageJsonLd(e: FleetEntry, hex: string): JsonLdObject {
     description: `Live status, recent flights and a 30-day map for ${e.tail}, a ${aircraftDescription(e)}`,
     isPartOf: { "@id": WEBSITE_ID },
     about: [
-      aircraftThing(e, hex),
+      thing,
       { "@type": "GovernmentOrganization", name: agencyName(e.operator) },
     ],
+    ...(citations.length > 0 ? { citation: citations } : {}),
     keywords: [e.tail, e.model, agencyName(e.operator), missionLabel(e.role)],
   };
 }

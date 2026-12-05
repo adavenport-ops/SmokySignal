@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "tail": "N2163J",
+  "unit": "Portland Police Bureau Air Support Unit",
+  "registry_base": null,
+  "faa": {
+    "model": "CESSNA 182T",
+    "year": 2003,
+    "serial": "18281279",
+    "owner": "PORTLAND POLICE BUREAU",
+    "owner_city_state": "PORTLAND OR",
+    "status": "Valid",
+    "cert_issued": null,
+    "last_action": null,
+    "expires": "2028-11-30",
+    "url": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N2163J"
+  },
+  "facts": [
+    {
+      "text": "The FAA registry has it registered to the agency in Portland, OR.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N2163J",
+      "by": "script"
+    },
+    {
+      "text": "Built as a 2003 Cessna 182T, serial 18281279.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N2163J",
+      "by": "script"
+    },
+    {
+      "text": "Its FAA registration runs to 30 November 2028.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N2163J",
+      "by": "script"
+    },
+    {
+      "text": "Where it works, per public reporting: Portland metro.",
+      "source": "https://www.portland.gov/police/divisions/air-support-unit",
+      "by": "script"
+    }
+  ],
+  "reviewed": false,
+  "built": "2026-12-05"
+}

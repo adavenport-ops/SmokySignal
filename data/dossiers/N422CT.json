@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "tail": "N422CT",
+  "unit": "King County Sheriff Air Support Unit",
+  "registry_base": "KRNT",
+  "faa": {
+    "model": "BELL TEXTRON CANADA LTD 407",
+    "year": 2024,
+    "serial": "56392",
+    "owner": "KING COUNTY SHERIFFS OFFICE",
+    "owner_city_state": "SEATTLE WA",
+    "status": "Valid",
+    "cert_issued": null,
+    "last_action": null,
+    "expires": "2031-09-30",
+    "url": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N422CT"
+  },
+  "facts": [
+    {
+      "text": "The FAA registry lists King County Sheriffs Office of Seattle, WA as the registered owner.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N422CT",
+      "by": "script"
+    },
+    {
+      "text": "Built as a 2024 Bell Textron Canada Ltd 407, serial 56392.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N422CT",
+      "by": "script"
+    },
+    {
+      "text": "Its FAA registration runs to 30 September 2031.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N422CT",
+      "by": "script"
+    },
+    {
+      "text": "Where it works, per public reporting: All of King County and surrounding agencies/regional partners.",
+      "source": "https://kingcounty.gov/en/dept/sheriff/courts-jails-legal-system/special-operations/air-support",
+      "by": "script"
+    }
+  ],
+  "reviewed": false,
+  "built": "2026-12-05"
+}

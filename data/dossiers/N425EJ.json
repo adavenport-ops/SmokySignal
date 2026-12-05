@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "tail": "N425EJ",
+  "unit": "Portland Police Bureau Air Support Unit",
+  "registry_base": null,
+  "faa": {
+    "model": "TEXTRON AVIATION 182T",
+    "year": 2015,
+    "serial": "18282372",
+    "owner": "CITY OF PORTLAND (PORTLAND POLICE BUREAU)",
+    "owner_city_state": "PORTLAND OR",
+    "status": "Valid",
+    "cert_issued": null,
+    "last_action": null,
+    "expires": "2030-04-30",
+    "url": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N425EJ"
+  },
+  "facts": [
+    {
+      "text": "The FAA registry has it registered to the agency in Portland, OR.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N425EJ",
+      "by": "script"
+    },
+    {
+      "text": "Built as a 2015 Textron Aviation 182T, serial 18282372.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N425EJ",
+      "by": "script"
+    },
+    {
+      "text": "Its FAA registration runs to 30 April 2030.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N425EJ",
+      "by": "script"
+    },
+    {
+      "text": "Where it works, per public reporting: Portland metro.",
+      "source": "https://oregonaviationwatch.org/articles/OAW-PDXPoliceSurveillance.php",
+      "by": "script"
+    }
+  ],
+  "reviewed": false,
+  "built": "2026-12-05"
+}

@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "tail": "N216KQ",
+  "unit": "WA DNR Aviation",
+  "registry_base": "KOLM",
+  "faa": {
+    "model": "QUEST AIRCRAFT COMPANY LLC KODIAK 100",
+    "year": 2017,
+    "serial": "100-0216",
+    "owner": "STATE OF WASHINGTON",
+    "owner_city_state": "OLYMPIA WA",
+    "status": "Valid",
+    "cert_issued": null,
+    "last_action": null,
+    "expires": "2029-12-31",
+    "url": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N216KQ"
+  },
+  "facts": [
+    {
+      "text": "The FAA registry lists State of Washington of Olympia, WA as the registered owner.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N216KQ",
+      "by": "script"
+    },
+    {
+      "text": "Built as a 2017 Quest Aircraft Company LLC Kodiak 100, serial 100-0216.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N216KQ",
+      "by": "script"
+    },
+    {
+      "text": "Its FAA registration runs to 31 December 2029.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N216KQ",
+      "by": "script"
+    },
+    {
+      "text": "Where it works, per public reporting: Statewide fire detection / multi-mission.",
+      "source": "https://verticalmag.com/features/washington-state-department-of-natural-resources-first-line-of-defense",
+      "by": "script"
+    }
+  ],
+  "reviewed": false,
+  "built": "2026-12-05"
+}

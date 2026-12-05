@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "tail": "N823EG",
+  "unit": "WSP Aviation Section",
+  "registry_base": "KOLM",
+  "faa": {
+    "model": "TEXTRON AVIATION INC T206H",
+    "year": 2025,
+    "serial": "T20609807",
+    "owner": "WASHINGTON STATE PATROL",
+    "owner_city_state": "OLYMPIA WA",
+    "status": "Valid",
+    "cert_issued": null,
+    "last_action": null,
+    "expires": "2032-07-31",
+    "url": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N823EG"
+  },
+  "facts": [
+    {
+      "text": "The FAA registry lists Washington State Patrol of Olympia, WA as the registered owner.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N823EG",
+      "by": "script"
+    },
+    {
+      "text": "Built as a 2025 Textron Aviation Inc T206H, serial T20609807.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N823EG",
+      "by": "script"
+    },
+    {
+      "text": "Its FAA registration runs to 31 July 2032.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N823EG",
+      "by": "script"
+    },
+    {
+      "text": "Where it works, per public reporting: Statewide from Olympia.",
+      "source": "https://patch.com/washington/renton/eyes-in-the-sky-wsp-targeting-aggressive-drivers-around-big-rigs_20572a07",
+      "by": "script"
+    }
+  ],
+  "reviewed": false,
+  "built": "2026-12-05"
+}

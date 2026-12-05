@@ -130,6 +130,8 @@ export type MasterRow = {
   /** YYYYMMDD or "". */
   expiration: string;
   lastAction: string;
+  /** "CERT ISSUE DATE", YYYYMMDD or "". */
+  certIssue: string;
 };
 
 export type AcftRef = { mfr: string; model: string; typeAircraft: string };
@@ -182,6 +184,7 @@ export function parseMasterLine(
     modeSHex: get(f, "MODE S CODE HEX").toUpperCase(),
     expiration: get(f, "EXPIRATION DATE"),
     lastAction: get(f, "LAST ACTION DATE"),
+    certIssue: get(f, "CERT ISSUE DATE"),
   };
 }
 

@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "tail": "N341WN",
+  "unit": "WA DNR Aviation (Wildland Fire)",
+  "registry_base": "KOLM",
+  "faa": {
+    "model": "BELL UH-1H",
+    "year": null,
+    "serial": "65-10130",
+    "owner": "USDA FOREST SERVICE FEPP",
+    "owner_city_state": "OLYMPIA WA",
+    "status": "Valid",
+    "cert_issued": null,
+    "last_action": null,
+    "expires": "2029-10-31",
+    "url": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N341WN"
+  },
+  "facts": [
+    {
+      "text": "The FAA registry lists USDA Forest Service FEPP of Olympia, WA as the registered owner.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N341WN",
+      "by": "script"
+    },
+    {
+      "text": "Built as a Bell UH-1H, serial 65-10130.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N341WN",
+      "by": "script"
+    },
+    {
+      "text": "Its FAA registration runs to 31 October 2029.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N341WN",
+      "by": "script"
+    },
+    {
+      "text": "Where it works, per public reporting: Statewide wildfire.",
+      "source": "https://www.dnr.wa.gov/Aviation",
+      "by": "script"
+    }
+  ],
+  "reviewed": false,
+  "built": "2026-12-05"
+}

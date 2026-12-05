@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "tail": "N479C",
+  "unit": "CBP Air and Marine Operations, Spokane Air Unit",
+  "registry_base": "KSFF",
+  "faa": {
+    "model": "AIRBUS HELICOPTERS INC AS350B3",
+    "year": 2020,
+    "serial": "8820",
+    "owner": "DEPARTMENT OF HOMELAND SECURITY",
+    "owner_city_state": "WASHINGTON DC",
+    "status": "Valid",
+    "cert_issued": null,
+    "last_action": null,
+    "expires": "2028-02-29",
+    "url": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N479C"
+  },
+  "facts": [
+    {
+      "text": "The FAA registry lists Department of Homeland Security of Washington, DC as the registered owner.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N479C",
+      "by": "script"
+    },
+    {
+      "text": "Built as a 2020 Airbus Helicopters Inc AS350B3, serial 8820.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N479C",
+      "by": "script"
+    },
+    {
+      "text": "Its FAA registration runs to 29 February 2028.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N479C",
+      "by": "script"
+    },
+    {
+      "text": "Where it works, per public reporting: Eastern Washington / Spokane Air Unit.",
+      "source": "https://wiki.radioreference.com/index.php/CBP_Office_of_Air_and_Marine",
+      "by": "script"
+    }
+  ],
+  "reviewed": false,
+  "built": "2026-12-05"
+}

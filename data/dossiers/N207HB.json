@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "tail": "N207HB",
+  "unit": "WSP Aviation Section (owner: State of Washington)",
+  "registry_base": "KOLM",
+  "faa": {
+    "model": "BEECH B200",
+    "year": 1995,
+    "serial": "BB-1516",
+    "owner": "STATE OF WASHINGTON",
+    "owner_city_state": "OLYMPIA WA",
+    "status": "Valid",
+    "cert_issued": null,
+    "last_action": null,
+    "expires": "2028-07-31",
+    "url": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N207HB"
+  },
+  "facts": [
+    {
+      "text": "The FAA registry lists State of Washington of Olympia, WA as the registered owner.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N207HB",
+      "by": "script"
+    },
+    {
+      "text": "Built as a 1995 Beech B200, serial BB-1516.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N207HB",
+      "by": "script"
+    },
+    {
+      "text": "Its FAA registration runs to 31 July 2028.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N207HB",
+      "by": "script"
+    },
+    {
+      "text": "Where it works, per public reporting: Statewide transport.",
+      "source": "https://wsp.wa.gov/?p=74948",
+      "by": "script"
+    }
+  ],
+  "reviewed": false,
+  "built": "2026-12-05"
+}

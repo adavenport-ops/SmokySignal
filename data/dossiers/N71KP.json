@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "tail": "N71KP",
+  "unit": "King County Sheriff Air Support Unit",
+  "registry_base": "KRNT",
+  "faa": {
+    "model": "BELL UH-1H",
+    "year": null,
+    "serial": "70-16314",
+    "owner": "KING COUNTY DEPARTMENT OF PUBLIC SAFETY",
+    "owner_city_state": "SEATTLE WA",
+    "status": "Valid",
+    "cert_issued": null,
+    "last_action": null,
+    "expires": "2029-04-30",
+    "url": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N71KP"
+  },
+  "facts": [
+    {
+      "text": "The FAA registry lists King County Department of Public Safety of Seattle, WA as the registered owner.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N71KP",
+      "by": "script"
+    },
+    {
+      "text": "Built as a Bell UH-1H, serial 70-16314.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N71KP",
+      "by": "script"
+    },
+    {
+      "text": "Its FAA registration runs to 30 April 2029.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N71KP",
+      "by": "script"
+    },
+    {
+      "text": "Where it works, per public reporting: All of King County and surrounding agencies/regional partners.",
+      "source": "https://kingcounty.gov/en/dept/sheriff/courts-jails-legal-system/special-operations/air-support",
+      "by": "script"
+    }
+  ],
+  "reviewed": false,
+  "built": "2026-12-05"
+}

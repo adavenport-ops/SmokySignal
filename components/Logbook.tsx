@@ -52,7 +52,7 @@ async function readLogbook(tail: string, nickname: string | null): Promise<Logbo
   return buildLogbook({ tail, rollupSessions, trackFlights, nowMs: now, since });
 }
 
-function loadLogbook(tail: string, nickname: string | null): Promise<LogbookData> {
+export function loadLogbook(tail: string, nickname: string | null): Promise<LogbookData> {
   return unstable_cache(() => readLogbook(tail, nickname), ["logbook-v2", tail], {
     revalidate: CACHE_SECONDS,
   })();

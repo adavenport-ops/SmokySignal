@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "tail": "N911YC",
+  "unit": "Chelan County Sheriff Air Support Unit",
+  "registry_base": null,
+  "faa": {
+    "model": "BELL OH-58A",
+    "year": null,
+    "serial": "72-21067",
+    "owner": "CHELAN COUNTY SHERIFFS OFFICE",
+    "owner_city_state": "WENATCHEE WA",
+    "status": "Valid",
+    "cert_issued": null,
+    "last_action": null,
+    "expires": "2027-07-31",
+    "url": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N911YC"
+  },
+  "facts": [
+    {
+      "text": "The FAA registry lists Chelan County Sheriffs Office of Wenatchee, WA as the registered owner.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N911YC",
+      "by": "script"
+    },
+    {
+      "text": "Built as a Bell OH-58A, serial 72-21067.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N911YC",
+      "by": "script"
+    },
+    {
+      "text": "Its FAA registration runs to 31 July 2027.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N911YC",
+      "by": "script"
+    },
+    {
+      "text": "Where it works, per public reporting: Primarily Chelan County.",
+      "source": "https://www.co.chelan.wa.us/sheriff/pages/air-support-unit",
+      "by": "script"
+    }
+  ],
+  "reviewed": false,
+  "built": "2026-12-05"
+}

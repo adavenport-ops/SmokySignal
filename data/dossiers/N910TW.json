@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "tail": "N910TW",
+  "unit": "Multnomah County Sheriff Aviation Unit",
+  "registry_base": null,
+  "faa": {
+    "model": "CESSNA R172K",
+    "year": 1979,
+    "serial": "R1723279",
+    "owner": "MULTNOMAH COUNTY SHERIFFS OFFICE",
+    "owner_city_state": "PORTLAND OR",
+    "status": "Valid",
+    "cert_issued": null,
+    "last_action": null,
+    "expires": "2028-04-30",
+    "url": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N910TW"
+  },
+  "facts": [
+    {
+      "text": "The FAA registry lists Multnomah County Sheriffs Office of Portland, OR as the registered owner.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N910TW",
+      "by": "script"
+    },
+    {
+      "text": "Built as a 1979 Cessna R172K, serial R1723279.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N910TW",
+      "by": "script"
+    },
+    {
+      "text": "Its FAA registration runs to 30 April 2028.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N910TW",
+      "by": "script"
+    }
+  ],
+  "reviewed": false,
+  "built": "2026-12-05"
+}

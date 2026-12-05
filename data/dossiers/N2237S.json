@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "tail": "N2237S",
+  "unit": "Oregon State Police",
+  "registry_base": null,
+  "faa": {
+    "model": "CESSNA T182T",
+    "year": 2006,
+    "serial": "T18208488",
+    "owner": "OREGON STATE POLICE",
+    "owner_city_state": "SALEM OR",
+    "status": "Valid",
+    "cert_issued": null,
+    "last_action": null,
+    "expires": "2027-11-30",
+    "url": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N2237S"
+  },
+  "facts": [
+    {
+      "text": "The FAA registry has it registered to the agency in Salem, OR.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N2237S",
+      "by": "script"
+    },
+    {
+      "text": "Built as a 2006 Cessna T182T, serial T18208488.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N2237S",
+      "by": "script"
+    },
+    {
+      "text": "Its FAA registration runs to 30 November 2027.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N2237S",
+      "by": "script"
+    }
+  ],
+  "reviewed": false,
+  "built": "2026-12-05"
+}

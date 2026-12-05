@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "tail": "N2446X",
+  "unit": "WSP Aviation Section",
+  "registry_base": "KOLM",
+  "faa": {
+    "model": "CESSNA 206H",
+    "year": 2000,
+    "serial": "20608097",
+    "owner": "WASHINGTON STATE PATROL",
+    "owner_city_state": "OLYMPIA WA",
+    "status": "Valid",
+    "cert_issued": null,
+    "last_action": null,
+    "expires": "2028-01-31",
+    "url": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N2446X"
+  },
+  "facts": [
+    {
+      "text": "The FAA registry lists Washington State Patrol of Olympia, WA as the registered owner.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N2446X",
+      "by": "script"
+    },
+    {
+      "text": "Built as a 2000 Cessna 206H, serial 20608097.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N2446X",
+      "by": "script"
+    },
+    {
+      "text": "Its FAA registration runs to 31 January 2028.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N2446X",
+      "by": "script"
+    },
+    {
+      "text": "Where it works, per public reporting: Statewide from Olympia.",
+      "source": "https://patch.com/washington/renton/eyes-in-the-sky-wsp-targeting-aggressive-drivers-around-big-rigs_20572a07",
+      "by": "script"
+    }
+  ],
+  "reviewed": false,
+  "built": "2026-12-05"
+}

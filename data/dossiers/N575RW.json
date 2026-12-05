@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "tail": "N575RW",
+  "unit": "Washington County Sheriff's Office (Air 5, callsign not tied to tail)",
+  "registry_base": null,
+  "faa": {
+    "model": "CESSNA R172K",
+    "year": 1978,
+    "serial": "R1722881",
+    "owner": "WASHINGTON COUNTY",
+    "owner_city_state": "HILLSBORO OR",
+    "status": "Valid",
+    "cert_issued": null,
+    "last_action": null,
+    "expires": "2028-08-31",
+    "url": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N575RW"
+  },
+  "facts": [
+    {
+      "text": "The FAA registry lists Washington County of Hillsboro, OR as the registered owner.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N575RW",
+      "by": "script"
+    },
+    {
+      "text": "Built as a 1978 Cessna R172K, serial R1722881.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N575RW",
+      "by": "script"
+    },
+    {
+      "text": "Its FAA registration runs to 31 August 2028.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N575RW",
+      "by": "script"
+    },
+    {
+      "text": "Where it works, per public reporting: Washington County OR.",
+      "source": "https://oregonaviationwatch.org/articles/OAW-PDXPoliceSurveillance.php",
+      "by": "script"
+    }
+  ],
+  "reviewed": false,
+  "built": "2026-12-05"
+}

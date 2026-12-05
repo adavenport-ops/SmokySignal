@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "tail": "N17386",
+  "unit": "Oregon State Police",
+  "registry_base": null,
+  "faa": {
+    "model": "CESSNA T206H",
+    "year": 2007,
+    "serial": "T20608800",
+    "owner": "OREGON STATE POLICE",
+    "owner_city_state": "SALEM OR",
+    "status": "Valid",
+    "cert_issued": null,
+    "last_action": null,
+    "expires": "2028-01-31",
+    "url": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N17386"
+  },
+  "facts": [
+    {
+      "text": "The FAA registry has it registered to the agency in Salem, OR.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N17386",
+      "by": "script"
+    },
+    {
+      "text": "Built as a 2007 Cessna T206H, serial T20608800.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N17386",
+      "by": "script"
+    },
+    {
+      "text": "Its FAA registration runs to 31 January 2028.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N17386",
+      "by": "script"
+    }
+  ],
+  "reviewed": false,
+  "built": "2026-12-05"
+}
