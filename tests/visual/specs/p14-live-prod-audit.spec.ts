@@ -3766,3 +3766,45 @@ test.describe("p14 live-prod audit · towns + IndexNow", () => {
     }
   });
 });
+
+test.describe("p14 live-prod audit · flight narratives", () => {
+  test("97. /flight/<tail>/<id>: a written account with Pacific 24-hour times, reused as the meta description (B46)", async ({
+    page,
+    request,
+  }) => {
+    const { path, tails } = await findRecentFlightPath(request);
+    if (!path) {
+      record({
+        claim: "/flight/<tail>/<id> shows a written account of the flight",
+        category: "indeterminate",
+        pass: true,
+        evidence: `no recent flight link found (tails tried: ${tails.slice(0, 8).join(",") || "none"})`,
+      });
+      return;
+    }
+    const r = await page.goto(path, { waitUntil: "load" });
+    const story = (await page.locator('[data-testid="flight-narrative"]').innerText().catch(() => "")).trim();
+    const desc = (await page.locator('meta[name="description"]').getAttribute("content").catch(() => null)) ?? "";
+    const tail = path.split("/")[2]!;
+    const times = story.match(/\b\d{1,2}:\d{2} PT\b/g) ?? [];
+    const screenshot = await shot(page, "97-flight-narrative");
+    const pass =
+      r?.status() === 200 &&
+      story.includes(tail) &&
+      /on file as /.test(story) &&
+      times.length >= 2 &&
+      times.every((t) => /^\d{2}:\d{2} PT$/.test(t)) &&
+      !/police|enforc|!/i.test(story) &&
+      desc.includes(tail) &&
+      / flew \d/.test(desc) &&
+      desc.length <= 160;
+    record({
+      claim: "/flight/<tail>/<id> shows a written account (takeoff, loops, landing, PT 24-hour) and uses it for the meta description",
+      category: pass ? "working_as_designed" : "unshipped",
+      pass,
+      evidence: `HTTP ${r?.status()} · ${path} · story=${JSON.stringify(story.slice(0, 160))} · desc=${JSON.stringify(desc)}`,
+      screenshot,
+    });
+    expect(pass).toBe(true);
+  });
+});
