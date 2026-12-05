@@ -3,6 +3,7 @@
 // 2026-10-14..2026-11-18 history after the 2026-11-19 KV overwrite.
 //
 //   npx tsx scripts/backfill-adsblol.ts --from 2026-10-14 --to 2026-11-18 [--write] [--merge]
+//   npx tsx scripts/backfill-adsblol.ts --yesterday --reconcile --write      (nightly, B28)
 //
 // Per day: streams the release tar (about 3.5 GB) through curl | tar and
 // keeps only the registry tails' trace files, converts airborne rows to
@@ -10,6 +11,12 @@
 //   default   writes only into empty track keys (never touches live data)
 //   --merge   for a key that already has points, prepends archive points
 //             older than its first point (fills a morning gap)
+//   --reconcile  for a key that already has points, fills gaps anywhere in
+//             the day (lib/archive-reconcile.ts: live points stay, archive
+//             points within 15 s of one are dropped), swaps the key in
+//             with RENAME, and drops the day from rollup:index so the next
+//             rollup cron rebuilds it. Closed UTC days only.
+//   --yesterday  shorthand for --from and --to set to yesterday (UTC)
 // Without --write it reports counts only. Needs gh (release lookup), curl,
 // tar, and KV_REST_API_URL / KV_REST_API_TOKEN for --write. The archive
 // for day D is published a few hours after D ends (UTC).
@@ -21,7 +28,8 @@ import path from "node:path";
 import { gunzipSync } from "node:zlib";
 import { FLEET } from "../lib/seed";
 import { nNumberToIcao } from "../lib/icao";
-import { trackKey } from "../lib/storage-keys";
+import { rollupIndexKey, trackKey } from "../lib/storage-keys";
+import { reconcilableDate, reconcileDay } from "../lib/archive-reconcile";
 import { plausibleAlt, type TrackPoint } from "../lib/track-point";
 
 const CADENCE_S = 30;
@@ -30,12 +38,18 @@ function arg(name: string): string | undefined {
   const i = process.argv.indexOf(name);
   return i >= 0 ? process.argv[i + 1] : undefined;
 }
-const FROM = arg("--from");
-const TO = arg("--to") ?? FROM;
+const YESTERDAY = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
+const FROM = process.argv.includes("--yesterday") ? YESTERDAY : arg("--from");
+const TO = process.argv.includes("--yesterday") ? YESTERDAY : (arg("--to") ?? FROM);
 const WRITE = process.argv.includes("--write");
 const MERGE = process.argv.includes("--merge");
+const RECONCILE = process.argv.includes("--reconcile");
+if (MERGE && RECONCILE) {
+  console.error("--merge and --reconcile are exclusive; --reconcile already fills leading gaps");
+  process.exit(2);
+}
 if (!FROM || !/^\d{4}-\d{2}-\d{2}$/.test(FROM) || !TO || !/^\d{4}-\d{2}-\d{2}$/.test(TO)) {
-  console.error("usage: --from YYYY-MM-DD [--to YYYY-MM-DD] [--write] [--merge]");
+  console.error("usage: --from YYYY-MM-DD [--to YYYY-MM-DD] | --yesterday  [--write] [--merge | --reconcile]");
   process.exit(2);
 }
 if (WRITE && (!process.env.KV_REST_API_URL || !process.env.KV_REST_API_TOKEN)) {
@@ -116,6 +130,10 @@ async function kv(cmds: (string | number)[][]): Promise<unknown[]> {
 async function day(date: string): Promise<void> {
   const ymd = date.replace(/-/g, "");
   const dayStart = Date.UTC(+date.slice(0, 4), +date.slice(5, 7) - 1, +date.slice(8, 10)) / 1000;
+  if (RECONCILE && !reconcilableDate(date, Date.now())) {
+    console.log(JSON.stringify({ date, error: "day_not_closed" }));
+    return;
+  }
   const rel = releaseUrls(date);
   if (!rel) {
     console.log(JSON.stringify({ date, error: "no_release" }));
@@ -136,6 +154,8 @@ async function day(date: string): Promise<void> {
       points: 0,
       written: 0,
       merged: 0,
+      reconciled: 0,
+      duplicate: 0,
       skipped_nonempty: [] as string[],
     };
     const tracesDir = path.join(dir, "traces");
@@ -154,6 +174,31 @@ async function day(date: string): Promise<void> {
         if (!WRITE) continue;
         const key = trackKey(tail, ymd);
         const [len] = (await kv([["LLEN", key]])) as number[];
+        if ((len ?? 0) > 0 && RECONCILE) {
+          const [raw] = (await kv([["LRANGE", key, 0, -1]])) as string[][];
+          const live = (raw ?? []).map((s) => JSON.parse(s) as TrackPoint);
+          const r = reconcileDay(live, pts);
+          summary.duplicate += r.duplicate;
+          if (r.added === 0) continue;
+          // Build the full day in a scratch key, then swap it in. RENAME is
+          // atomic, so a reader never sees a half-written day. Closed days
+          // only (checked above), so no live append can land in between.
+          // Outside the tracks:* namespace so a crashed run never shows up in a scan.
+          const tmp = `reconcile:tmp:${key}`;
+          await kv([["DEL", tmp]]);
+          for (let i = 0; i < r.merged.length; i += 500) {
+            await kv([["RPUSH", tmp, ...r.merged.slice(i, i + 500).map((p) => JSON.stringify(p))]]);
+          }
+          const [check] = (await kv([["LLEN", key]])) as number[];
+          if (check !== live.length) {
+            await kv([["DEL", tmp]]);
+            console.error(JSON.stringify({ date, tail, error: "changed_under_us", before: live.length, now: check }));
+            continue;
+          }
+          await kv([["RENAME", tmp, key]]);
+          summary.reconciled += r.added;
+          continue;
+        }
         if ((len ?? 0) > 0) {
           if (!MERGE) {
             summary.skipped_nonempty.push(tail);
@@ -175,6 +220,11 @@ async function day(date: string): Promise<void> {
         }
         summary.written += pts.length;
       }
+    }
+    // The stored rollup for this day no longer matches its tracks. Dropping
+    // it from the index makes the next /api/cron/rollup rebuild it.
+    if (WRITE && (summary.reconciled > 0 || summary.written > 0 || summary.merged > 0)) {
+      await kv([["ZREM", rollupIndexKey(), ymd]]);
     }
     console.log(JSON.stringify(summary));
   } finally {

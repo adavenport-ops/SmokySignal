@@ -82,14 +82,6 @@ current month into full items here and ranks them.
 - **Acceptance:** webhook registered, /start and /stop work on prod, a test alert arrives; help text explains turning on Announce Notifications for Telegram on iPhone and Android Auto; p14 claim for the bot status endpoint.
 - **Blog line:** Want alerts read into your helmet with the phone locked: the Telegram bot does that now.
 
-### B28 · Nightly archive reconcile
-- **Why:** Live feeds drop points (receiver gaps, timeouts), which split flights and leave holes. adsb.lol publishes a complete daily archive; merging it nightly makes history complete. It also rebuilt the record after the 2026-11-19 wipe.
-- **Size:** M
-- **One weekly run:** yes
-- **Files:** `scripts/backfill-adsblol.ts`, a new `lib/archive-reconcile.ts`, `scripts/helm-pinger/*` or a helm launchd job, `docs/`
-- **Acceptance:** a helm job runs daily after the archive appears, fills gaps inside existing days (not only empty keys) without duplicating points, then triggers the rollup; logs per-day counts; a dry-run flag; tests cover the merge (dedupe within 15 s, ordering).
-- **Blog line:** Every night the log now cross-checks against a full public archive, so flights no longer have holes where a receiver blinked.
-
 ### B29 · Flight split audit
 - **Why:** After the backfill, one tail showed 6 flights for a week where the live log had 30. Gaps were splitting flights. Measure and tune the session rules on complete data.
 - **Size:** S
@@ -361,6 +353,7 @@ current month into full items here and ranks them.
 ## Shipped
 
 <!-- The weekly job prepends one line per shipped item: - YYYY-MM-DD · B0x · Title · #PR -->
+- 2026-12-04 · B28 · Nightly archive reconcile (helm job; install pending) · #220
 - 2026-12-04 · B39 · Activity status: idle tails step back on /aircraft · #219
 - 2026-12-04 · B45 · "Hey Siri, is Smokey up" Shortcut and /api/status.say · #217
 - 2026-12-02 · B30a · adsb.fi circle to the v3 endpoint · #213
