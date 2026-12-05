@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "tail": "N911PR",
+  "unit": "Chelan County Fire District 1",
+  "registry_base": null,
+  "faa": {
+    "model": "BELL UH-1H",
+    "year": null,
+    "serial": "65-09877",
+    "owner": "CHELAN COUNTY FIRE DISTRICT NO 1",
+    "owner_city_state": "WENATCHEE WA",
+    "status": "Valid",
+    "cert_issued": "1996-02-21",
+    "last_action": "2023-08-18",
+    "expires": "2029-07-31",
+    "url": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N911PR"
+  },
+  "facts": [
+    {
+      "text": "The FAA registry lists Chelan County Fire District No 1 of Wenatchee, WA as the registered owner.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N911PR",
+      "by": "script"
+    },
+    {
+      "text": "Built as a Bell UH-1H, serial 65-09877.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N911PR",
+      "by": "script"
+    },
+    {
+      "text": "Its current FAA registration was issued 21 February 1996 and runs to 31 July 2029.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N911PR",
+      "by": "script"
+    }
+  ],
+  "reviewed": false,
+  "built": "2026-12-05"
+}

@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "tail": "N500EV",
+  "unit": "Snohomish County Sheriff Air Support Unit",
+  "registry_base": null,
+  "faa": {
+    "model": "MCDONNELL DOUGLAS HELICOPTER 369E",
+    "year": 1989,
+    "serial": "0340E",
+    "owner": "SNOHOMISH COUNTY SHERIFF",
+    "owner_city_state": "SNOHOMISH WA",
+    "status": "Valid",
+    "cert_issued": "2023-02-18",
+    "last_action": "2023-04-03",
+    "expires": "2030-02-28",
+    "url": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N500EV"
+  },
+  "facts": [
+    {
+      "text": "The FAA registry lists Snohomish County Sheriff of Snohomish, WA as the registered owner.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N500EV",
+      "by": "script"
+    },
+    {
+      "text": "Built as a 1989 Mcdonnell Douglas Helicopter 369E, serial 0340E.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N500EV",
+      "by": "script"
+    },
+    {
+      "text": "Its current FAA registration was issued 18 February 2023 and runs to 28 February 2030.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N500EV",
+      "by": "script"
+    },
+    {
+      "text": "Where it works, per public reporting: Snohomish County and region.",
+      "source": "https://snohomishcountywa.gov/Archive.aspx?ADID=227",
+      "by": "script"
+    }
+  ],
+  "reviewed": false,
+  "built": "2026-12-05"
+}

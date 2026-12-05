@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "tail": "N161V",
+  "unit": "CBP Air and Marine Operations, Bellingham AMB",
+  "registry_base": "KBLI",
+  "faa": {
+    "model": "HAWKER BEECHCRAFT CORP B300C",
+    "year": 2011,
+    "serial": "FM-52",
+    "owner": "DEPARTMENT OF HOMELAND SECURITY",
+    "owner_city_state": "WASHINGTON DC",
+    "status": "Valid",
+    "cert_issued": "2014-06-05",
+    "last_action": "2023-01-22",
+    "expires": "2027-06-30",
+    "url": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N161V"
+  },
+  "facts": [
+    {
+      "text": "The FAA registry lists Department of Homeland Security of Washington, DC as the registered owner.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N161V",
+      "by": "script"
+    },
+    {
+      "text": "Built as a 2011 Hawker Beechcraft Corp B300C, serial FM-52.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N161V",
+      "by": "script"
+    },
+    {
+      "text": "Its current FAA registration was issued 5 June 2014 and runs to 30 June 2027.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N161V",
+      "by": "script"
+    }
+  ],
+  "reviewed": false,
+  "built": "2026-12-05"
+}

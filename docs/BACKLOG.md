@@ -55,15 +55,6 @@ current month into full items here and ranks them.
 - **Acceptance:** a script compares session counts from archive-complete days against the live-only period; gap and ground thresholds tuned so a fuel stop is two flights and a receiver gap is one; before and after counts in the PR.
 - **Blog line:** Flight counts are more honest now: a receiver gap no longer turns one flight into three.
 
-### B40 · Aircraft dossiers
-- **Why:** Every aircraft page should answer what people search: whose plane, based where, what type, how often it flies, with sources. It is the core of SEO and AI answers, and nobody else publishes it.
-- **Route:** `/plane/[tail]`
-- **Size:** M (pipeline), then S per batch
-- **One weekly run:** yes
-- **Files:** a new `data/dossiers/<tail>.json`, a new `scripts/dossier.ts`, `app/(tabs)/plane/[tail]/page.tsx`, `lib/seo/*`
-- **Acceptance:** per active aircraft: agency and unit, base airport derived from its own takeoffs, type and year, FAA registration date, flights and hours per month, usual roads and hours, two to five public facts each with a source URL; agency and aircraft facts only, never individual crew; JSON-LD on the page; a review checklist in `docs/`.
-- **Blog line:** Every aircraft page now tells its story: who flies it, from where, how often, with sources.
-
 ### B42 · Agency pages
 - **Why:** "Does [county] sheriff have a plane" and "does [state] patrol use aircraft for speeding" are real searches. One page per agency answers both.
 - **Route:** `/agency/[slug]`
@@ -318,6 +309,7 @@ current month into full items here and ranks them.
 ## Shipped
 
 <!-- The weekly job prepends one line per shipped item: - YYYY-MM-DD · B0x · Title · #PR -->
+- 2026-12-05 · B40 · Aircraft dossiers: agency, base, type, activity and sourced facts on every plane page · #225
 - 2026-12-05 · B47 · MCP server, slice 1: status, aircraft, what_flew_over at /mcp · #224
 - 2026-12-05 · B26 · Spoken callouts while riding: distance, direction, clear · #223
 - 2026-12-05 · B25 · Ride mode: one tap for screen on, voice on, glance view · #222

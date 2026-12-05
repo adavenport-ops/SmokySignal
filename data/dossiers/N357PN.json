@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "tail": "N357PN",
+  "unit": "WA Dept of Fish and Wildlife",
+  "registry_base": null,
+  "faa": {
+    "model": "PARTENAVIA S.P.A P 68 C/TC",
+    "year": 1985,
+    "serial": "357-38/TC",
+    "owner": "WASHINGTON STATE DEPT OF FISH AND WILDLIFE",
+    "owner_city_state": "OLYMPIA WA",
+    "status": "Valid",
+    "cert_issued": "2008-03-24",
+    "last_action": "2023-10-13",
+    "expires": "2030-03-31",
+    "url": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N357PN"
+  },
+  "facts": [
+    {
+      "text": "The FAA registry lists Washington State Dept of Fish and Wildlife of Olympia, WA as the registered owner.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N357PN",
+      "by": "script"
+    },
+    {
+      "text": "Built as a 1985 Partenavia S.p.a P 68 C/Tc, serial 357-38/TC.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N357PN",
+      "by": "script"
+    },
+    {
+      "text": "Its current FAA registration was issued 24 March 2008 and runs to 31 March 2030.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N357PN",
+      "by": "script"
+    },
+    {
+      "text": "Where it works, per public reporting: Statewide wildlife and forest-health aerial surveys.",
+      "source": "https://myplane.com/N357PN",
+      "by": "script"
+    }
+  ],
+  "reviewed": false,
+  "built": "2026-12-05"
+}

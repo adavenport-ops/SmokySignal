@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "tail": "N102LP",
+  "unit": "WSP Aviation Section",
+  "registry_base": "KOLM",
+  "faa": {
+    "model": "CESSNA 182T",
+    "year": 2002,
+    "serial": "18281121",
+    "owner": "WASHINGTON STATE PATROL",
+    "owner_city_state": "OLYMPIA WA",
+    "status": "Valid",
+    "cert_issued": "2002-12-16",
+    "last_action": "2023-07-07",
+    "expires": "2029-01-31",
+    "url": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N102LP"
+  },
+  "facts": [
+    {
+      "text": "The FAA registry lists Washington State Patrol of Olympia, WA as the registered owner.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N102LP",
+      "by": "script"
+    },
+    {
+      "text": "Built as a 2002 Cessna 182T, serial 18281121.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N102LP",
+      "by": "script"
+    },
+    {
+      "text": "Its current FAA registration was issued 16 December 2002 and runs to 31 January 2029.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N102LP",
+      "by": "script"
+    },
+    {
+      "text": "Where it works, per public reporting: Statewide from Olympia.",
+      "source": "https://patch.com/washington/renton/eyes-in-the-sky-wsp-targeting-aggressive-drivers-around-big-rigs_20572a07",
+      "by": "script"
+    }
+  ],
+  "reviewed": false,
+  "built": "2026-12-05"
+}

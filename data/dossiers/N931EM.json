@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "tail": "N931EM",
+  "unit": "Clackamas County Sheriff Office",
+  "registry_base": null,
+  "faa": {
+    "model": "CESSNA 182P",
+    "year": 1975,
+    "serial": "18263643",
+    "owner": "CLACKAMAS COUNTY SHERIFFS OFFICE",
+    "owner_city_state": "OREGON CITY OR",
+    "status": "Valid",
+    "cert_issued": "2018-08-24",
+    "last_action": "2025-11-25",
+    "expires": "2028-08-31",
+    "url": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N931EM"
+  },
+  "facts": [
+    {
+      "text": "The FAA registry lists Clackamas County Sheriffs Office of Oregon City, OR as the registered owner.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N931EM",
+      "by": "script"
+    },
+    {
+      "text": "Built as a 1975 Cessna 182P, serial 18263643.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N931EM",
+      "by": "script"
+    },
+    {
+      "text": "Its current FAA registration was issued 24 August 2018 and runs to 31 August 2028.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N931EM",
+      "by": "script"
+    }
+  ],
+  "reviewed": false,
+  "built": "2026-12-05"
+}

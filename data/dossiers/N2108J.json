@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "tail": "N2108J",
+  "unit": "CBP Air and Marine Operations, Bellingham AMB",
+  "registry_base": "KBLI",
+  "faa": {
+    "model": "AIRBUS HELICOPTERS INC AS350B3",
+    "year": 2022,
+    "serial": "9200",
+    "owner": "DEPARMENT OF HOMELAND SECURITY",
+    "owner_city_state": "WASHINGTON DC",
+    "status": "Valid",
+    "cert_issued": "2023-03-10",
+    "last_action": "2023-05-01",
+    "expires": "2030-03-31",
+    "url": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N2108J"
+  },
+  "facts": [
+    {
+      "text": "The FAA registry lists Deparment of Homeland Security of Washington, DC as the registered owner.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N2108J",
+      "by": "script"
+    },
+    {
+      "text": "Built as a 2022 Airbus Helicopters Inc AS350B3, serial 9200.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N2108J",
+      "by": "script"
+    },
+    {
+      "text": "Its current FAA registration was issued 10 March 2023 and runs to 31 March 2030.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N2108J",
+      "by": "script"
+    }
+  ],
+  "reviewed": false,
+  "built": "2026-12-05"
+}

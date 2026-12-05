@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "tail": "N2181N",
+  "unit": "Oregon State Police Aviation Unit",
+  "registry_base": null,
+  "faa": {
+    "model": "CESSNA 182T",
+    "year": 2004,
+    "serial": "18281339",
+    "owner": "STATE OF OREGON (DEPARTMENT OF STATE POLICE)",
+    "owner_city_state": "SALEM OR",
+    "status": "Valid",
+    "cert_issued": "2012-09-18",
+    "last_action": "2023-06-10",
+    "expires": "2028-09-30",
+    "url": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N2181N"
+  },
+  "facts": [
+    {
+      "text": "The FAA registry has it registered to the agency in Salem, OR.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N2181N",
+      "by": "script"
+    },
+    {
+      "text": "Built as a 2004 Cessna 182T, serial 18281339.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N2181N",
+      "by": "script"
+    },
+    {
+      "text": "Its current FAA registration was issued 18 September 2012 and runs to 30 September 2028.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N2181N",
+      "by": "script"
+    }
+  ],
+  "reviewed": false,
+  "built": "2026-12-05"
+}

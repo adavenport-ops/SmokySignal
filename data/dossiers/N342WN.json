@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "tail": "N342WN",
+  "unit": "WA DNR Aviation (Wildland Fire)",
+  "registry_base": "KOLM",
+  "faa": {
+    "model": "BELL UH-1V",
+    "year": null,
+    "serial": "70-16373",
+    "owner": "USDA FOREST SERVICE FEPP / STATE OF WASHINGTON",
+    "owner_city_state": "OLYMPIA WA",
+    "status": "Valid",
+    "cert_issued": "2019-05-23",
+    "last_action": "2023-08-04",
+    "expires": "2029-05-31",
+    "url": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N342WN"
+  },
+  "facts": [
+    {
+      "text": "The FAA registry lists USDA Forest Service FEPP / State of Washington of Olympia, WA as the registered owner.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N342WN",
+      "by": "script"
+    },
+    {
+      "text": "Built as a Bell UH-1V, serial 70-16373.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N342WN",
+      "by": "script"
+    },
+    {
+      "text": "Its current FAA registration was issued 23 May 2019 and runs to 31 May 2029.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N342WN",
+      "by": "script"
+    },
+    {
+      "text": "Where it works, per public reporting: Statewide wildfire.",
+      "source": "https://www.dnr.wa.gov/Aviation",
+      "by": "script"
+    }
+  ],
+  "reviewed": false,
+  "built": "2026-12-05"
+}

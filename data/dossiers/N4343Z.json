@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "tail": "N4343Z",
+  "unit": "Hood River County Sheriff's Office",
+  "registry_base": null,
+  "faa": {
+    "model": "PIPER PA-18-150",
+    "year": 1968,
+    "serial": "18-8661",
+    "owner": "HOOD RIVER COUNTY SHERIFF'S OFFICE",
+    "owner_city_state": "HOOD RIVER OR",
+    "status": "Valid",
+    "cert_issued": "2009-02-18",
+    "last_action": "2023-08-18",
+    "expires": "2029-07-31",
+    "url": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N4343Z"
+  },
+  "facts": [
+    {
+      "text": "The FAA registry lists Hood River County Sheriff's Office of Hood River, OR as the registered owner.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N4343Z",
+      "by": "script"
+    },
+    {
+      "text": "Built as a 1968 Piper PA-18-150, serial 18-8661.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N4343Z",
+      "by": "script"
+    },
+    {
+      "text": "Its current FAA registration was issued 18 February 2009 and runs to 31 July 2029.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N4343Z",
+      "by": "script"
+    }
+  ],
+  "reviewed": false,
+  "built": "2026-12-05"
+}

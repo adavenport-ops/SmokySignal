@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "tail": "N7561N",
+  "unit": "Pierce County Sheriff Air Unit",
+  "registry_base": "KPLU",
+  "faa": {
+    "model": "CESSNA TU206G",
+    "year": 1977,
+    "serial": "U20603673",
+    "owner": "PIERCE COUNTY SHERIFFS DEPARTMENT",
+    "owner_city_state": "SOUTH HILL WA",
+    "status": "Valid",
+    "cert_issued": "1989-05-02",
+    "last_action": "2023-10-20",
+    "expires": "2030-04-30",
+    "url": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N7561N"
+  },
+  "facts": [
+    {
+      "text": "The FAA registry lists Pierce County Sheriffs Department of South Hill, WA as the registered owner.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N7561N",
+      "by": "script"
+    },
+    {
+      "text": "Built as a 1977 Cessna TU206G, serial U20603673.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N7561N",
+      "by": "script"
+    },
+    {
+      "text": "Its current FAA registration was issued 2 May 1989 and runs to 30 April 2030.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N7561N",
+      "by": "script"
+    },
+    {
+      "text": "Where it works, per public reporting: Backup, training and transport for Pierce One.",
+      "source": "https://www.piercecountywa.gov/2156/Air-Operations",
+      "by": "script"
+    }
+  ],
+  "reviewed": false,
+  "built": "2026-12-05"
+}

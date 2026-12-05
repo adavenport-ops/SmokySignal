@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "tail": "N13SD",
+  "unit": "Snohomish County Sheriff Air Support Unit",
+  "registry_base": null,
+  "faa": {
+    "model": "HUGHES 369A",
+    "year": null,
+    "serial": "380376",
+    "owner": "SNOHOMISH COUNTY SHERIFFS OFFICE",
+    "owner_city_state": "SNOHOMISH WA",
+    "status": "Valid",
+    "cert_issued": "2023-03-24",
+    "last_action": "2023-03-24",
+    "expires": "2030-03-31",
+    "url": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N13SD"
+  },
+  "facts": [
+    {
+      "text": "The FAA registry lists Snohomish County Sheriffs Office of Snohomish, WA as the registered owner.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N13SD",
+      "by": "script"
+    },
+    {
+      "text": "Built as a Hughes 369A, serial 380376.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N13SD",
+      "by": "script"
+    },
+    {
+      "text": "Its current FAA registration was issued 24 March 2023 and runs to 31 March 2030.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N13SD",
+      "by": "script"
+    },
+    {
+      "text": "Where it works, per public reporting: Snohomish County and region.",
+      "source": "https://snohomishcountywa.gov/Archive.aspx?ADID=227",
+      "by": "script"
+    }
+  ],
+  "reviewed": false,
+  "built": "2026-12-05"
+}

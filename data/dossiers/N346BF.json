@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "tail": "N346BF",
+  "unit": "WA DNR Aviation",
+  "registry_base": "KOLM",
+  "faa": {
+    "model": "BELL HELICOPTER TEXTRON CANADA 206L-4",
+    "year": 2007,
+    "serial": "52346",
+    "owner": "STATE OF WASHINGTON",
+    "owner_city_state": "OLYMPIA WA",
+    "status": "Valid",
+    "cert_issued": "2020-04-06",
+    "last_action": "2023-01-22",
+    "expires": "2027-04-30",
+    "url": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N346BF"
+  },
+  "facts": [
+    {
+      "text": "The FAA registry lists State of Washington of Olympia, WA as the registered owner.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N346BF",
+      "by": "script"
+    },
+    {
+      "text": "Built as a 2007 Bell Helicopter Textron Canada 206L-4, serial 52346.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N346BF",
+      "by": "script"
+    },
+    {
+      "text": "Its current FAA registration was issued 6 April 2020 and runs to 30 April 2027.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N346BF",
+      "by": "script"
+    },
+    {
+      "text": "Where it works, per public reporting: Statewide.",
+      "source": "https://verticalmag.com/features/washington-state-department-of-natural-resources-first-line-of-defense",
+      "by": "script"
+    }
+  ],
+  "reviewed": false,
+  "built": "2026-12-05"
+}

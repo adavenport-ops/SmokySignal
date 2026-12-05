@@ -3944,3 +3944,38 @@ test.describe("p14 live-prod audit · MCP server", () => {
     expect(pass).toBe(true);
   });
 });
+
+test.describe("p14 live-prod audit · aircraft dossiers", () => {
+  test("101. /plane/N2446X: a Dossier card with agency, type, sourced facts, and JSON-LD citations (B40)", async ({ page }) => {
+    const r = await page.goto("/plane/N2446X", { waitUntil: "load" });
+    const card = page.locator('[data-testid="plane-dossier"]');
+    const text = (await card.innerText().catch(() => "")).trim();
+    const links = await card.locator('[data-testid="dossier-facts"] a').evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).href));
+    const ld = await page.locator('script[type="application/ld+json"]').allTextContents();
+    const citations = ld.flatMap((s) => {
+      try {
+        const o = JSON.parse(s);
+        return (Array.isArray(o) ? o : [o]).flatMap((x: { citation?: string[] }) => x.citation ?? []);
+      } catch {
+        return [];
+      }
+    });
+    const screenshot = await shot(page, "101-plane-dossier");
+    const pass =
+      r?.status() === 200 &&
+      /AGENCY\s+Washington State Patrol/.test(text) &&
+      /TYPE\s+2000 /.test(text) &&
+      links.length >= 2 &&
+      links.every((u) => u.startsWith("https://")) &&
+      citations.length >= 2 &&
+      !/!|\b(?:pilot|trooper|police)\b/i.test(text);
+    record({
+      claim: "/plane/<tail> carries a sourced dossier and cites it in JSON-LD",
+      category: pass ? "working_as_designed" : "unshipped",
+      pass,
+      evidence: `status=${r?.status()} facts=${links.length} citations=${citations.length} text=${JSON.stringify(text.slice(0, 160))}`,
+      screenshot,
+    });
+    expect(pass).toBe(true);
+  });
+});

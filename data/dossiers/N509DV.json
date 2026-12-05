@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "tail": "N509DV",
+  "unit": "Spokane Regional Air Support Unit (Spokane County SO)",
+  "registry_base": "KSFF",
+  "faa": {
+    "model": "BELL TEXTRON CANADA LTD 505",
+    "year": 2025,
+    "serial": "65615",
+    "owner": "SPOKANE COUNTY SHERIFFS OFFICE",
+    "owner_city_state": "SPOKANE WA",
+    "status": "Valid",
+    "cert_issued": "2025-06-05",
+    "last_action": "2025-06-05",
+    "expires": "2032-06-30",
+    "url": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N509DV"
+  },
+  "facts": [
+    {
+      "text": "The FAA registry lists Spokane County Sheriffs Office of Spokane, WA as the registered owner.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N509DV",
+      "by": "script"
+    },
+    {
+      "text": "Built as a 2025 Bell Textron Canada Ltd 505, serial 65615.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N509DV",
+      "by": "script"
+    },
+    {
+      "text": "Its current FAA registration was issued 5 June 2025 and runs to 30 June 2032.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N509DV",
+      "by": "script"
+    },
+    {
+      "text": "Where it works, per public reporting: Inland Northwest / Spokane County.",
+      "source": "https://www.helihub.com/2025/06/10/spokane-county-sheriff-adds-bell-505/",
+      "by": "script"
+    }
+  ],
+  "reviewed": false,
+  "built": "2026-12-05"
+}

@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "tail": "N128J",
+  "unit": "CBP Air and Marine Operations, Bellingham AMB",
+  "registry_base": "KBLI",
+  "faa": {
+    "model": "TEXTRON AVIATION INC B300C",
+    "year": 2020,
+    "serial": "FM-90",
+    "owner": "DEPARTMENT OF HOMELAND SECURITY",
+    "owner_city_state": "WASHINGTON DC",
+    "status": "Valid",
+    "cert_issued": "2022-12-26",
+    "last_action": "2023-10-29",
+    "expires": "2029-12-31",
+    "url": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N128J"
+  },
+  "facts": [
+    {
+      "text": "The FAA registry lists Department of Homeland Security of Washington, DC as the registered owner.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N128J",
+      "by": "script"
+    },
+    {
+      "text": "Built as a 2020 Textron Aviation Inc B300C, serial FM-90.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N128J",
+      "by": "script"
+    },
+    {
+      "text": "Its current FAA registration was issued 26 December 2022 and runs to 31 December 2029.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N128J",
+      "by": "script"
+    }
+  ],
+  "reviewed": false,
+  "built": "2026-12-05"
+}

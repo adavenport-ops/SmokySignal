@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "tail": "N215SC",
+  "unit": "Spokane Regional Air Support Unit (Spokane County SO)",
+  "registry_base": "KSFF",
+  "faa": {
+    "model": "BELL OH-58",
+    "year": null,
+    "serial": "70-15148",
+    "owner": "SPOKANE COUNTY SHERIFFS OFFICE",
+    "owner_city_state": "SPOKANE WA",
+    "status": "Valid",
+    "cert_issued": "2004-11-10",
+    "last_action": "2023-07-07",
+    "expires": "2029-01-31",
+    "url": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N215SC"
+  },
+  "facts": [
+    {
+      "text": "The FAA registry lists Spokane County Sheriffs Office of Spokane, WA as the registered owner.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N215SC",
+      "by": "script"
+    },
+    {
+      "text": "Built as a Bell OH-58, serial 70-15148.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N215SC",
+      "by": "script"
+    },
+    {
+      "text": "Its current FAA registration was issued 10 November 2004 and runs to 31 January 2029.",
+      "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N215SC",
+      "by": "script"
+    },
+    {
+      "text": "Where it works, per public reporting: Inland Northwest / Spokane County.",
+      "source": "https://www.helihub.com/2025/06/10/spokane-county-sheriff-adds-bell-505/",
+      "by": "script"
+    }
+  ],
+  "reviewed": false,
+  "built": "2026-12-05"
+}
