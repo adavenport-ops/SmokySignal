@@ -38,6 +38,17 @@ GET https://smokysignal.app/api/status.json
 
 On `stale`, `fetched_at` and `age_s` are `null` when there is no read at all.
 
+Spoken variant, one sentence for Siri, Google Assistant or a TTS call
+(set-up steps at [/help/siri](https://smokysignal.app/help/siri)):
+
+```
+GET https://smokysignal.app/api/status.say
+Smokey's up. One bird in the air.
+```
+
+`All clear. Nothing up.` on down, `No fresh read. Status unknown.` on
+stale. Same caching, `ETag` and `?region=` as the other two.
+
 ### Caching and polling
 
 - Healthy reads carry `Cache-Control: public, s-maxage=15, stale-while-revalidate=15`
