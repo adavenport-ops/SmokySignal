@@ -8,6 +8,7 @@ import { getHistoricalContext } from "@/lib/historical-context";
 import { getFreshness } from "@/lib/freshness";
 import { JsonLd } from "@/components/JsonLd";
 import { HomeAbout } from "@/components/HomeAbout";
+import { UasStrip } from "@/components/UasStrip";
 import { getRegistry } from "@/lib/registry";
 import { organizationJsonLd, websiteJsonLd } from "@/lib/seo/jsonld";
 import { HOME_DESCRIPTION, HOME_TITLE, pageMeta } from "@/lib/seo/site";
@@ -57,6 +58,7 @@ export default async function Page({
         contextLine={context?.copy ?? null}
         lastSampleMs={freshness.lastSampleMs}
       />
+      <UasStrip contacts={initial.uas} />
       <HomeAbout fleet={fleet} />
     </>
   );

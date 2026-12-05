@@ -46,7 +46,7 @@ test("each section carries the pages the owner asked for, in order", () => {
     "/feed.xml",
   ]);
   assert.deepStrictEqual(byId.modes, ["/glance", "/board"]);
-  assert.deepStrictEqual(byId.about, ["/program", "/blog", "/press", "/help", "/help/iphone", "/help/siri", "/help/antenna", "/legal", "/settings"]);
+  assert.deepStrictEqual(byId.about, ["/program", "/blog", "/press", "/help", "/help/iphone", "/help/siri", "/help/antenna", "/help/drones", "/legal", "/settings"]);
 });
 
 test("ids are unique and every label is free of emoji and exclamation marks", () => {
@@ -55,8 +55,8 @@ test("ids are unique and every label is free of emoji and exclamation marks", ()
   for (const it of items) {
     assert.ok(!/!/.test(it.label + it.blurb), it.id);
     assert.ok(!/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(it.label + it.blurb), it.id);
-    // Voice gate bans these in rendered copy; labels and blurbs render.
-    assert.ok(!/police|cop|law enforcement|drone/i.test(it.label + it.blurb), it.id);
+    // Voice gate bans these ("drone" lifted 2026-12-05) in rendered copy; labels and blurbs render.
+    assert.ok(!/police|cop|law enforcement/i.test(it.label + it.blurb), it.id);
   }
 });
 

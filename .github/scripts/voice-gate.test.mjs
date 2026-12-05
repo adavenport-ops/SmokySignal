@@ -11,7 +11,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
-import { check, extractStrings, isUserFacing } from "./voice-gate.mjs";
+import { PATH_ALLOW, check, extractStrings, isUserFacing } from "./voice-gate.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const FIX = join(HERE, "fixtures", "voice-gate");
@@ -40,21 +40,18 @@ test("cop rule matches whole words only", () => {
 test("the other banned words are unchanged", () => {
   assert.deepStrictEqual(rules("Police aircraft"), ["P0:police"]);
   assert.deepStrictEqual(rules("law enforcement only"), ["P0:law enforcement"]);
-  assert.deepStrictEqual(rules("a drone overhead"), ["P0:drone"]);
   assert.deepStrictEqual(rules("surveilling the road"), ["P0:surveilling"]);
   assert.deepStrictEqual(rules("don't snitch"), ["P0:snitch"]);
   assert.deepStrictEqual(rules("outrun the bird"), ["P0:outrun the bird"]);
   assert.deepStrictEqual(rules("evade it"), ["P0:evade"]);
 });
 
-test("drone is allowed on agency pages only", () => {
+test("drone is allowed everywhere; its neighbours stay banned", () => {
   const at = (text, path) => check({ text, line: 1 }, path).map((v) => `${v.severity}:${v.rule}`);
-  assert.deepStrictEqual(at("Runs a drone program", "app/(tabs)/agency/[slug]/page.tsx"), []);
+  assert.deepStrictEqual(at("A drone is up on ADS-B", "app/(tabs)/page.tsx"), []);
   assert.deepStrictEqual(at("Runs a drone program", "components/DronePrograms.tsx"), []);
-  assert.deepStrictEqual(at("a drone overhead", "app/(tabs)/page.tsx"), ["P0:drone"]);
-  assert.deepStrictEqual(at("a drone overhead", "components/StatusPill.tsx"), ["P0:drone"]);
-  // Only drone is lifted there.
-  assert.deepStrictEqual(at("police drone", "app/(tabs)/agency/[slug]/page.tsx"), ["P0:police"]);
+  assert.deepStrictEqual(at("police drone", "components/UasStrip.tsx"), ["P0:police"]);
+  assert.deepStrictEqual(PATH_ALLOW, []);
 });
 
 test("emoji and exclamation marks are P0; P1 nudges are word-bounded", () => {
@@ -111,7 +108,7 @@ test("CLI fails the banned fixture with line numbers", () => {
   assert.strictEqual(status, 1);
   assert.deepStrictEqual(
     out.p0.map((f) => `${f.line}:${f.rule}`),
-    ["5:cop", "6:cop", "7:drone", "8:exclamation"],
+    ["5:cop", "6:cop", "7:police", "8:exclamation"],
   );
   assert.deepStrictEqual(out.p1.map((f) => `${f.line}:${f.rule}`), ["9:the plane"]);
 });

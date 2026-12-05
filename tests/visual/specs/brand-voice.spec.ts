@@ -22,7 +22,6 @@ const BANNED_PATTERNS: Array<{ pattern: RegExp; reason: string }> = [
   { pattern: /\bpolice\b/i, reason: 'use "WSP" or "agency", never "police"' },
   { pattern: /\bcop\b/i, reason: 'use "Smokey", never "cop"' },
   { pattern: /\blaw enforcement\b/i, reason: 'use "WSP" or "agency"' },
-  { pattern: /\bdrone\b/i, reason: "we track manned aircraft, not drones" },
   { pattern: /\bsurveilling\b/i, reason: 'use "watching"' },
   { pattern: /\bdrive safe\b/i, reason: "no moralizing about safety" },
   { pattern: /\bslow down\b/i, reason: 'no lecturing; warning copy uses "ease off"' },
