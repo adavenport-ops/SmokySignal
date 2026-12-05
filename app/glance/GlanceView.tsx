@@ -15,6 +15,9 @@
 //     same tap (the iOS audio unlock) and re-takes the wake lock. While
 //     riding, status changes are spoken (lib/ride-mode-core.ts) and a
 //     RIDING badge with a STOP button stays in the top bar.
+//   - B26: while riding with a known position, the nearest bird is called
+//     out on entry (10 mi), every 2 or 5 min (EVERY button, or off) and on
+//     leaving, at most one line a minute (lib/ride-callouts.ts).
 
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -30,6 +33,17 @@ import { SpeedWarning } from "@/components/SpeedWarning";
 import { RIDE_UNLOCKED_NOTE, rideCallout } from "@/lib/ride-mode-core";
 import { isRiding, startRide, stopRide, subscribeRide } from "@/lib/ride-mode";
 import { speakAlert } from "@/lib/voice-mode";
+import {
+  CALLOUT_REPEATS,
+  CALLOUT_REPEAT_KEY,
+  INITIAL_CALLOUT_STATE,
+  noteSpoken,
+  parseRepeat,
+  planCallout,
+  rideStartState,
+  type CalloutRepeat,
+  type CalloutState,
+} from "@/lib/ride-callouts";
 import s from "./glance.module.css";
 
 const POLL_MS = 15_000;
@@ -201,19 +215,79 @@ export function GlanceView({
 
   const m = glanceModel(snap, now, rider);
 
-  // Ride mode: speak status changes while riding.
+  // Ride mode: speak status changes, then where the nearest bird is (B26).
   const riding = useSyncExternalStore(subscribeRide, isRiding, () => false);
   const lastRead = useRef<{ kind: GlanceModel["kind"]; count: number } | null>(
     null,
   );
+  const callouts = useRef<CalloutState>(INITIAL_CALLOUT_STATE);
+  const [repeat, setRepeat] = useState<CalloutRepeat>(2);
+  useEffect(() => {
+    try {
+      setRepeat(parseRepeat(window.localStorage.getItem(CALLOUT_REPEAT_KEY)));
+    } catch {
+      // storage blocked: keep the default
+    }
+  }, []);
+  // Re-plan every 5 s too, so a held line goes out once the gap is up.
+  const calloutTick = Math.floor(now / 5000);
+  const nearTail = m.nearest?.tail ?? null;
+  const nearName = m.nearest?.name ?? "";
+  const nearMiles = m.nearest?.miles ?? 0;
+  const nearCompass = m.nearest?.compass ?? "";
   useEffect(() => {
     const next = { kind: m.kind, count: m.count };
     const prev = lastRead.current;
     lastRead.current = next;
-    if (!riding) return;
-    const say = rideCallout(prev, next);
-    if (say) speakAlert(say.text, say.earcon);
-  }, [m.kind, m.count, riding]);
+    if (!riding) {
+      // Arriving from the home button: the start line is already playing.
+      callouts.current = rideStartState(Date.now());
+      return;
+    }
+    const t = Date.now();
+    const status = rideCallout(prev, next);
+    if (status) {
+      speakAlert(status.text, status.earcon);
+      callouts.current = noteSpoken(callouts.current, t);
+      return;
+    }
+    const plan = planCallout(
+      callouts.current,
+      nearTail
+        ? {
+            tail: nearTail,
+            name: nearName,
+            miles: nearMiles,
+            compass: nearCompass,
+          }
+        : null,
+      t,
+      repeat,
+    );
+    callouts.current = plan.state;
+    if (plan.say) speakAlert(plan.say, "near");
+  }, [
+    m.kind,
+    m.count,
+    nearTail,
+    nearName,
+    nearMiles,
+    nearCompass,
+    riding,
+    repeat,
+    calloutTick,
+  ]);
+
+  const cycleRepeat = () => {
+    const i = CALLOUT_REPEATS.indexOf(repeat);
+    const nextRepeat = CALLOUT_REPEATS[(i + 1) % CALLOUT_REPEATS.length]!;
+    setRepeat(nextRepeat);
+    try {
+      window.localStorage.setItem(CALLOUT_REPEAT_KEY, String(nextRepeat));
+    } catch {
+      // storage blocked: this page only
+    }
+  };
   const clock = mounted ? formatTs(now, "time-sec") : "--:--:--";
   const read = m.readAt != null ? formatTs(m.readAt, "time-sec") : null;
 
@@ -260,6 +334,15 @@ export function GlanceView({
             >
               STOP
             </button>
+            <button
+              type="button"
+              className={`${s.rideBtn} ss-mono`}
+              data-testid="ride-callout-repeat"
+              aria-label="How often to call out the nearest bird"
+              onClick={cycleRepeat}
+            >
+              {repeat === 0 ? "CALLOUTS OFF" : `EVERY ${repeat}M`}
+            </button>
           </span>
         ) : (
           <button
@@ -268,6 +351,7 @@ export function GlanceView({
             data-testid="ride-mode-start"
             onClick={() => {
               lastRead.current = { kind: m.kind, count: m.count };
+              callouts.current = rideStartState(Date.now());
               startRide();
               void acquireRef.current();
             }}

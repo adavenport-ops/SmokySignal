@@ -3870,3 +3870,42 @@ test.describe("p14 live-prod audit · ride mode", () => {
     }
   });
 });
+
+test.describe("p14 live-prod audit · ride callouts", () => {
+  test("99. Ride mode callouts: EVERY button cycles 2M, 5M, OFF and keeps the choice (B26)", async ({ browser }) => {
+    // Local-only: the repeat choice is a localStorage key.
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
+    try {
+      const page = await ctx.newPage();
+      await page.addInitScript(() => {
+        if ("speechSynthesis" in window) window.speechSynthesis.speak = () => {};
+      });
+      const r = await page.goto("/glance", { waitUntil: "load" });
+      await page.locator('[data-testid="ride-mode-start"]').click();
+      const btn = page.locator('[data-testid="ride-callout-repeat"]');
+      await btn.waitFor({ state: "visible", timeout: 8000 });
+      const seen = [(await btn.innerText()).trim()];
+      for (let i = 0; i < 3; i++) {
+        await btn.click();
+        seen.push((await btn.innerText()).trim());
+      }
+      await btn.click(); // 5M
+      await page.reload({ waitUntil: "load" });
+      const kept = (await page.locator('[data-testid="ride-callout-repeat"]').innerText().catch(() => "")).trim();
+      await page.locator('[data-testid="ride-mode-stop"]').click().catch(() => {});
+      const pass =
+        r?.status() === 200 &&
+        JSON.stringify(seen) === JSON.stringify(["EVERY 2M", "EVERY 5M", "CALLOUTS OFF", "EVERY 2M"]) &&
+        kept === "EVERY 5M";
+      record({
+        claim: "Ride mode callout button cycles EVERY 2M, EVERY 5M, CALLOUTS OFF and keeps the choice across a reload",
+        category: pass ? "working_as_designed" : "unshipped",
+        pass,
+        evidence: `HTTP ${r?.status()} · seen=${JSON.stringify(seen)} kept=${JSON.stringify(kept)}`,
+      });
+      expect(pass).toBe(true);
+    } finally {
+      await ctx.close();
+    }
+  });
+});

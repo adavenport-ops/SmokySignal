@@ -47,14 +47,6 @@ current month into full items here and ranks them.
 - **Acceptance:** Streamable HTTP MCP endpoint (use current MCP TypeScript SDK docs) with read-only tools `status`, `aircraft`, `what_flew_over`; each result carries the canonical page URL; rate limited per IP; no auth, no writes, no rider data; tested with the MCP Inspector; documented with a copy-paste config for Claude.
 - **Blog line:** SmokySignal now speaks MCP: ask your AI assistant if Smokey is up and it answers from live data.
 
-### B26 · Spoken updates while riding
-- **Why:** In ride mode the rider wants the plane's movement without looking: "Smokey 4, 3 miles north, closing".
-- **Size:** M
-- **One weekly run:** yes
-- **Files:** `lib/voice-mode.ts`, a new `lib/ride-callouts.ts`, `app/glance/*`
-- **Acceptance:** in ride mode, a nearby police-mission aircraft gets a spoken callout on entry, every N minutes (rider picks 2, 5 or off) and on leaving ("Smokey 4 clear"); bearing in clock or compass words; pure callout planner tested; never speaks more than once a minute.
-- **Blog line:** In ride mode the app calls the bird out by distance and direction, and tells you when it is clear.
-
 ### B27 · Telegram go-live and locked-phone audio guide
 - **Why:** The only path that speaks with the phone locked is a messaging app the phone reads aloud (iPhone Announce Notifications, CarPlay, Android Auto). The Telegram bot is built and waits for a token.
 - **Size:** S
@@ -335,6 +327,7 @@ current month into full items here and ranks them.
 ## Shipped
 
 <!-- The weekly job prepends one line per shipped item: - YYYY-MM-DD · B0x · Title · #PR -->
+- 2026-12-05 · B26 · Spoken callouts while riding: distance, direction, clear · #223
 - 2026-12-05 · B25 · Ride mode: one tap for screen on, voice on, glance view · #222
 - 2026-12-04 · B46 · Flight narratives: a written account on every flight page · #221
 - 2026-12-04 · B28 · Nightly archive reconcile (helm job; install pending) · #220
