@@ -12,6 +12,12 @@ captured by a script from public prod and committed with the post.
    `## This week` item in `docs/BACKLOG.md` (home page when it has none). The
    post already carries matching image lines under "Feature of the week". A
    hand-written post: write `content/blog/media/<slug>.json` yourself.
+   Monthly report (B44): `npm run blog:monthly -- --month YYYY-MM`. It writes a
+   DRAFT to `content/blog-drafts/<month>-monthly-report.md`, which the blog does
+   not read: every tail's flights and hours against the month before, a state
+   table, busiest aircraft and agencies, new and quiet tails, a method note.
+   Read it, edit it, then move it to `content/blog/` (kind `note`) to publish.
+   The month must be over (Pacific); `--dry-run` prints it.
 2. **Capture.** `npm run blog:media -- --post <slug>`. Re-run one shot with
    `--only <id>`. Output goes to `public/blog/media/<slug>/` plus a
    `manifest.json` with dimensions, sizes and captions.

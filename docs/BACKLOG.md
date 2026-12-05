@@ -126,15 +126,6 @@ current month into full items here and ranks them.
 - **Acceptance:** per state: status of aerial enforcement with sources, fleet table, where signs are posted when known, link to the live view; JSON-LD; in the sitemap; SEO audit with 0 P0.
 - **Blog line:** Every state we cover gets a plain page on how its patrol uses aircraft, with sources.
 
-### B44 · Monthly data report
-- **Why:** Journalists and aviation fans want numbers; a monthly post with sourced counts earns links and repeat visits.
-- **Route:** `/blog`
-- **Size:** S
-- **One weekly run:** yes
-- **Files:** a new `scripts/blog-monthly.ts`, `lib/blog-monthly.ts`
-- **Acceptance:** `npm run blog:monthly -- --month YYYY-MM` drafts a post: active aircraft by state, busiest aircraft and agencies, hours flown, new and newly idle tails, method note; draft only, a person edits before publishing.
-- **Blog line:** A monthly report: who flew, how much, and where, across every state we track.
-
 ### B36 · Next state launches (one per run)
 - **Why:** Ranked by the 2026-11 research: Colorado, Ohio, Missouri, Minnesota, Florida, then Pennsylvania, South Dakota and Nebraska. All run active aerial speed programs; the order is set by B32's numbers.
 - **Route:** `/state/<st>`
@@ -291,6 +282,7 @@ current month into full items here and ranks them.
 ## Shipped
 
 <!-- The weekly job prepends one line per shipped item: - YYYY-MM-DD · B0x · Title · #PR -->
+- 2026-12-05 · B44 · Monthly data report: draft generator for who flew, how much and where · #231
 - 2026-12-05 · B41 · Drone programs on agency pages, sourced, Atlas of Surveillance attributed · #227
 - 2026-12-05 · B42 · Agency pages: fleet, monthly activity, where it flies, speed status with source · #226
 - 2026-12-05 · B40 · Aircraft dossiers: agency, base, type, activity and sourced facts on every plane page · #225

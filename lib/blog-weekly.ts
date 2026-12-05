@@ -505,15 +505,15 @@ export function weeklySlug(stats: Pick<WeekStats, "to" | "week">): string {
   return `${stats.to}-week-${stats.week}`;
 }
 
-function yamlString(s: string): string {
+export function yamlString(s: string): string {
   return `"${s.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
 }
 
-function plural(n: number, one: string, many = `${one}s`): string {
+export function plural(n: number, one: string, many = `${one}s`): string {
   return `${n} ${n === 1 ? one : many}`;
 }
 
-function hourWindow(hour: number): string {
+export function hourWindow(hour: number): string {
   return `${pad2(hour)}:00 to ${pad2((hour + 1) % 24)}:00`;
 }
 
