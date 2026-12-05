@@ -208,7 +208,7 @@ test("the index covers every corridor and town, and only well-formed tails", () 
 test("results never carry the banned words in rendered copy", () => {
   for (const e of INDEX) {
     const shown = `${e.title} ${e.subtitle ?? ""}`;
-    assert.ok(!/police|\bcop|law enforcement|drone|!/i.test(shown), shown);
+    assert.ok(!/police|\bcop|law enforcement|!/i.test(shown), shown);
   }
 });
 

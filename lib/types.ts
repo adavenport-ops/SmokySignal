@@ -237,4 +237,23 @@ export type Snapshot = {
    * so older cached snapshots and mock fixtures stay valid.
    */
   degraded?: boolean;
+  /**
+   * Drones on ADS-B this tick: rows with emitter category B6 (unmanned
+   * aerial vehicle) from the regional circle, any operator. Omitted when
+   * none. See lib/uas.ts for what this cannot see.
+   */
+  uas?: UasContact[];
+};
+
+/** One ADS-B row with emitter category B6. No agency: the feed has none. */
+export type UasContact = {
+  hex: string;
+  r?: string;
+  flight?: string;
+  lat?: number;
+  lon?: number;
+  altitude_ft?: number;
+  on_ground?: boolean;
+  ground_speed_kt?: number;
+  src?: FeedSrc;
 };

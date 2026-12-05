@@ -78,7 +78,7 @@ export type DossierFaaDates = { certIssue: string; lastAction: string; expiratio
 
 // Brand voice (design/BRAND.md §3). Owner names and list text can carry
 // words the product never prints; a fact that would is dropped or reworded.
-const BANNED = /\b(?:police|cops?|law enforcement|drones?|surveil\w*)\b/i;
+const BANNED = /\b(?:police|cops?|law enforcement|surveil\w*)\b/i;
 /** Crew words: a fact that mentions people flying it is not ours to print. */
 const CREW = /\b(?:pilot|deputy|deputies|officer|trooper|sergeant|sgt|crew|tfo)\b/i;
 

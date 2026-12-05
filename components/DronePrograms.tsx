@@ -1,9 +1,10 @@
 // B41: an agency's drone program, with sources and the Atlas of
 // Surveillance attribution. Used on /agency/[slug] and the /program
-// agency cards. The voice gate lets this file say "drone" (PATH_ALLOW).
+// agency cards.
 
 import { SS_TOKENS } from "@/lib/tokens";
 import { DRONES, droneLine, droneProgram } from "@/lib/drone-programs";
+import { DRONES_HELP_PATH } from "@/lib/uas";
 
 export function DroneProgramCard({ code, className, titleClass }: { code: string; className?: string; titleClass?: string }) {
   const p = droneProgram(code);
@@ -45,7 +46,15 @@ export function DroneProgramCard({ code, className, titleClass }: { code: string
         </ul>
       ) : null}
       <p style={{ margin: "8px 0 0", fontSize: 11.5, lineHeight: 1.5, color: SS_TOKENS.fg2 }}>
-        {p.program === "yes" ? "A record of programs, not live positions: these drones rarely broadcast where they are." : ""}
+        {p.program === "yes" ? (
+          <>
+            A record of programs, not live positions: these drones rarely broadcast where they are.{" "}
+            <a href={DRONES_HELP_PATH} data-testid="agency-drones-help" style={{ color: SS_TOKENS.fg2, textDecoration: "underline" }}>
+              Why
+            </a>
+            .
+          </>
+        ) : null}
         {p.atlas ? (
           <>
             {" "}Record {p.atlas} from the{" "}

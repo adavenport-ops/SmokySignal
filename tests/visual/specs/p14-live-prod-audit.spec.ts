@@ -4013,23 +4013,21 @@ test.describe("p14 live-prod audit · agency pages", () => {
 });
 
 test.describe("p14 live-prod audit · drone programs", () => {
-  test("103. /agency/snohomish-county-sheriff: drone program with sources and attribution; the home page never says drone (B41)", async ({ page }) => {
+  test("103. /agency/snohomish-county-sheriff: drone program with sources, attribution and a /help/drones link (B41)", async ({ page }) => {
     const r = await page.goto("/agency/snohomish-county-sheriff", { waitUntil: "load" });
     const card = page.locator('[data-testid="agency-drones"]');
     const text = (await card.innerText().catch(() => "")).trim();
     const links = await card.locator("a").evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).href));
     const screenshot = await shot(page, "103-agency-drones");
-    await page.goto("/", { waitUntil: "load" });
-    const home = await page.locator("main").innerText().catch(() => "");
     const pass =
       r?.status() === 200 &&
       /PROGRAM\s+Yes/.test(text) &&
       /FIRST RESPONDER\s+Yes/.test(text) &&
       /not live positions/.test(text) &&
       links.filter((u) => u.startsWith("https://")).length >= 2 &&
-      !/\bdrones?\b/i.test(home);
+      links.some((u) => u.endsWith("/help/drones"));
     record({
-      claim: "agency pages show sourced drone programs; rider pages stay drone-free",
+      claim: "agency pages show sourced drone programs and link the drones explainer",
       category: pass ? "working_as_designed" : "unshipped",
       pass,
       evidence: `status=${r?.status()} links=${links.length} text=${JSON.stringify(text.slice(0, 140))}`,
@@ -4037,4 +4035,29 @@ test.describe("p14 live-prod audit · drone programs", () => {
     });
     expect(pass).toBe(true);
   });
+
+  test("104. /help/drones explains 107.53 and Remote ID; the home drone strip appears only with a B6 contact (drones on ADS-B)", async ({ page, request }) => {
+    const r = await page.goto("/help/drones", { waitUntil: "load" });
+    const help = await page.locator("main").innerText().catch(() => "");
+    const screenshot = await shot(page, "104-help-drones");
+    const snap = await (await request.get("/api/aircraft")).json().catch(() => ({}));
+    const uas = Array.isArray(snap?.uas) ? snap.uas.length : 0;
+    await page.goto("/", { waitUntil: "load" });
+    const strips = await page.locator('[data-testid="uas-strip"]').count();
+    const pass =
+      r?.status() === 200 &&
+      /107\.53/.test(help) &&
+      /Remote ID/.test(help) &&
+      !/!/.test(help) &&
+      (uas > 0 ? strips === 1 : strips <= 1);
+    record({
+      claim: "drones explainer is live; home strip tracks the snapshot's B6 contacts",
+      category: pass ? "working_as_designed" : "unshipped",
+      pass,
+      evidence: `status=${r?.status()} uas=${uas} strips=${strips}`,
+      screenshot,
+    });
+    expect(pass).toBe(true);
+  });
+});
 });

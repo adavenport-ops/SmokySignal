@@ -23,11 +23,12 @@ Data: `data/drone-programs.json`. Code: `lib/drone-programs.ts`,
 - Say only what the source says. "Has flown drones since at least 2019",
   not "flies drones daily".
 - No live positions. These drones rarely broadcast ADS-B and Remote ID is
-  local radio; the page says so.
+  local radio; the page says so and links /help/drones. The only live
+  drones SmokySignal shows are ADS-B rows with emitter category B6
+  (`lib/uas.ts`), operator unknown.
 - No crew, no names.
-- Voice: "drone" is allowed on agency pages and in
-  `components/DronePrograms.tsx` only (Alex, 2026-12-05). Everywhere else
-  the voice gate still bans it.
+- Voice: "drone" is allowed everywhere (Alex, 2026-12-05: "Rider pages
+  can show this"). The bird is still never a drone.
 
 ## Refresh
 

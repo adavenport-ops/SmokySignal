@@ -5,7 +5,7 @@
 // Ignored on the production deployment (VERCEL_ENV=production): see
 // mockStatesEnabled(). Works in `next dev` and on preview deploys.
 //
-// Snapshot-level states: up, down, eyes-up, multiple, stale.
+// Snapshot-level states: up, down, eyes-up, multiple, stale, uas.
 // Data-layer states: learning (forecast empty + Day 0 of 30),
 // full-data (predictor confident + learning panel hidden).
 
@@ -22,6 +22,7 @@ export const MOCK_STATES = [
   "stale",
   "learning",
   "full-data",
+  "uas",
 ] as const;
 export type MockState = (typeof MOCK_STATES)[number];
 
@@ -211,6 +212,17 @@ export function applyMockState(input: Snapshot, state: MockState | null): Snapsh
         ...snap,
         source: "mock",
         fetched_at: Date.now() - 16 * 60 * 1000,
+      };
+    case "uas":
+      // One drone on ADS-B (category B6) over the Sound, one on the
+      // ground without a position. Drives the home drone strip.
+      return {
+        ...snap,
+        source: "mock",
+        uas: [
+          { hex: "ae1fa1", flight: "TEST01", lat: 47.61, lon: -122.33, altitude_ft: 12500, ground_speed_kt: 140, src: "fi" },
+          { hex: "a00001", r: "N1UAS", on_ground: true, src: "lol" },
+        ],
       };
     case "learning":
     case "full-data":

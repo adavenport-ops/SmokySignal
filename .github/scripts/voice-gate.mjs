@@ -17,7 +17,6 @@ export const P0_BANNED = [
   ["police", 'use "Smokey" / "the bird"'],
   ["cop", 'use "Smokey" / "the bird"', /\b(?:cops?|coppers?)\b/i],
   ["law enforcement", 'use "Smokey"'],
-  ["drone", "drones aren't the bird"],
   ["surveilling", 'use "watching"'],
   ["surveillance state", "anti-cop framing is brand-toxic"],
   ["snitch", "anti-cop framing"],
@@ -25,13 +24,10 @@ export const P0_BANNED = [
   ["evade", "frame as situational awareness, not evasion"],
 ];
 
-// Rules lifted for some paths. Agency pages (and the components they
-// render) report which agencies run drone programs (B41, Alex
-// 2026-12-05: "Allow drone"), so the word is fine there. It stays banned
-// everywhere else: the bird is never a drone.
-export const PATH_ALLOW = [
-  ["drone", /^(?:app\/\(tabs\)\/agency\/|components\/DronePrograms\.tsx$)/],
-];
+// Rules lifted for some paths: [rule, path regex]. Empty since
+// 2026-12-05, when "drone" left P0_BANNED altogether (Alex: "Rider pages
+// can show this"). It was scoped to agency pages for B41 (#227) first.
+export const PATH_ALLOW = [];
 
 export function allowedHere(rule, path) {
   return Boolean(path) && PATH_ALLOW.some(([r, re]) => r === rule && re.test(path));

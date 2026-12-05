@@ -22,6 +22,7 @@ import { airplanesLiveEnabled, fetchAirplanesLive } from "./feeds/airplaneslive"
 import { FeedHttpError } from "./feeds/http";
 import { REGION, regionZeroIsFailure } from "./feeds/region";
 import { captureFields } from "./track-point";
+import { uasContacts } from "./uas";
 import type {
   Aircraft,
   AircraftLive,
@@ -194,11 +195,14 @@ export async function buildSnapshot(): Promise<Snapshot> {
     return { ...entry, ...live };
   });
 
+  const uas = degraded ? [] : uasContacts(raw);
+
   return {
     fetched_at: now,
     source,
     aircraft,
     live_seen_count: raw.length,
+    ...(uas.length ? { uas } : {}),
     ...(degraded ? { degraded: true } : {}),
   };
 }
