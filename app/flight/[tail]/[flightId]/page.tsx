@@ -25,6 +25,7 @@ import { breadcrumbJsonLd, flightPageJsonLd } from "@/lib/seo/jsonld";
 import { pageMeta } from "@/lib/seo/site";
 import { flightDescription, flightTitle } from "@/lib/seo/meta-fit";
 import { flightShareText } from "@/lib/share-text";
+import { narrateFlight } from "@/lib/flight-narrative";
 
 export const dynamic = "force-dynamic";
 
@@ -48,11 +49,14 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const niceName = entry.nickname ? ` "${entry.nickname}"` : "";
   const startMs = flight?.session.start_ts ?? parsed.tsMs;
   const when = `${formatTs(startMs, "date")} ${formatTs(startMs, "time")}`;
+  const story = flight
+    ? narrateFlight({ tail, nickname: entry.nickname, role: entry.role, points: flight.points })
+    : null;
   return pageMeta({
     // Long nicknames ("Guardian One (legacy)") lose the parenthetical,
     // then the nickname, before the title or description runs long.
     title: flightTitle(tail, entry.nickname, when),
-    description: flightDescription({
+    description: story?.description ?? flightDescription({
       tail,
       nickname: entry.nickname,
       model: entry.model,
@@ -62,7 +66,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     path: `/flight/${tail}/${params.flightId}`,
     inheritImage: true,
     socialTitle: `${tail}${niceName} · Flight ${params.flightId}`,
-    socialDescription: "Flight track captured by SmokySignal.",
+    socialDescription: story?.description ?? "Flight track captured by SmokySignal.",
     ogType: "article",
     // A missing flight 404s (./not-found.tsx); keep it out of the index.
     // ?view=3d is the same flight.
@@ -84,6 +88,7 @@ export default async function FlightSharePage({ params, searchParams }: Props) {
   if (!flight) notFound();
 
   const { session, points } = flight;
+  const story = narrateFlight({ tail, nickname: entry.nickname, role: entry.role, points });
   const hour12 = isHour12(getTimeFormatPref());
   const rawView = searchParams?.view;
   const initialView = (Array.isArray(rawView) ? rawView[0] : rawView) === "3d" ? "3d" : "2d";
@@ -230,6 +235,16 @@ export default async function FlightSharePage({ params, searchParams }: Props) {
         Completed flight · {formatTs(session.start_ts, "date-short")} ·{" "}
         {fmtDurationHuman(session.duration_s)}
       </div>
+
+      {story && (
+        <section
+          data-testid="flight-narrative"
+          aria-label="What this flight did"
+          style={{ order: 2, margin: 0 }}
+        >
+          <p style={{ margin: 0, fontSize: 15, lineHeight: 1.6, color: SS_TOKENS.fg0 }}>{story.text}</p>
+        </section>
+      )}
 
       <section
         style={{

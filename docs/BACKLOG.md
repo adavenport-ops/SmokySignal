@@ -38,15 +38,6 @@ current month into full items here and ranks them.
 
 ## Ranked
 
-### B46 · Flight narratives (template)
-- **Why:** A flight page is a map and numbers; people search in sentences. A short written account of each flight is readable, shareable and indexable.
-- **Route:** `/flight/[id]`
-- **Size:** S
-- **One weekly run:** yes
-- **Files:** a new `lib/flight-narrative.ts`, `app/(tabs)/flight/[id]/page.tsx`, `lib/seo/*`
-- **Acceptance:** pure `narrateFlight()` from the session: takeoff airport and time, where it worked (nearest corridor and towns), how long, how many loops, landing; Pacific 24-hour times; no speculation about purpose beyond the mission label; shown on the flight page and in its meta description; node:test on five real fixtures.
-- **Blog line:** Every flight now has a short written account: where it went, what it worked, how long.
-
 ### B47 · MCP server, slice 1
 - **Why:** People ask AI assistants questions like "is the patrol plane up on I-5". A public read-only MCP endpoint lets Claude and other clients answer from our live data, with links back.
 - **Route:** `/mcp`
@@ -353,6 +344,7 @@ current month into full items here and ranks them.
 ## Shipped
 
 <!-- The weekly job prepends one line per shipped item: - YYYY-MM-DD · B0x · Title · #PR -->
+- 2026-12-04 · B46 · Flight narratives: a written account on every flight page · #PRNUM
 - 2026-12-04 · B28 · Nightly archive reconcile (helm job; install pending) · #220
 - 2026-12-04 · B39 · Activity status: idle tails step back on /aircraft · #219
 - 2026-12-04 · B45 · "Hey Siri, is Smokey up" Shortcut and /api/status.say · #217
