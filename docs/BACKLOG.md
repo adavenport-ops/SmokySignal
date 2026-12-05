@@ -291,7 +291,7 @@ current month into full items here and ranks them.
 ## Shipped
 
 <!-- The weekly job prepends one line per shipped item: - YYYY-MM-DD · B0x · Title · #PR -->
-- 2026-12-05 · B41 · Drone programs on agency pages, sourced, Atlas of Surveillance attributed · #PRNUM
+- 2026-12-05 · B41 · Drone programs on agency pages, sourced, Atlas of Surveillance attributed · #227
 - 2026-12-05 · B42 · Agency pages: fleet, monthly activity, where it flies, speed status with source · #226
 - 2026-12-05 · B40 · Aircraft dossiers: agency, base, type, activity and sourced facts on every plane page · #225
 - 2026-12-05 · B47 · MCP server, slice 1: status, aircraft, what_flew_over at /mcp · #224
