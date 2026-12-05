@@ -32,7 +32,8 @@ export type RateLimitBucket =
   | "bots-telegram"
   | "admin-login"
   | "history"
-  | "seen";
+  | "seen"
+  | "mcp";
 
 type Duration = `${number} ${"s" | "m"}`;
 
@@ -63,6 +64,8 @@ export const RATE_LIMITS: Record<RateLimitBucket, BucketConfig> = {
   history: { limit: 30, window: "1 m", failClosed: false },
   // /api/seen: a two-day read across every registry tail per miss.
   seen: { limit: 20, window: "1 m", failClosed: false },
+  // /mcp: one bucket for every tool call. A what_flew_over call is a /seen read.
+  mcp: { limit: 30, window: "1 m", failClosed: false },
 };
 
 export const RATE_LIMIT_PREFIX = "ratelimit";

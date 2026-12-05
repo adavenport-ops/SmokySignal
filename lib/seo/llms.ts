@@ -55,6 +55,7 @@ export const MACHINE_ENDPOINTS: readonly Link[] = [
   { path: CSV_PATH, title: "flight-hours.csv", note: `Monthly flight hours, one row per tail per Pacific month. Columns: ${CSV_COLUMNS.join(", ")}. Optional ?from=YYYY-MM&to=YYYY-MM. ODbL 1.0.` },
   { path: "/api/status.json", title: "status.json", note: 'Current state as JSON: {"state":"up"|"down", "count", "fetched_at", "age_s"}.' },
   { path: "/api/status.txt", title: "status.txt", note: "The same state as one line of plain text." },
+  { path: "/mcp", title: "MCP server", note: "Read-only Model Context Protocol endpoint (Streamable HTTP, no auth). Tools: status, aircraft, what_flew_over. Each result links its page." },
   { path: "/feed.xml", title: "Atom feed", note: "Takeoffs and landings." },
   { path: "/rss.xml", title: "RSS feed", note: "Takeoffs and landings." },
   { path: "/blog/feed.xml", title: "Blog feed", note: "Atom feed of blog posts." },
