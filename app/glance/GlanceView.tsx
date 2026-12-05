@@ -34,6 +34,16 @@ import { RIDE_UNLOCKED_NOTE, rideCallout } from "@/lib/ride-mode-core";
 import { isRiding, startRide, stopRide, subscribeRide } from "@/lib/ride-mode";
 import { speakAlert } from "@/lib/voice-mode";
 import {
+  CAMERA_CALLOUT_KEY,
+  INITIAL_CAMERA_STATE,
+  headingFrom,
+  parseCameraCallouts,
+  planCameraCallout,
+  type CameraCalloutState,
+} from "@/lib/camera-callouts";
+import type { Camera } from "@/lib/cameras";
+import { MIN_GAP_MS } from "@/lib/ride-callouts";
+import {
   CALLOUT_REPEATS,
   CALLOUT_REPEAT_KEY,
   INITIAL_CALLOUT_STATE,
@@ -278,6 +288,79 @@ export function GlanceView({
     calloutTick,
   ]);
 
+  // Camera callouts (lib/camera-callouts.ts): off by default, speed and
+  // red-light cameras only, fetched once when the rider turns them on.
+  const [camsOn, setCamsOn] = useState(false);
+  const [cams, setCams] = useState<Camera[]>([]);
+  const camState = useRef<CameraCalloutState>(INITIAL_CAMERA_STATE);
+  const lastFix = useRef<{ lat: number; lon: number } | null>(null);
+  const heading = useRef<number | null>(null);
+  useEffect(() => {
+    try {
+      setCamsOn(parseCameraCallouts(window.localStorage.getItem(CAMERA_CALLOUT_KEY)));
+    } catch {
+      // storage blocked: stays off
+    }
+  }, []);
+  useEffect(() => {
+    if (!camsOn || cams.length > 0) return;
+    let dead = false;
+    fetch("/api/cameras")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        if (dead || !j?.features) return;
+        const list: Camera[] = [];
+        for (const f of j.features as Array<{ properties: { id: string; kind: Camera["kind"] }; geometry: { coordinates: [number, number] } }>) {
+          const kind = f.properties.kind;
+          if (kind !== "speed" && kind !== "red_light") continue;
+          list.push({ id: f.properties.id, kind, lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0] });
+        }
+        setCams(list);
+      })
+      .catch(() => {});
+    return () => {
+      dead = true;
+    };
+  }, [camsOn, cams.length]);
+  // Heading from the last two meaningful fixes.
+  useEffect(() => {
+    if (!rider) return;
+    const h = headingFrom(lastFix.current, rider);
+    if (h != null) {
+      heading.current = h;
+      lastFix.current = rider;
+    } else if (!lastFix.current) {
+      lastFix.current = rider;
+    }
+  }, [rider]);
+  useEffect(() => {
+    if (!riding || !camsOn || cams.length === 0 || !rider) return;
+    const t = Date.now();
+    const last = callouts.current.lastSpokeAt;
+    const plan = planCameraCallout(
+      camState.current,
+      cams,
+      rider,
+      heading.current,
+      last == null || t - last >= MIN_GAP_MS,
+    );
+    camState.current = plan.state;
+    if (plan.say) {
+      speakAlert(plan.say, "near");
+      callouts.current = noteSpoken(callouts.current, t);
+    }
+  }, [riding, camsOn, cams, rider, calloutTick]);
+  const toggleCams = () => {
+    const next = !camsOn;
+    setCamsOn(next);
+    camState.current = INITIAL_CAMERA_STATE;
+    try {
+      window.localStorage.setItem(CAMERA_CALLOUT_KEY, next ? "1" : "0");
+    } catch {
+      // storage blocked: this page only
+    }
+  };
+
   const cycleRepeat = () => {
     const i = CALLOUT_REPEATS.indexOf(repeat);
     const nextRepeat = CALLOUT_REPEATS[(i + 1) % CALLOUT_REPEATS.length]!;
@@ -342,6 +425,16 @@ export function GlanceView({
               onClick={cycleRepeat}
             >
               {repeat === 0 ? "CALLOUTS OFF" : `EVERY ${repeat}M`}
+            </button>
+            <button
+              type="button"
+              className={`${s.rideBtn} ss-mono`}
+              data-testid="ride-camera-callouts"
+              aria-pressed={camsOn}
+              aria-label="Call out speed and red-light cameras"
+              onClick={toggleCams}
+            >
+              {camsOn ? "CAMERAS ON" : "CAMERAS OFF"}
             </button>
           </span>
         ) : (
