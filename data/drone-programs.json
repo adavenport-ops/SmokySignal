@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "checked": "2026-12-05",
+  "attribution": {
+    "name": "Atlas of Surveillance, Electronic Frontier Foundation and the Reynolds School of Journalism",
+    "url": "https://atlasofsurveillance.org/",
+    "license": "CC BY 4.0"
+  },
+  "agencies": [
+    {
+      "code": "WSP",
+      "program": "yes",
+      "since": "by 2017",
+      "dfr": "no_record",
+      "text": "Runs one of the largest state drone fleets: more than 100 small quadcopters by 2019, flown by troopers to map crash and crime scenes.",
+      "atlas": "AOS003985",
+      "sources": [
+        { "url": "https://nwpb.org/2019/07/10/washington-state-patrol-builds-up-its-drone-fleet-to-more-than-100", "label": "Northwest Public Broadcasting", "date": "2019-07-10" }
+      ]
+    },
+    {
+      "code": "KCSO",
+      "program": "yes",
+      "since": "by 2020",
+      "dfr": "no_record",
+      "text": "Uses drones for search and rescue, per 2020 reporting.",
+      "atlas": "AOS009054",
+      "sources": [
+        { "url": "https://www.kiro7.com/news/local/police-drone-use-expanding-around-western-washington/969092698/", "label": "KIRO 7", "date": "2020-07-22" }
+      ]
+    },
+    {
+      "code": "Snohomish SO",
+      "program": "yes",
+      "since": "by 2019",
+      "dfr": "yes",
+      "text": "Has flown drones since at least 2019. In September 2026 it started a drone-as-first-responder pilot with Snohomish County 911.",
+      "atlas": "AOS009095",
+      "sources": [
+        { "url": "https://www.heraldnet.com/news/drones-give-state-local-agencies-a-helpful-eye-in-the-sky/", "label": "Everett Herald", "date": "2019-11-17" },
+        { "url": "https://komonews.com/news/local/snohomish-county-drone-as-first-responder-pilot-program-launched-quick-response-critical-information-remote-deployment-emergency-crime-in-progress-suspect-search-officer-safety", "label": "KOMO News", "date": "2026-09-15" }
+      ]
+    },
+    {
+      "code": "Spokane SO",
+      "program": "yes",
+      "since": "by 2018",
+      "dfr": "no_record",
+      "text": "Its Regional Air Support Unit flew two small drones as of 2018.",
+      "atlas": "AOS003870",
+      "sources": [
+        { "url": "https://dronecenter.bard.edu/projects/public-safety-drones-project/public-safety-drones-3rd-edition/", "label": "Center for the Study of the Drone, Bard College", "date": "2020" }
+      ]
+    },
+    {
+      "code": "Chelan SO",
+      "program": "yes",
+      "since": null,
+      "dfr": "no_record",
+      "text": "Runs a drone team, per the county's own 2026 news post.",
+      "atlas": "AOS018629",
+      "sources": [
+        { "url": "https://www.co.chelan.wa.us/news/article/ccso-enhances-event-safety-with-drone-detection-technology", "label": "Chelan County", "date": "2026" }
+      ]
+    },
+    {
+      "code": "Pierce SO",
+      "program": "yes",
+      "since": null,
+      "dfr": "no_record",
+      "text": "The FAA issued the Sheriff's Office a certificate of waiver for drone flights in 2026.",
+      "atlas": null,
+      "sources": [
+        { "url": "https://www.faa.gov/sites/faa.gov/files/91-113-2026-00778-Pierce-County-Sherrif%27s-Office-CoW.pdf", "label": "FAA certificate of waiver", "date": "2026" }
+      ]
+    },
+    {
+      "code": "Multnomah SO",
+      "program": "yes",
+      "since": null,
+      "dfr": "no_record",
+      "text": "The FAA issued the Sheriff's Office a certificate of waiver for drone flights in 2026.",
+      "atlas": null,
+      "sources": [
+        { "url": "https://www.faa.gov/sites/faa.gov/files/91-113-2026-00981-Multnomah-County-Sheriff%27s-Office-CoW.pdf", "label": "FAA certificate of waiver", "date": "2026" }
+      ]
+    },
+    {
+      "code": "Portland PB",
+      "program": "yes",
+      "since": null,
+      "dfr": "yes",
+      "text": "Had eight drones registered with the Oregon Department of Aviation in 2024. Started a drone-as-first-responder pilot with Gresham in September 2025.",
+      "atlas": "AOS011481",
+      "sources": [
+        { "url": "https://www.muckrock.com/foi/oregon-158/public-body-drone-registrations-174308/", "label": "Oregon Department of Aviation via MuckRock", "date": "2024-11-18" },
+        { "url": "https://www.portland.gov/police/news/2025/9/4/ppb-launches-drone-first-responder-pilot-program", "label": "Portland.gov", "date": "2025-09-04" }
+      ]
+    },
+    {
+      "code": "OSP",
+      "program": "yes",
+      "since": null,
+      "dfr": "no_record",
+      "text": "Had 44 drones registered with the Oregon Department of Aviation in 2024.",
+      "atlas": "AOS003670",
+      "sources": [
+        { "url": "https://www.muckrock.com/foi/oregon-158/public-body-drone-registrations-174308/", "label": "Oregon Department of Aviation via MuckRock", "date": "2024-11-18" }
+      ]
+    },
+    {
+      "code": "Clackamas SO",
+      "program": "yes",
+      "since": null,
+      "dfr": "no_record",
+      "text": "Had 15 drones registered with the Oregon Department of Aviation in 2024.",
+      "atlas": "AOS014536",
+      "sources": [
+        { "url": "https://www.muckrock.com/foi/oregon-158/public-body-drone-registrations-174308/", "label": "Oregon Department of Aviation via MuckRock", "date": "2024-11-18" }
+      ]
+    },
+    {
+      "code": "Washington Co SO",
+      "program": "yes",
+      "since": null,
+      "dfr": "yes",
+      "text": "Had 24 drones registered with the Oregon Department of Aviation in 2024. Tested two docked drones as first responders in 2026.",
+      "atlas": "AOS014562",
+      "sources": [
+        { "url": "https://www.muckrock.com/foi/oregon-158/public-body-drone-registrations-174308/", "label": "Oregon Department of Aviation via MuckRock", "date": "2024-11-18" },
+        { "url": "https://www.opb.org/article/2026/03/22/washington-county-drones-first-responders-oregon/", "label": "OPB", "date": "2026-03-22" }
+      ]
+    }
+  ]
+}

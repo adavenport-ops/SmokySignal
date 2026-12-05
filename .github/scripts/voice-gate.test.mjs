@@ -47,6 +47,16 @@ test("the other banned words are unchanged", () => {
   assert.deepStrictEqual(rules("evade it"), ["P0:evade"]);
 });
 
+test("drone is allowed on agency pages only", () => {
+  const at = (text, path) => check({ text, line: 1 }, path).map((v) => `${v.severity}:${v.rule}`);
+  assert.deepStrictEqual(at("Runs a drone program", "app/(tabs)/agency/[slug]/page.tsx"), []);
+  assert.deepStrictEqual(at("Runs a drone program", "components/DronePrograms.tsx"), []);
+  assert.deepStrictEqual(at("a drone overhead", "app/(tabs)/page.tsx"), ["P0:drone"]);
+  assert.deepStrictEqual(at("a drone overhead", "components/StatusPill.tsx"), ["P0:drone"]);
+  // Only drone is lifted there.
+  assert.deepStrictEqual(at("police drone", "app/(tabs)/agency/[slug]/page.tsx"), ["P0:police"]);
+});
+
 test("emoji and exclamation marks are P0; P1 nudges are word-bounded", () => {
   assert.deepStrictEqual(rules("Up now \u{1F681}"), ["P0:emoji"]);
   assert.deepStrictEqual(rules("Smokey is up!"), ["P0:exclamation"]);

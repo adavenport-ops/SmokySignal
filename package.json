@@ -28,7 +28,8 @@
     "seo:indexnow": "tsx scripts/indexnow.ts",
     "towns:check": "tsx scripts/towns-check.ts",
     "registry:state": "tsx scripts/registry-state.ts",
-    "dossier": "tsx scripts/dossier.ts"
+    "dossier": "tsx scripts/dossier.ts",
+    "drone-programs": "tsx scripts/drone-programs.ts"
   },
   "dependencies": {
     "@deck.gl/core": "9.4.1",

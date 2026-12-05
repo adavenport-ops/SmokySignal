@@ -25,6 +25,18 @@ export const P0_BANNED = [
   ["evade", "frame as situational awareness, not evasion"],
 ];
 
+// Rules lifted for some paths. Agency pages (and the components they
+// render) report which agencies run drone programs (B41, Alex
+// 2026-12-05: "Allow drone"), so the word is fine there. It stays banned
+// everywhere else: the bird is never a drone.
+export const PATH_ALLOW = [
+  ["drone", /^(?:app\/\(tabs\)\/agency\/|components\/DronePrograms\.tsx$)/],
+];
+
+export function allowedHere(rule, path) {
+  return Boolean(path) && PATH_ALLOW.some(([r, re]) => r === rule && re.test(path));
+}
+
 export const P1_DISCOURAGED = [
   ["the plane", 'prefer "the bird" or "Smokey"'],
   ["the aircraft", 'prefer "the bird" in rider-facing copy'],
@@ -67,10 +79,11 @@ export function extractStrings(text, ext) {
   return out;
 }
 
-export function check(s) {
+export function check(s, path) {
   const v = [];
   const lower = s.text.toLowerCase();
   for (const [word, reason, re] of P0_BANNED) {
+    if (allowedHere(word, path)) continue;
     const hit = re ? re.test(s.text) : lower.includes(word.toLowerCase());
     if (hit) v.push({ severity: "P0", rule: word, reason });
   }
@@ -102,7 +115,7 @@ export function runGate(allPaths) {
     if (!existsSync(p)) continue;
     const text = readFileSync(p, "utf8");
     for (const s of extractStrings(text, extname(p))) {
-      for (const v of check(s)) {
+      for (const v of check(s, p)) {
         findings.push({ ...v, path: p, line: s.line, snippet: s.text.slice(0, 120) });
       }
     }

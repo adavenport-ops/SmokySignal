@@ -6,6 +6,7 @@ import { MISSIONS, isRotorcraftModel, normalizeMission } from "@/lib/mission";
 import { roleBadgeStyle, roleBadgeText } from "@/lib/role-display";
 import { BackLink } from "@/components/BackLink";
 import { AGENCY, agencyPath } from "@/lib/agencies";
+import { DroneProgramLine } from "@/components/DronePrograms";
 import { JsonLd } from "@/components/JsonLd";
 import { KeyFacts } from "@/components/KeyFacts";
 import { PROGRAM_FAQ } from "@/lib/seo/faq";
@@ -473,6 +474,7 @@ function AgencyCard({ group }: { group: AgencyGroup }) {
           </span>
         ))}
       </div>
+      <DroneProgramLine code={group.code} />
       {group.area && (
         <div style={{ fontSize: 13, color: SS_TOKENS.fg1, marginTop: 3, lineHeight: 1.45 }}>
           {group.area}

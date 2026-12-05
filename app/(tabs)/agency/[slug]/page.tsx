@@ -14,6 +14,7 @@ import { getRollupIndex, getRollups } from "@/lib/rollup";
 import { missionLabel, sourceLabel } from "@/lib/role-display";
 import { formatTs } from "@/lib/time";
 import { Tile } from "@/components/RoadParts";
+import { DroneProgramCard } from "@/components/DronePrograms";
 import styles from "@/components/pattern-pages.module.css";
 import { JsonLd } from "@/components/JsonLd";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -126,6 +127,8 @@ export default async function AgencyPage({ params }: Props) {
               ) : null}
             </p>
           </section>
+
+          <DroneProgramCard code={s.code} className={styles.card} titleClass={styles.sectionTitle} />
 
           <section className={styles.card} data-testid="agency-fleet">
             <h2 className={`ss-eyebrow ${styles.sectionTitle}`}>Fleet, most recently flown first</h2>

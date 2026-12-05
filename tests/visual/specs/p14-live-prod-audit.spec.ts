@@ -4011,3 +4011,30 @@ test.describe("p14 live-prod audit · agency pages", () => {
     expect(pass).toBe(true);
   });
 });
+
+test.describe("p14 live-prod audit · drone programs", () => {
+  test("103. /agency/snohomish-county-sheriff: drone program with sources and attribution; the home page never says drone (B41)", async ({ page }) => {
+    const r = await page.goto("/agency/snohomish-county-sheriff", { waitUntil: "load" });
+    const card = page.locator('[data-testid="agency-drones"]');
+    const text = (await card.innerText().catch(() => "")).trim();
+    const links = await card.locator("a").evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).href));
+    const screenshot = await shot(page, "103-agency-drones");
+    await page.goto("/", { waitUntil: "load" });
+    const home = await page.locator("main").innerText().catch(() => "");
+    const pass =
+      r?.status() === 200 &&
+      /PROGRAM\s+Yes/.test(text) &&
+      /FIRST RESPONDER\s+Yes/.test(text) &&
+      /not live positions/.test(text) &&
+      links.filter((u) => u.startsWith("https://")).length >= 2 &&
+      !/\bdrones?\b/i.test(home);
+    record({
+      claim: "agency pages show sourced drone programs; rider pages stay drone-free",
+      category: pass ? "working_as_designed" : "unshipped",
+      pass,
+      evidence: `status=${r?.status()} links=${links.length} text=${JSON.stringify(text.slice(0, 140))}`,
+      screenshot,
+    });
+    expect(pass).toBe(true);
+  });
+});
