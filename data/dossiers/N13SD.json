@@ -10,8 +10,8 @@
     "owner": "SNOHOMISH COUNTY SHERIFFS OFFICE",
     "owner_city_state": "SNOHOMISH WA",
     "status": "Valid",
-    "cert_issued": null,
-    "last_action": null,
+    "cert_issued": "2023-03-24",
+    "last_action": "2023-03-24",
     "expires": "2030-03-31",
     "url": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N13SD"
   },
@@ -27,7 +27,7 @@
       "by": "script"
     },
     {
-      "text": "Its FAA registration runs to 31 March 2030.",
+      "text": "Its current FAA registration was issued 24 March 2023 and runs to 31 March 2030.",
       "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N13SD",
       "by": "script"
     },

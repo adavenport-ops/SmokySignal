@@ -10,8 +10,8 @@
     "owner": "WASHINGTON STATE PATROL",
     "owner_city_state": "OLYMPIA WA",
     "status": "Valid",
-    "cert_issued": null,
-    "last_action": null,
+    "cert_issued": "2005-08-23",
+    "last_action": "2023-04-14",
     "expires": "2028-01-31",
     "url": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N2446X"
   },
@@ -27,7 +27,7 @@
       "by": "script"
     },
     {
-      "text": "Its FAA registration runs to 31 January 2028.",
+      "text": "Its current FAA registration was issued 23 August 2005 and runs to 31 January 2028.",
       "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N2446X",
       "by": "script"
     },

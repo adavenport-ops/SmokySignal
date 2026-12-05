@@ -10,8 +10,8 @@
     "owner": "HOOD RIVER COUNTY SHERIFF'S OFFICE",
     "owner_city_state": "HOOD RIVER OR",
     "status": "Valid",
-    "cert_issued": null,
-    "last_action": null,
+    "cert_issued": "2009-02-18",
+    "last_action": "2023-08-18",
     "expires": "2029-07-31",
     "url": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N4343Z"
   },
@@ -27,7 +27,7 @@
       "by": "script"
     },
     {
-      "text": "Its FAA registration runs to 31 July 2029.",
+      "text": "Its current FAA registration was issued 18 February 2009 and runs to 31 July 2029.",
       "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N4343Z",
       "by": "script"
     }

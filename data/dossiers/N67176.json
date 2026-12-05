@@ -10,8 +10,8 @@
     "owner": "KOOTENAI COUNTY REGIONAL AIR SUPPORT",
     "owner_city_state": "HAYDEN ID",
     "status": "Valid",
-    "cert_issued": null,
-    "last_action": null,
+    "cert_issued": "2022-12-02",
+    "last_action": "2024-06-29",
     "expires": "2029-12-31",
     "url": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N67176"
   },
@@ -27,7 +27,7 @@
       "by": "script"
     },
     {
-      "text": "Its FAA registration runs to 31 December 2029.",
+      "text": "Its current FAA registration was issued 2 December 2022 and runs to 31 December 2029.",
       "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N67176",
       "by": "script"
     },

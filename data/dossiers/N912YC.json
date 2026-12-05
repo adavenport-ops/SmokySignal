@@ -10,8 +10,8 @@
     "owner": "CHELAN COUNTY SHERIFFS OFFICE",
     "owner_city_state": "WENATCHEE WA",
     "status": "Valid",
-    "cert_issued": null,
-    "last_action": null,
+    "cert_issued": "2005-04-13",
+    "last_action": "2023-03-04",
     "expires": "2027-07-31",
     "url": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N912YC"
   },
@@ -27,7 +27,7 @@
       "by": "script"
     },
     {
-      "text": "Its FAA registration runs to 31 July 2027.",
+      "text": "Its current FAA registration was issued 13 April 2005 and runs to 31 July 2027.",
       "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N912YC",
       "by": "script"
     },

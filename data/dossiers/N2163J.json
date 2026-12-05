@@ -10,8 +10,8 @@
     "owner": "PORTLAND POLICE BUREAU",
     "owner_city_state": "PORTLAND OR",
     "status": "Valid",
-    "cert_issued": null,
-    "last_action": null,
+    "cert_issued": "2004-11-03",
+    "last_action": "2023-06-23",
     "expires": "2028-11-30",
     "url": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N2163J"
   },
@@ -27,7 +27,7 @@
       "by": "script"
     },
     {
-      "text": "Its FAA registration runs to 30 November 2028.",
+      "text": "Its current FAA registration was issued 3 November 2004 and runs to 30 November 2028.",
       "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N2163J",
       "by": "script"
     },

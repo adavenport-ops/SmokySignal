@@ -10,8 +10,8 @@
     "owner": "KING COUNTY DEPARTMENT OF PUBLIC SAFETY",
     "owner_city_state": "SEATTLE WA",
     "status": "Valid",
-    "cert_issued": null,
-    "last_action": null,
+    "cert_issued": "1995-01-27",
+    "last_action": "2023-07-28",
     "expires": "2029-04-30",
     "url": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N71KP"
   },
@@ -27,7 +27,7 @@
       "by": "script"
     },
     {
-      "text": "Its FAA registration runs to 30 April 2029.",
+      "text": "Its current FAA registration was issued 27 January 1995 and runs to 30 April 2029.",
       "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N71KP",
       "by": "script"
     },

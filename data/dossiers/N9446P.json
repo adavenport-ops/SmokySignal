@@ -10,8 +10,8 @@
     "owner": "PIERCE COUNTY SHERIFFS DEPARTMENT",
     "owner_city_state": "PUYALLUP WA",
     "status": "Valid",
-    "cert_issued": null,
-    "last_action": null,
+    "cert_issued": "2013-01-10",
+    "last_action": "2023-07-07",
     "expires": "2029-01-31",
     "url": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N9446P"
   },
@@ -27,7 +27,7 @@
       "by": "script"
     },
     {
-      "text": "Its FAA registration runs to 31 January 2029.",
+      "text": "Its current FAA registration was issued 10 January 2013 and runs to 31 January 2029.",
       "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N9446P",
       "by": "script"
     },

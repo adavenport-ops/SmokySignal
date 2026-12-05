@@ -10,8 +10,8 @@
     "owner": "KING COUNTY SHERIFFS OFFICE",
     "owner_city_state": "SEATTLE WA",
     "status": "Valid",
-    "cert_issued": null,
-    "last_action": null,
+    "cert_issued": "2021-06-07",
+    "last_action": "2023-05-19",
     "expires": "2028-06-30",
     "url": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N78906"
   },
@@ -27,7 +27,7 @@
       "by": "script"
     },
     {
-      "text": "Its FAA registration runs to 30 June 2028.",
+      "text": "Its current FAA registration was issued 7 June 2021 and runs to 30 June 2028.",
       "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N78906",
       "by": "script"
     },

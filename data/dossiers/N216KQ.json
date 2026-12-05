@@ -10,8 +10,8 @@
     "owner": "STATE OF WASHINGTON",
     "owner_city_state": "OLYMPIA WA",
     "status": "Valid",
-    "cert_issued": null,
-    "last_action": null,
+    "cert_issued": "2022-12-19",
+    "last_action": "2023-09-22",
     "expires": "2029-12-31",
     "url": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N216KQ"
   },
@@ -27,7 +27,7 @@
       "by": "script"
     },
     {
-      "text": "Its FAA registration runs to 31 December 2029.",
+      "text": "Its current FAA registration was issued 19 December 2022 and runs to 31 December 2029.",
       "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N216KQ",
       "by": "script"
     },

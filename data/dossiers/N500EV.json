@@ -10,8 +10,8 @@
     "owner": "SNOHOMISH COUNTY SHERIFF",
     "owner_city_state": "SNOHOMISH WA",
     "status": "Valid",
-    "cert_issued": null,
-    "last_action": null,
+    "cert_issued": "2023-02-18",
+    "last_action": "2023-04-03",
     "expires": "2030-02-28",
     "url": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N500EV"
   },
@@ -27,7 +27,7 @@
       "by": "script"
     },
     {
-      "text": "Its FAA registration runs to 28 February 2030.",
+      "text": "Its current FAA registration was issued 18 February 2023 and runs to 28 February 2030.",
       "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N500EV",
       "by": "script"
     },

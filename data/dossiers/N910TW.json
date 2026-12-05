@@ -10,8 +10,8 @@
     "owner": "MULTNOMAH COUNTY SHERIFFS OFFICE",
     "owner_city_state": "PORTLAND OR",
     "status": "Valid",
-    "cert_issued": null,
-    "last_action": null,
+    "cert_issued": "1992-09-09",
+    "last_action": "2026-11-05",
     "expires": "2028-04-30",
     "url": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N910TW"
   },
@@ -27,7 +27,7 @@
       "by": "script"
     },
     {
-      "text": "Its FAA registration runs to 30 April 2028.",
+      "text": "Its current FAA registration was issued 9 September 1992 and runs to 30 April 2028.",
       "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N910TW",
       "by": "script"
     }

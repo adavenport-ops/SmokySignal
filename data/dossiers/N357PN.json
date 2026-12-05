@@ -10,8 +10,8 @@
     "owner": "WASHINGTON STATE DEPT OF FISH AND WILDLIFE",
     "owner_city_state": "OLYMPIA WA",
     "status": "Valid",
-    "cert_issued": null,
-    "last_action": null,
+    "cert_issued": "2008-03-24",
+    "last_action": "2023-10-13",
     "expires": "2030-03-31",
     "url": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N357PN"
   },
@@ -27,7 +27,7 @@
       "by": "script"
     },
     {
-      "text": "Its FAA registration runs to 31 March 2030.",
+      "text": "Its current FAA registration was issued 24 March 2008 and runs to 31 March 2030.",
       "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N357PN",
       "by": "script"
     },

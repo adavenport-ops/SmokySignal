@@ -10,8 +10,8 @@
     "owner": "SPOKANE COUNTY SHERIFFS OFFICE",
     "owner_city_state": "SPOKANE WA",
     "status": "Valid",
-    "cert_issued": null,
-    "last_action": null,
+    "cert_issued": "2014-11-04",
+    "last_action": "2023-04-01",
     "expires": "2027-11-30",
     "url": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N509SC"
   },
@@ -27,7 +27,7 @@
       "by": "script"
     },
     {
-      "text": "Its FAA registration runs to 30 November 2027.",
+      "text": "Its current FAA registration was issued 4 November 2014 and runs to 30 November 2027.",
       "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N509SC",
       "by": "script"
     },

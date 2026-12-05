@@ -10,8 +10,8 @@
     "owner": "STATE OF OREGON (DEPARTMENT OF STATE POLICE)",
     "owner_city_state": "SALEM OR",
     "status": "Valid",
-    "cert_issued": null,
-    "last_action": null,
+    "cert_issued": "2012-09-18",
+    "last_action": "2023-06-10",
     "expires": "2028-09-30",
     "url": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N2181N"
   },
@@ -27,7 +27,7 @@
       "by": "script"
     },
     {
-      "text": "Its FAA registration runs to 30 September 2028.",
+      "text": "Its current FAA registration was issued 18 September 2012 and runs to 30 September 2028.",
       "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N2181N",
       "by": "script"
     }

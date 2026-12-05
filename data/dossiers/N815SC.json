@@ -10,8 +10,8 @@
     "owner": "SNOHOMISH COUNTY SHERIFFS OFFICE",
     "owner_city_state": "SNOHOMISH WA",
     "status": "Valid",
-    "cert_issued": null,
-    "last_action": null,
+    "cert_issued": "2002-08-30",
+    "last_action": "2023-04-21",
     "expires": "2028-02-29",
     "url": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N815SC"
   },
@@ -27,7 +27,7 @@
       "by": "script"
     },
     {
-      "text": "Its FAA registration runs to 29 February 2028.",
+      "text": "Its current FAA registration was issued 30 August 2002 and runs to 29 February 2028.",
       "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N815SC",
       "by": "script"
     },

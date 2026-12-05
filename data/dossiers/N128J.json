@@ -10,8 +10,8 @@
     "owner": "DEPARTMENT OF HOMELAND SECURITY",
     "owner_city_state": "WASHINGTON DC",
     "status": "Valid",
-    "cert_issued": null,
-    "last_action": null,
+    "cert_issued": "2022-12-26",
+    "last_action": "2023-10-29",
     "expires": "2029-12-31",
     "url": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N128J"
   },
@@ -27,7 +27,7 @@
       "by": "script"
     },
     {
-      "text": "Its FAA registration runs to 31 December 2029.",
+      "text": "Its current FAA registration was issued 26 December 2022 and runs to 31 December 2029.",
       "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N128J",
       "by": "script"
     }

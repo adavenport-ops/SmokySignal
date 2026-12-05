@@ -10,8 +10,8 @@
     "owner": "WASHINGTON COUNTY",
     "owner_city_state": "HILLSBORO OR",
     "status": "Valid",
-    "cert_issued": null,
-    "last_action": null,
+    "cert_issued": "2010-07-27",
+    "last_action": "2023-06-03",
     "expires": "2028-08-31",
     "url": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N575RW"
   },
@@ -27,7 +27,7 @@
       "by": "script"
     },
     {
-      "text": "Its FAA registration runs to 31 August 2028.",
+      "text": "Its current FAA registration was issued 27 July 2010 and runs to 31 August 2028.",
       "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N575RW",
       "by": "script"
     },

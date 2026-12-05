@@ -10,8 +10,8 @@
     "owner": "OREGON STATE POLICE",
     "owner_city_state": "SALEM OR",
     "status": "Valid",
-    "cert_issued": null,
-    "last_action": null,
+    "cert_issued": "2017-11-20",
+    "last_action": "2023-04-01",
     "expires": "2027-11-30",
     "url": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N2237S"
   },
@@ -27,7 +27,7 @@
       "by": "script"
     },
     {
-      "text": "Its FAA registration runs to 30 November 2027.",
+      "text": "Its current FAA registration was issued 20 November 2017 and runs to 30 November 2027.",
       "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N2237S",
       "by": "script"
     }

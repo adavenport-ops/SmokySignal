@@ -10,8 +10,8 @@
     "owner": "WASHINGTON STATE PATROL",
     "owner_city_state": "OLYMPIA WA",
     "status": "Valid",
-    "cert_issued": null,
-    "last_action": null,
+    "cert_issued": "2026-04-16",
+    "last_action": "2026-04-16",
     "expires": "2033-04-30",
     "url": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N646JS"
   },
@@ -27,7 +27,7 @@
       "by": "script"
     },
     {
-      "text": "Its FAA registration runs to 30 April 2033.",
+      "text": "Its current FAA registration was issued 16 April 2026 and runs to 30 April 2033.",
       "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N646JS",
       "by": "script"
     },

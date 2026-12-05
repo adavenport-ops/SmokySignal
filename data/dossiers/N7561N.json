@@ -10,8 +10,8 @@
     "owner": "PIERCE COUNTY SHERIFFS DEPARTMENT",
     "owner_city_state": "SOUTH HILL WA",
     "status": "Valid",
-    "cert_issued": null,
-    "last_action": null,
+    "cert_issued": "1989-05-02",
+    "last_action": "2023-10-20",
     "expires": "2030-04-30",
     "url": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N7561N"
   },
@@ -27,7 +27,7 @@
       "by": "script"
     },
     {
-      "text": "Its FAA registration runs to 30 April 2030.",
+      "text": "Its current FAA registration was issued 2 May 1989 and runs to 30 April 2030.",
       "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N7561N",
       "by": "script"
     },

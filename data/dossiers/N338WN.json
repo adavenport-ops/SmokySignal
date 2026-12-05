@@ -10,8 +10,8 @@
     "owner": "USDA FOREST SERVICE FEPP",
     "owner_city_state": "OLYMPIA WA",
     "status": "Valid",
-    "cert_issued": null,
-    "last_action": null,
+    "cert_issued": "1989-06-26",
+    "last_action": "2023-03-04",
     "expires": "2027-07-31",
     "url": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N338WN"
   },
@@ -27,7 +27,7 @@
       "by": "script"
     },
     {
-      "text": "Its FAA registration runs to 31 July 2027.",
+      "text": "Its current FAA registration was issued 26 June 1989 and runs to 31 July 2027.",
       "source": "https://registry.faa.gov/AircraftInquiry/Search/NNumberResult?nNumberTxt=N338WN",
       "by": "script"
     },
