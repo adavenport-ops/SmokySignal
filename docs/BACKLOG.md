@@ -344,7 +344,7 @@ current month into full items here and ranks them.
 ## Shipped
 
 <!-- The weekly job prepends one line per shipped item: - YYYY-MM-DD · B0x · Title · #PR -->
-- 2026-12-04 · B46 · Flight narratives: a written account on every flight page · #PRNUM
+- 2026-12-04 · B46 · Flight narratives: a written account on every flight page · #221
 - 2026-12-04 · B28 · Nightly archive reconcile (helm job; install pending) · #220
 - 2026-12-04 · B39 · Activity status: idle tails step back on /aircraft · #219
 - 2026-12-04 · B45 · "Hey Siri, is Smokey up" Shortcut and /api/status.say · #217
