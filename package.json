@@ -29,7 +29,8 @@
     "towns:check": "tsx scripts/towns-check.ts",
     "registry:state": "tsx scripts/registry-state.ts",
     "dossier": "tsx scripts/dossier.ts",
-    "drone-programs": "tsx scripts/drone-programs.ts"
+    "drone-programs": "tsx scripts/drone-programs.ts",
+    "cameras": "tsx scripts/cameras.ts"
   },
   "dependencies": {
     "@deck.gl/core": "9.4.1",
