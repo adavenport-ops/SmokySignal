@@ -309,7 +309,7 @@ current month into full items here and ranks them.
 ## Shipped
 
 <!-- The weekly job prepends one line per shipped item: - YYYY-MM-DD · B0x · Title · #PR -->
-- 2026-12-05 · B40 · Aircraft dossiers: agency, base, type, activity and sourced facts on every plane page · #PRNUM
+- 2026-12-05 · B40 · Aircraft dossiers: agency, base, type, activity and sourced facts on every plane page · #225
 - 2026-12-05 · B47 · MCP server, slice 1: status, aircraft, what_flew_over at /mcp · #224
 - 2026-12-05 · B26 · Spoken callouts while riding: distance, direction, clear · #223
 - 2026-12-05 · B25 · Ride mode: one tap for screen on, voice on, glance view · #222
