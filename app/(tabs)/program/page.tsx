@@ -5,7 +5,7 @@ import type { FleetEntry, Mission } from "@/lib/types";
 import { MISSIONS, isRotorcraftModel, normalizeMission } from "@/lib/mission";
 import { roleBadgeStyle, roleBadgeText } from "@/lib/role-display";
 import { BackLink } from "@/components/BackLink";
-import { AGENCY } from "@/lib/agencies";
+import { AGENCY, agencyPath } from "@/lib/agencies";
 import { JsonLd } from "@/components/JsonLd";
 import { KeyFacts } from "@/components/KeyFacts";
 import { PROGRAM_FAQ } from "@/lib/seo/faq";
@@ -456,9 +456,17 @@ function AgencyCard({ group }: { group: AgencyGroup }) {
           flexWrap: "wrap",
         }}
       >
-        <span style={{ fontSize: 14.5, fontWeight: 700, color: SS_TOKENS.fg0 }}>
-          {group.name}
-        </span>
+        {agencyPath(group.code) ? (
+          <Link
+            href={agencyPath(group.code)!}
+            data-testid="program-agency-link"
+            style={{ fontSize: 14.5, fontWeight: 700, color: SS_TOKENS.fg0, textDecoration: "underline" }}
+          >
+            {group.name}
+          </Link>
+        ) : (
+          <span style={{ fontSize: 14.5, fontWeight: 700, color: SS_TOKENS.fg0 }}>{group.name}</span>
+        )}
         {group.missions.map((m) => (
           <span key={m} className="ss-mono" style={roleBadgeStyle(m)}>
             {roleBadgeText(m)}

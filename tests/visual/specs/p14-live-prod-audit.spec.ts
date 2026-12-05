@@ -3979,3 +3979,35 @@ test.describe("p14 live-prod audit · aircraft dossiers", () => {
     expect(pass).toBe(true);
   });
 });
+
+test.describe("p14 live-prod audit · agency pages", () => {
+  test("102. /agency/washington-state-patrol: fleet, months, sourced speed status, GovernmentOrganization JSON-LD, linked from /plane (B42)", async ({ page, request }) => {
+    const r = await page.goto("/agency/washington-state-patrol", { waitUntil: "load" });
+    const fleet = await page.locator('[data-testid="agency-fleet"] a[href^="/plane/"]').count();
+    const speed = (await page.locator('[data-testid="agency-speed"]').innerText().catch(() => "")).trim();
+    const speedLink = await page.locator('[data-testid="agency-speed"] a').getAttribute("href").catch(() => null);
+    const months = await page.locator('[data-testid="agency-months"]').count();
+    const ld = (await page.locator('script[type="application/ld+json"]').allTextContents()).join(" ");
+    const screenshot = await shot(page, "102-agency-page");
+    await page.goto("/plane/N2446X", { waitUntil: "load" });
+    const back = await page.locator('[data-testid="dossier-agency-link"]').getAttribute("href").catch(() => null);
+    const sm = await (await request.get("/sitemap.xml")).text();
+    const pass =
+      r?.status() === 200 &&
+      fleet >= 5 &&
+      /^AERIAL SPEED ENFORCEMENT\s+Yes\./i.test(speed) &&
+      (speedLink ?? "").startsWith("https://") &&
+      months === 1 &&
+      /"GovernmentOrganization"/.test(ld) &&
+      back === "/agency/washington-state-patrol" &&
+      sm.includes("/agency/washington-state-patrol");
+    record({
+      claim: "/agency/<slug> pages exist, cite their speed status, and are linked and in the sitemap",
+      category: pass ? "working_as_designed" : "unshipped",
+      pass,
+      evidence: `status=${r?.status()} fleet=${fleet} speed=${JSON.stringify(speed.slice(0, 80))} link=${speedLink} back=${back} sitemap=${sm.includes("/agency/")}`,
+      screenshot,
+    });
+    expect(pass).toBe(true);
+  });
+});

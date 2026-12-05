@@ -9,7 +9,7 @@
 // Agency and aircraft facts only. Never crew: no names, no pilots, no
 // deputies. docs/dossiers.md has the review checklist.
 
-import { agencyName } from "./agencies";
+import { agencyName, agencyPath } from "./agencies";
 import { airportById } from "./airports";
 import type { Logbook } from "./logbook";
 import type { FleetEntry } from "./types";
@@ -238,6 +238,8 @@ export function validateDossier(f: DossierFile): string[] {
 export type DossierView = {
   tail: string;
   agency: string;
+  /** /agency/<slug>, null when the agency has no page. */
+  agencyHref: string | null;
   unit: string | null;
   type: string;
   year: number | null;
@@ -288,6 +290,7 @@ export function dossierView(
   return {
     tail: entry.tail,
     agency: agencyName(entry.operator),
+    agencyHref: agencyPath(entry.operator),
     unit: file?.unit && clean(file.unit) ? file.unit.replace(/\s*\(.*\)$/, "") : null,
     type: entry.model,
     year: file?.faa.year ?? null,

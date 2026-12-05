@@ -258,6 +258,33 @@ export function planePageJsonLd(e: FleetEntry, hex: string, dossier?: DossierVie
   };
 }
 
+/** /agency/[slug]: the agency as a GovernmentOrganization, its aircraft listed. */
+export function agencyPageJsonLd(a: {
+  slug: string;
+  name: string;
+  area: string;
+  fleet: { tail: string }[];
+  speedSource?: string;
+}): JsonLdObject {
+  const url = absUrl(`/agency/${a.slug}`);
+  return {
+    "@context": CONTEXT,
+    "@type": "WebPage",
+    "@id": url,
+    url,
+    name: `${a.name}: aircraft, activity and sources`,
+    isPartOf: { "@id": WEBSITE_ID },
+    about: {
+      "@type": "GovernmentOrganization",
+      "@id": `${url}#org`,
+      name: a.name,
+      ...(a.area ? { description: a.area } : {}),
+      owns: a.fleet.map((f) => ({ "@id": `${absUrl(`/plane/${f.tail}`)}#aircraft`, name: f.tail })),
+    },
+    ...(a.speedSource ? { citation: [a.speedSource] } : {}),
+  };
+}
+
 /** Corridor polyline as a schema.org GeoShape line ("lat lon lat lon ..."). */
 export function corridorLine(c: Corridor): string {
   return c.path.map(([lat, lon]) => `${lat} ${lon}`).join(" ");
