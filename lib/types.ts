@@ -251,7 +251,7 @@ export type Snapshot = {
    */
   uas?: UasContact[];
   /**
-   * Registry hex list on adsb.fi this tick (B34b, SS_FEED_HEXLIST=1): how
+   * Registry hex list on adsb.fi this tick (B34b; off with SS_FEED_HEXLIST=0): how
    * many registry tails the circle missed and were asked for, and which
    * the list found (tails outside the Washington circle). Omitted when off.
    */
