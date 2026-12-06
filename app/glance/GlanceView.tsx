@@ -30,7 +30,7 @@ import {
 } from "@/lib/glance";
 import type { Snapshot } from "@/lib/types";
 import { SpeedWarning } from "@/components/SpeedWarning";
-import { RIDE_UNLOCKED_NOTE, rideCallout } from "@/lib/ride-mode-core";
+import { RIDE_UNLOCKED_NOTE, ignoreStaleRead, rideCallout } from "@/lib/ride-mode-core";
 import { isRiding, startRide, stopRide, subscribeRide } from "@/lib/ride-mode";
 import { speakAlert } from "@/lib/voice-mode";
 import {
@@ -239,6 +239,17 @@ export function GlanceView({
     null,
   );
   const callouts = useRef<CalloutState>(INITIAL_CALLOUT_STATE);
+  // B57: when the screen last came back, and whether this stale run spoke its line.
+  const visibleSince = useRef(0);
+  const lostSpoken = useRef(false);
+  useEffect(() => {
+    visibleSince.current = Date.now();
+    const onVis = () => {
+      if (!document.hidden) visibleSince.current = Date.now();
+    };
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, []);
   const [repeat, setRepeat] = useState<CalloutRepeat>(2);
   useEffect(() => {
     try {
@@ -255,15 +266,20 @@ export function GlanceView({
   const nearCompass = m.nearest?.compass ?? "";
   useEffect(() => {
     const next = { kind: m.kind, count: m.count };
+    // Just back on screen: the stale read is the old snapshot, not a dead zone (B57).
+    if (ignoreStaleRead(next.kind, Date.now() - visibleSince.current)) return;
     const prev = lastRead.current;
     lastRead.current = next;
     if (!riding) {
       // Arriving from the home button: the start line is already playing.
       callouts.current = rideStartState(Date.now());
+      lostSpoken.current = false;
       return;
     }
     const t = Date.now();
-    const status = rideCallout(prev, next);
+    const status = rideCallout(prev, next, lostSpoken.current);
+    if (next.kind !== "stale") lostSpoken.current = false;
+    else if (status) lostSpoken.current = true;
     if (status) {
       speakAlert(status.text, status.earcon);
       callouts.current = noteSpoken(callouts.current, t);

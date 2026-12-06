@@ -1,6 +1,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { RIDE_START_SPEECH, RIDE_UNLOCKED_NOTE, rideCallout, voiceAfterRide } from "./ride-mode-core";
+import {
+  BACK_READ_LINE,
+  LOST_READ_GRACE_MS,
+  LOST_READ_LINE,
+  RIDE_START_SPEECH,
+  RIDE_UNLOCKED_NOTE,
+  ignoreStaleRead,
+  rideCallout,
+  voiceAfterRide,
+} from "./ride-mode-core";
 
 const up = (count: number) => ({ kind: "up" as const, count });
 const down = { kind: "down" as const, count: 0 };
@@ -23,13 +32,33 @@ test("going up, more birds, coming down", () => {
 
 test("a quiet feed is never called clear", () => {
   assert.deepEqual(rideCallout(up(1), stale), { text: "Feed's quiet. Not calling it clear.", earcon: "near" });
-  assert.equal(rideCallout(stale, down), null);
-  assert.equal(rideCallout(down, stale), null);
   assert.equal(rideCallout(down, down), null);
+  assert.equal(rideCallout(stale, stale), null);
+});
+
+test("dead zone: clear going stale says the sky is unknown (B57)", () => {
+  assert.deepEqual(rideCallout(down, stale), { text: "No fresh read. Sky unknown.", earcon: "near" });
+  assert.equal(rideCallout(down, stale, true)?.text, LOST_READ_LINE);
+});
+
+test("coming back says nothing up only after the lost line was spoken", () => {
+  assert.equal(rideCallout(stale, down), null);
+  assert.deepEqual(rideCallout(stale, down, true), { text: "Fresh read. Nothing up.", earcon: "clear" });
+  assert.equal(rideCallout(stale, down, true)?.text, BACK_READ_LINE);
+  // A bird up on return still leads with the bird, lost line or not.
+  assert.equal(rideCallout(stale, up(1), true)?.text, "Smokey's up. One bird in the air.");
+});
+
+test("a stale read right after the screen comes back is ignored", () => {
+  assert.equal(ignoreStaleRead("stale", 0), true);
+  assert.equal(ignoreStaleRead("stale", LOST_READ_GRACE_MS - 1), true);
+  assert.equal(ignoreStaleRead("stale", LOST_READ_GRACE_MS), false);
+  assert.equal(ignoreStaleRead("down", 0), false);
+  assert.equal(ignoreStaleRead("up", 0), false);
 });
 
 test("copy: no exclamation marks, says the phone must stay unlocked", () => {
-  for (const s of [RIDE_START_SPEECH, RIDE_UNLOCKED_NOTE]) assert.doesNotMatch(s, /!/);
+  for (const s of [RIDE_START_SPEECH, RIDE_UNLOCKED_NOTE, LOST_READ_LINE, BACK_READ_LINE]) assert.doesNotMatch(s, /!/);
   assert.match(RIDE_UNLOCKED_NOTE, /unlocked/);
   assert.match(RIDE_START_SPEECH, /unlocked/);
 });
