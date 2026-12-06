@@ -23,7 +23,7 @@ test("only the alert glyph carries alert orange", () => {
 test("legend copy passes the voice rules", () => {
   const text = radarLegend(PALETTES.ember).map((e) => `${e.label} ${e.detail}`).join(" ");
   assert.doesNotMatch(text, /police|cop\b|law enforcement|surveillance|snitch|evade|!/i);
-  assert.equal(new Set(radarLegend(PALETTES.ember).map((e) => e.id)).size, 10);
+  assert.equal(new Set(radarLegend(PALETTES.ember).map((e) => e.id)).size, 11);
 });
 
 test("coverageGeoJson keeps good cells and drops junk", () => {

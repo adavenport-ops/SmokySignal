@@ -20,6 +20,10 @@
     {
       "path": "/api/cron/agency-watch",
       "schedule": "5 15 * * *"
+    },
+    {
+      "path": "/api/cron/stops",
+      "schedule": "25 15 * * *"
     }
   ]
 }

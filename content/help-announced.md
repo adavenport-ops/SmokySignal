@@ -23,6 +23,15 @@ A release with no dates or no place is held back rather than shown half right. E
 
 Some entries are checked by hand, such as the Commercial Vehicle Division's fatigue patrols that list every date in one release. A hand-checked entry replaces whatever the rules read from the same release, and a rule that reads one wrong can be switched off for that entry.
 
+## Traffic stops on the radar
+
+Two cities publish where their officers made traffic stops, block by block: Seattle and Everett. Turn on **Traffic stops** under LAYERS on the [radar](/radar) to see the last 90 days, grouped into squares about 450 m across. Tap a circle for the count, the busiest hour and the latest date.
+
+- Seattle: calls closed as a moving violation or school-zone enforcement, from the city's [Call Data](https://data.seattle.gov/Public-Safety/Call-Data/33kz-ixgy).
+- Everett: traffic incidents an officer started, from the city's [incident data](https://data.everettwa.gov/d/f6vp-3svh).
+
+Both cities publish a few days late and round each point to the block, so a circle says where stops have happened, not where anyone is now. City streets only. King County and the state open-data portal publish no stop locations that we found, and the State Patrol's freeway stops are not in either city's data.
+
 ## What we don't use, and why
 
 - **Waze and Google Maps reports.** Drivers can report a speed trap in those apps, but neither offers a public feed of those reports. Waze shares its data only with approved city and state partners, and reading its live map breaks its terms.

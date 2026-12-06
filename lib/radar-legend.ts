@@ -20,6 +20,9 @@ export type LegendEntry = { id: string; label: string; detail: string; swatch: L
 /** Grey used by the coverage-gap layer. Never alert orange. */
 export const COVERAGE_COLOR = SS_TOKENS.fg2;
 
+/** Fuchsia used by the Seattle traffic-stops layer (B60c). Clear of alert orange and the camera colours. */
+export const STOPS_COLOR = "#E879F9";
+
 export function radarLegend(p: RadarPalette): LegendEntry[] {
   return [
     {
@@ -81,6 +84,12 @@ export function radarLegend(p: RadarPalette): LegendEntry[] {
       label: "Coverage gaps",
       detail: "Low flights often drop off here. Quiet can mean unseen.",
       swatch: { kind: "ring", color: COVERAGE_COLOR, fill: COVERAGE_COLOR },
+    },
+    {
+      id: "stops",
+      label: "Traffic stops",
+      detail: "Seattle and Everett streets, 90 days of traffic stops. Days old.",
+      swatch: { kind: "ring", color: STOPS_COLOR, fill: STOPS_COLOR },
     },
   ];
 }
