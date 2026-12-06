@@ -720,7 +720,9 @@ function ClassificationCard({ entry }: { entry: FleetEntry }) {
             None on file yet.
           </p>
         ) : (
-          <ul style={{ listStyle: "none", padding: 0, margin: "4px 0 0", display: "flex", flexDirection: "column", gap: 2 }}>
+          // One wrapping row: each link keeps its 44 px touch target
+          // (.ss-source-link) without a 44 px band of empty card per link.
+          <ul style={{ listStyle: "none", padding: 0, margin: "2px 0 0", display: "flex", flexWrap: "wrap", columnGap: 18, rowGap: 0 }}>
             {entry.sources.map((url, i) => (
               <li key={url}>
                 <a

@@ -5,8 +5,9 @@ import Link from "next/link";
 import { useAircraft } from "@/lib/hooks/useAircraft";
 import { useRiderPos } from "@/lib/hooks/useRiderPos";
 import { SS_TOKENS } from "@/lib/tokens";
-import { SMOKY_TAIL } from "@/lib/seed";
 import { countsAsSmokey } from "@/lib/mission";
+import { computeStatus, feedDownStatus, makeFleetMap, type StatusKind } from "@/lib/status";
+import { FLIGHTS_NEAR_NM, contextLineText } from "@/lib/flights-context";
 import { haversineNm } from "@/lib/geo";
 import { fmtAloft } from "@/lib/time";
 import { roleBadgeStyle, roleBadgeText } from "@/lib/role-display";
@@ -18,7 +19,7 @@ import { ShareStatusButton } from "./ShareStatusButton";
 import { SpeedWarning } from "./SpeedWarning";
 import type { Aircraft, Snapshot } from "@/lib/types";
 import { displayNickname } from "@/lib/nickname-display";
-const NEAR_NM = 5;
+const NEAR_NM = FLIGHTS_NEAR_NM;
 // Top-N airborne planes to surface in the watcher list. Three is enough
 // to convey crowdedness without dominating the screen.
 const NEAREST_LIST_LIMIT = 3;
@@ -50,12 +51,19 @@ export function DashShell({
   const snap = useAircraft(initial, mockOn);
   const { pos, unavailable: locationBlocked } = useRiderPos();
 
-  const smoky = snap.aircraft.find((a) => a.tail === SMOKY_TAIL);
-  const up = Boolean(smoky?.airborne);
   const airborne = useMemo(
     () => snap.aircraft.filter((a) => a.airborne),
     [snap.aircraft],
   );
+  // Same rule as the home hero (lib/status.ts): any Smokey-class tail up
+  // turns it orange, and a degraded snapshot is neither up nor clear. The
+  // pill used to follow one tail (N305DK) and read ALL CLEAR while any
+  // other Smokey flew, or while both feeds were down.
+  const status = useMemo(() => {
+    if (snap.degraded) return feedDownStatus(snap.source !== "none" ? snap.fetched_at : null);
+    return computeStatus(snap, makeFleetMap(snap.aircraft));
+  }, [snap]);
+  const up = status.kind === "alert";
 
   // Top-N airborne planes by Haversine distance — sorted ascending so
   // nearestList[0] is the single closest. Drives both the watcher list
@@ -75,7 +83,19 @@ export function DashShell({
     ranked.sort((x, y) => x.distanceNm - y.distanceNm);
     return ranked.slice(0, NEAREST_LIST_LIMIT);
   }, [pos, airborne]);
-  const nearest = nearestList[0] ?? null;
+  // Closest Smokey-class tail, which can sit behind a closer medevac or
+  // survey plane in the list above. Drives the heads-up line and flash.
+  const nearestSmokey = useMemo(() => {
+    if (!pos) return null;
+    let best: { plane: Aircraft; distanceNm: number } | null = null;
+    for (const a of airborne) {
+      if (a.lat == null || a.lon == null || !countsAsSmokey(a)) continue;
+      const d = haversineNm(pos.lat, pos.lon, a.lat, a.lon);
+      if (!best || d < best.distanceNm) best = { plane: a, distanceNm: d };
+    }
+    return best;
+  }, [pos, airborne]);
+  const smokeyUnplaced = airborne.some((a) => countsAsSmokey(a) && (a.lat == null || a.lon == null));
 
   return (
     <main className="ss-page" style={{ gap: 14 }}>
@@ -91,8 +111,8 @@ export function DashShell({
       >
         {header}
         <StatusPill
-          kind={up ? "alert" : "clear"}
-          label={up ? "BIRD UP" : "ALL CLEAR"}
+          kind={status.kind}
+          label={status.pill}
           sub={`${airborne.length}/${snap.aircraft.length}`}
         />
       </header>
@@ -109,8 +129,11 @@ export function DashShell({
       />
 
       <ContextLine
+        statusKind={status.kind}
         airborneCount={airborne.length}
-        nearest={nearest}
+        riderHasFix={Boolean(pos)}
+        nearestSmokey={nearestSmokey}
+        smokeyUnplaced={smokeyUnplaced}
       />
 
       <div style={{ display: "flex", justifyContent: "flex-end" }}>
@@ -120,11 +143,7 @@ export function DashShell({
       <AlertsOptInCard />
 
       <ProximityFlash
-        active={
-          nearest != null &&
-          nearest.distanceNm <= NEAR_NM &&
-          countsAsSmokey(nearest.plane)
-        }
+        active={nearestSmokey != null && nearestSmokey.distanceNm <= NEAR_NM}
       />
 
       {/* N1b: on-device only, opt-in from /settings. */}
@@ -280,25 +299,29 @@ function NearestEmpty({
 }
 
 function ContextLine({
+  statusKind,
   airborneCount,
-  nearest,
+  riderHasFix,
+  nearestSmokey,
+  smokeyUnplaced,
 }: {
+  statusKind: StatusKind;
   airborneCount: number;
-  nearest: { plane: Aircraft; distanceNm: number } | null;
+  riderHasFix: boolean;
+  nearestSmokey: { plane: Aircraft; distanceNm: number } | null;
+  smokeyUnplaced: boolean;
 }) {
-  let text: string;
-  let color: string;
-  if (nearest && nearest.distanceNm <= NEAR_NM) {
-    const display = displayNickname(nearest.plane.nickname) || nearest.plane.tail;
-    text = `Heads up · ${display} ${nearest.distanceNm.toFixed(1)}nm away`;
-    color = SS_TOKENS.warn;
-  } else if (airborneCount > 0) {
-    text = "Smokey up but not nearby";
-    color = SS_TOKENS.fg1;
-  } else {
-    text = "Clear skies";
-    color = SS_TOKENS.clear;
-  }
+  const t = contextLineText({
+    statusKind,
+    airborneCount,
+    riderHasFix,
+    nearestSmokey,
+    smokeyUnplaced,
+    nameOf: (p) => displayNickname(p.nickname ?? null) || p.tail,
+  });
+  if (!t) return null;
+  const { text, tone } = t;
+  const color = tone === "warn" ? SS_TOKENS.warn : tone === "clear" ? SS_TOKENS.clear : SS_TOKENS.fg1;
   return (
     <div
       style={{

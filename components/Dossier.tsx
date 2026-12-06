@@ -17,12 +17,6 @@ export function getDossierView(entry: FleetEntry, lb: Logbook | null): DossierVi
   return dossierView(entry, DOSSIERS[entry.tail] ?? null, lb);
 }
 
-function monthLabel(m: string): string {
-  const [y, mo] = m.split("-").map(Number);
-  const names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  return `${names[(mo ?? 1) - 1]} ${y}`;
-}
-
 export function Dossier({ view }: { view: DossierView }) {
   const agency: ReactNode = view.agencyHref ? (
     <Link href={view.agencyHref} data-testid="dossier-agency-link" style={{ color: SS_TOKENS.fg0, textDecoration: "underline" }}>
@@ -65,20 +59,8 @@ export function Dossier({ view }: { view: DossierView }) {
           ))}
         </dl>
 
-        {view.months.length > 0 && (
-          <div data-testid="dossier-months" style={{ marginTop: 12 }}>
-            <div className="ss-mono" style={{ fontSize: 12, color: SS_TOKENS.fg2, letterSpacing: ".08em" }}>
-              FLIGHTS BY MONTH
-            </div>
-            <ul style={{ listStyle: "none", padding: 0, margin: "4px 0 0", display: "flex", gap: 14, flexWrap: "wrap" }}>
-              {view.months.map((m) => (
-                <li key={m.month} className="ss-mono" style={{ fontSize: 12, color: SS_TOKENS.fg0 }}>
-                  <span style={{ color: SS_TOKENS.fg2 }}>{monthLabel(m.month)}</span> {m.flights} · {m.hours} h
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
+        {/* Flights by month is the Logbook card's BY MONTH, right below on
+            the same page; the dossier no longer repeats it. */}
 
         {view.facts.length > 0 && (
           <div data-testid="dossier-facts" style={{ marginTop: 12 }}>
