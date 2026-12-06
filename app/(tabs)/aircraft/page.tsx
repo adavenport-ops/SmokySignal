@@ -11,7 +11,7 @@ import { BackLink } from "@/components/BackLink";
 import { AircraftList, type AircraftListRow } from "@/components/AircraftList";
 import { policeUnitLabel } from "@/lib/role-display";
 import { normalizeMission } from "@/lib/mission";
-import { agencyName } from "@/lib/agencies";
+import { agencyName, agencyPath } from "@/lib/agencies";
 import { getRollupIndex, getRollups } from "@/lib/rollup";
 import { utcDateKey } from "@/lib/rollup-core";
 import { sessionsFromDay } from "@/lib/flights";
@@ -96,6 +96,16 @@ function toRow(f: FleetEntry, act: TailActivity | undefined, up: boolean, nowMs:
   };
 }
 
+/** One link per agency with a page, most aircraft first, then by name. */
+function agencyLinks(fleet: readonly FleetEntry[]): { href: string; name: string; count: number }[] {
+  const byOp = new Map<string, number>();
+  for (const f of fleet) byOp.set(f.operator, (byOp.get(f.operator) ?? 0) + 1);
+  return [...byOp.entries()]
+    .map(([op, count]) => ({ href: agencyPath(op), name: agencyName(op), count }))
+    .filter((a): a is { href: string; name: string; count: number } => a.href !== null)
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+}
+
 export default async function AircraftPage() {
   const [fleet, snap, activity] = await Promise.all([
     getRegistry(),
@@ -147,6 +157,27 @@ export default async function AircraftPage() {
       </header>
 
       <AircraftList rows={rows} nowMs={nowMs} />
+
+      {/* Server-rendered links to every agency page, so readers and
+          crawlers reach the per-agency fleet and flights from the list
+          that names the tails. Most aircraft first. */}
+      <nav aria-label="Agencies" data-testid="aircraft-agencies" style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 8 }}>
+        <h2 className="ss-eyebrow" style={{ margin: 0 }}>
+          By agency
+        </h2>
+        <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexWrap: "wrap", gap: "6px 16px" }}>
+          {agencyLinks(fleet).map((a) => (
+            <li key={a.href} style={{ fontSize: 14, lineHeight: 1.5 }}>
+              <Link href={a.href} style={{ color: SS_TOKENS.fg0, textDecoration: "underline" }}>
+                {a.name}
+              </Link>{" "}
+              <span className="ss-mono" style={{ fontSize: 12, color: SS_TOKENS.fg2 }}>
+                {a.count}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </nav>
     </main>
   );
 }

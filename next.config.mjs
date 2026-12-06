@@ -73,6 +73,10 @@ const embedHeaders = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // Inlined at build: the sitemap's lastModified for docs-style pages
+  // (app/sitemap.ts). A module-level new Date() there changed on every
+  // cold start, so crawlers saw /program and /help "modified" hourly.
+  env: { SS_BUILT_AT: new Date().toISOString() },
   async headers() {
     return [
       { source: "/embed", headers: embedHeaders },

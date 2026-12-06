@@ -54,6 +54,8 @@ export function generateMetadata({ params }: Props): Metadata {
     title: agencyTitle(name),
     description: agencyMetaDescription(name),
     path: `/agency/${params.slug}`,
+    // opengraph-image.tsx / twitter-image.tsx in this segment: the agency card.
+    inheritImage: true,
   });
 }
 

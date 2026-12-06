@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { AGENCY, agencyCodeBySlug, agencyPath } from "./agencies";
-import { agencyDescription, agencySlugs, agencySummary } from "./agency-page";
+import { agencyDescription, agencySlugs, agencySummary, fleetKinds, modelList } from "./agency-page";
 import type { DailyRollup, RollupSession } from "./rollup-core";
 import { FLEET } from "./seed";
 import { agencyPageJsonLd } from "./seo/jsonld";
@@ -130,4 +130,22 @@ test("sitemap lists agency pages", () => {
     sessions: [],
   });
   assert.ok(map.some((u) => u.url.endsWith("/agency/washington-state-patrol")));
+});
+
+test("fleetKinds and modelList: the words people search, most common model first", () => {
+  assert.equal(fleetKinds([]), "");
+  assert.equal(fleetKinds(["Cessna 182T Skylane"]), "a fixed-wing plane");
+  assert.equal(fleetKinds(["Bell 407GXi", "Bell UH-1H Iroquois"]), "all helicopters");
+  assert.equal(fleetKinds(["Cessna 182T Skylane", "Bell 206B", "Bell 206B"]), "1 fixed-wing, 2 helicopters");
+  assert.equal(modelList(["A"]), "A");
+  assert.equal(modelList(["B", "A", "A"]), "A and B");
+  assert.equal(modelList(["D", "C", "B", "A", "A"]), "A, B, C and 1 more");
+  assert.equal(modelList(["Cessna 182T Skylane", "Cessna 182T Skylane (Textron, 2015)"]), "Cessna 182T Skylane");
+});
+
+test("agency lede names the kind and the models", () => {
+  const s = agencySummary({ code: "KCSO", fleet: FLEET, docs: [], nowMs: NOW })!;
+  const d = agencyDescription(s);
+  assert.match(d, /^King County Sheriff's Office: \d+ aircraft we track \(all helicopters: Bell /);
+  assert.ok(!/!/.test(d));
 });
