@@ -56,15 +56,6 @@ current month into full items here and ranks them.
 - **Acceptance:** STOP RIDE shows a card: ride length, birds up during it, closest approach per bird (distance and time, Pacific 24-hour), cameras passed; computed on the device from the ride's own samples, never sent or stored past the session; tests.
 - **Blog line:** End a ride and SmokySignal tells you what was up while you were out, and how close it came. None of it leaves your phone.
 
-### B51 · Oregon cameras
-- **Route:** `/cameras`
-- **Why:** Portland and the I-5 corridor south have dense speed and red-light camera programs, and riders cross the river. First non-WA data, ahead of the Oregon launch.
-- **Size:** S
-- **One weekly run:** no (Overpass fetch runs on helm)
-- **Files:** `scripts/cameras.ts`, `lib/cameras.ts`, `lib/cameras-data.ts`, `data/cameras/or.json`
-- **Acceptance:** `npm run cameras -- --state OR` writes `data/cameras/or.json`; layer, /api/cameras and Ride callouts read both states; /cameras shows per-state counts; tests.
-- **Blog line:** Oregon's fixed cameras are on the map now, Portland included.
-
 ### B52 · Quiet streak on road pages
 - **Route:** `/road/i-5`
 - **Why:** "Smokey has not worked SR-512 in 11 days" is the number a rider actually wants, and it costs one fold over data the road pages already read.
@@ -312,6 +303,7 @@ current month into full items here and ranks them.
 ## Shipped
 
 <!-- The weekly job prepends one line per shipped item: - YYYY-MM-DD · B0x · Title · #PR -->
+- 2026-12-06 · B51 · Oregon fixed cameras: 725 points, Portland included · #236
 - 2026-12-06 · B49 · Fixed cameras near each road, by stretch, on road pages · #235
 - 2026-12-06 · B48 · Camera direction cones on the radar, facing you or away in Ride mode · #234
 - 2026-12-06 · B38 · Proximity tiers: a heads-up in the area, a closer call when near · #233

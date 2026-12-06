@@ -30,7 +30,25 @@ export type Camera = {
   operator?: string;
   /** direction tag, degrees or cardinal, as mapped. */
   direction?: string;
+  /** Set when files are merged (lib/cameras-data.ts); not stored in the per-state file. */
+  state?: CameraState;
 };
+
+/** States with a camera file. Bounds are a loose box around the state, for sanity checks. */
+export type CameraState = "WA" | "OR";
+export const CAMERA_STATES: Record<CameraState, { iso: string; name: string; box: [number, number, number, number] }> = {
+  // [minLat, maxLat, minLon, maxLon]
+  WA: { iso: "US-WA", name: "Washington", box: [45.4, 49.1, -125, -116.8] },
+  OR: { iso: "US-OR", name: "Oregon", box: [41.9, 46.4, -124.8, -116.4] },
+};
+
+export function isCameraState(v: string): v is CameraState {
+  return v === "WA" || v === "OR";
+}
+
+function inBox(lat: number, lon: number, box: readonly [number, number, number, number]): boolean {
+  return lat > box[0] && lat < box[1] && lon > box[2] && lon < box[3];
+}
 
 export type CameraFile = {
   region: string;
@@ -45,7 +63,7 @@ export type CameraFile = {
 export const CAMERAS_PATH = "/cameras";
 export const CAMERAS_TITLE = "Fixed cameras: plate readers, speed and red-light cameras";
 export const CAMERAS_DESCRIPTION =
-  "Where Flock and other automated plate readers, speed cameras and red-light cameras sit in Washington, from OpenStreetMap. Crowd-mapped, with counts by town and operator.";
+  "Where Flock and other automated plate readers, speed cameras and red-light cameras sit in Washington and Oregon, from OpenStreetMap. Crowd-mapped, with counts by state, town and operator.";
 
 export const OSM_SOURCE = {
   name: "OpenStreetMap contributors",
@@ -102,7 +120,8 @@ const clean = (v: string | undefined, max = 60): string | undefined => {
 };
 
 /** Overpass JSON elements to cameras: positioned, inside WA's box, deduped. */
-export function camerasFromOverpass(elements: readonly OverpassElement[]): Camera[] {
+export function camerasFromOverpass(elements: readonly OverpassElement[], state: CameraState = "WA"): Camera[] {
+  const box = CAMERA_STATES[state].box;
   const out: Camera[] = [];
   const seen = new Set<string>();
   for (const e of elements) {
@@ -111,7 +130,7 @@ export function camerasFromOverpass(elements: readonly OverpassElement[]): Camer
     const lat = e.lat ?? e.center?.lat;
     const lon = e.lon ?? e.center?.lon;
     if (typeof lat !== "number" || typeof lon !== "number") continue;
-    if (lat < 45.4 || lat > 49.1 || lon < -125 || lon > -116.8) continue;
+    if (!inBox(lat, lon, box)) continue;
     const id = `${e.type[0]}${e.id}`;
     if (seen.has(id)) continue;
     seen.add(id);
@@ -150,7 +169,8 @@ export function operatorName(raw: string | undefined): string | undefined {
 }
 
 /** Problems with a camera file; empty when it is fine to ship. */
-export function validateCameras(f: CameraFile): string[] {
+export function validateCameras(f: CameraFile, state: CameraState = "WA"): string[] {
+  const box = CAMERA_STATES[state].box;
   const out: string[] = [];
   if (!/^\d{4}-\d{2}-\d{2}T/.test(f.fetched)) out.push("fetched is not an ISO time");
   if (f.source.license !== "ODbL 1.0") out.push("source licence must be ODbL 1.0");
@@ -160,9 +180,19 @@ export function validateCameras(f: CameraFile): string[] {
     ids.add(c.id);
     if (!/^[nwr]\d+$/.test(c.id)) out.push(`${c.id}: bad id`);
     if (!KINDS.includes(c.kind)) out.push(`${c.id}: bad kind`);
-    if (!(c.lat > 45.4 && c.lat < 49.1 && c.lon > -125 && c.lon < -116.8)) out.push(`${c.id}: outside WA`);
+    if (!inBox(c.lat, c.lon, box)) out.push(`${c.id}: outside ${state}`);
   }
   return out;
+}
+
+/** Per-state counts, in CAMERA_STATES order, states with no cameras left out. */
+export function countByState(cams: readonly Camera[]): Array<{ state: CameraState; name: string; counts: Record<CameraKind, number>; total: number }> {
+  return (Object.keys(CAMERA_STATES) as CameraState[])
+    .map((st) => {
+      const counts = countByKind(cams.filter((c) => (c.state ?? "WA") === st));
+      return { state: st, name: CAMERA_STATES[st].name, counts, total: counts.alpr + counts.speed + counts.red_light };
+    })
+    .filter((r) => r.total > 0);
 }
 
 export function countByKind(cams: readonly Camera[]): Record<CameraKind, number> {
@@ -310,11 +340,16 @@ export function osmUrl(id: string): string {
 }
 
 /** The overpass query scripts/cameras.ts runs. Exported so tests pin it. */
-export const OVERPASS_QUERY = `[out:json][timeout:90];
-area["ISO3166-2"="US-WA"]->.wa;
+/** The Overpass query scripts/cameras.ts runs for a state. Exported so tests pin it. */
+export function overpassQuery(state: CameraState): string {
+  return `[out:json][timeout:90];
+area["ISO3166-2"="${CAMERA_STATES[state].iso}"]->.st;
 (
-  nwr["surveillance:type"="ALPR"](area.wa);
-  node["highway"="speed_camera"](area.wa);
-  relation["type"="enforcement"]["enforcement"~"^(maxspeed|average_speed|traffic_signals)$"](area.wa);
+  nwr["surveillance:type"="ALPR"](area.st);
+  node["highway"="speed_camera"](area.st);
+  relation["type"="enforcement"]["enforcement"~"^(maxspeed|average_speed|traffic_signals)$"](area.st);
 );
 out center tags;`;
+}
+
+export const OVERPASS_QUERY = overpassQuery("WA");

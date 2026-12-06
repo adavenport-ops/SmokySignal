@@ -10,6 +10,7 @@ import {
   KIND_COLOR,
   KIND_LABEL,
   countByKind,
+  countByState,
   parseDirections,
   topValues,
   townCounts,
@@ -39,6 +40,7 @@ function isoDay(iso: string | null): string {
 export default function CamerasPage() {
   const cams = CAMERAS.cameras;
   const counts = countByKind(cams);
+  const byState = countByState(cams);
   const brands = topValues(cams.filter((c) => c.kind === "alpr"), "brand", 6);
   const operators = topValues(cams, "operator", 12);
   const towns = townCounts(cams, TOWNS, TOWN_CAMERA_NM);
@@ -58,7 +60,7 @@ export default function CamerasPage() {
       <section style={{ display: "flex", flexDirection: "column", gap: 8 }}>
         <h1 className={styles.h1}>Fixed cameras</h1>
         <p className={styles.lede}>
-          Automated plate readers (Flock and others), speed cameras and red-light cameras across Washington, as mapped on
+          Automated plate readers (Flock and others), speed cameras and red-light cameras across Washington and Oregon, as mapped on
           OpenStreetMap. Turn on <strong>Cameras</strong> under LAYERS on the{" "}
           <Link href="/radar" style={{ color: SS_TOKENS.fg0, textDecoration: "underline" }}>
             radar
@@ -84,6 +86,18 @@ export default function CamerasPage() {
             </div>
           ))}
         </dl>
+        {byState.length > 1 ? (
+          <ul data-testid="cameras-by-state" style={{ listStyle: "none", margin: "12px 0 0", padding: 0, display: "flex", flexDirection: "column", gap: 4 }}>
+            {byState.map((r) => (
+              <li key={r.state} data-state={r.state} className="ss-mono" style={{ fontSize: 12.5, display: "flex", justifyContent: "space-between", gap: 12, color: SS_TOKENS.fg1 }}>
+                <span>{r.name}</span>
+                <span>
+                  {r.counts.alpr.toLocaleString("en-US")} plate · {r.counts.speed} speed · {r.counts.red_light} red-light
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
       </section>
 
       {towns.length > 0 ? (
@@ -157,7 +171,8 @@ export default function CamerasPage() {
           </li>
           <li>
             Plate readers photograph plates that pass and do not measure speed. Speed and red-light cameras in Washington are
-            run by cities and counties under state law (RCW 46.63.170), with signs posted.
+            run by cities and counties under state law (RCW 46.63.170), with signs posted; in Oregon, under ORS 810.434
+            (photo red light) and 810.438 (photo radar). Town counts cover Washington towns.
           </li>
           <li>
             Most plate readers here were added by{" "}
