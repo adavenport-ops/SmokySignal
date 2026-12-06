@@ -3,6 +3,7 @@
 // listRecentSpots() (30s cache).
 
 import { getRedis, cacheGet, cacheSet } from "./cache";
+import { indexesReady, noteSpot, recentUtcDates, scanByPattern, spotKeysFromIndex } from "./kv-indexes";
 import {
   SPOTS_PREFIX,
   spotKey,
@@ -50,6 +51,7 @@ export async function saveSpot(payload: SpotPayload): Promise<StoredSpot> {
   const key = spotKey(date, id);
 
   await redis.set(key, JSON.stringify(stored), { ex: SPOT_TTL_SECONDS });
+  await noteSpot(redis, date, id).catch((e) => console.warn("[spots] index failed:", e));
   // Bust the recent-cache so the admin page reflects the new spot
   // immediately on next read.
   try {
@@ -58,22 +60,6 @@ export async function saveSpot(payload: SpotPayload): Promise<StoredSpot> {
     /* ignore */
   }
   return stored;
-}
-
-async function scanKeys(pattern: string): Promise<string[]> {
-  const redis = await getRedis();
-  if (!redis) return [];
-  const keys: string[] = [];
-  let cursor: string | number = 0;
-  do {
-    const result = (await redis.scan(cursor, {
-      match: pattern,
-      count: 200,
-    })) as [string | number, string[]];
-    keys.push(...result[1]);
-    cursor = result[0];
-  } while (String(cursor) !== "0");
-  return keys;
 }
 
 function safeParse(raw: unknown): StoredSpot | null {
@@ -102,12 +88,15 @@ export async function listRecentSpots(limit = 100): Promise<StoredSpot[]> {
   const redis = await getRedis();
   if (!redis) return [];
 
-  // Scan only the date-prefixed keys we care about.
+  // Day index sets (lib/kv-indexes.ts); a scan only before the one-time
+  // index build. LOOKBACK_DAYS + 1 dates cover a partial first day.
   const cutoff = utcDateKey(new Date(Date.now() - LOOKBACK_DAYS * 86_400_000));
-  const allKeys = await scanKeys(spotScanPattern());
+  const allKeys = (await indexesReady(redis))
+    ? await spotKeysFromIndex(redis, recentUtcDates(Date.now(), LOOKBACK_DAYS + 1))
+    : await scanByPattern(redis, spotScanPattern(), 200);
   const keys = allKeys.filter((k) => {
     const date = k.slice(SPOTS_PREFIX.length).split(":")[0];
-    return date != null && date >= cutoff;
+    return date != null && /^\d{8}$/.test(date) && date >= cutoff;
   });
   if (keys.length === 0) {
     await cacheSet(RECENT_CACHE_KEY, [], RECENT_CACHE_TTL);

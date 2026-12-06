@@ -11,6 +11,9 @@
 // same answer for a fraction of the round trips. The one lag: days older
 // than yesterday written by a backfill (npm run backfill:adsblol) show up
 // once the cached scan turns over, within about 15 minutes.
+//
+// Since B12 the key list comes from the trackidx:* sets (lib/kv-indexes.ts),
+// not a SCAN, once the one-time index build has run.
 
 import { trackScanAllPattern } from "./storage-keys";
 

@@ -196,14 +196,6 @@ current month into full items here and ranks them.
 - **Acceptance:** one poll per tab, paused when hidden; healthy aircraft and activity responses carry `s-maxage`; degraded stays `no-store`; p14 #22 still passes.
 - **Blog line:** The app asks the server for aircraft once per tab now, and pauses when you look away.
 
-### B12 · Remove the remaining SCANs in tracks, spots and registry
-- **Why:** `SCAN` gets slower as permanent history grows. Deterministic keys and pipelines keep reads flat.
-- **Size:** M
-- **One weekly run:** no
-- **Files:** `lib/tracks.ts`, `lib/spots.ts`, `lib/registry.ts`, `lib/storage-keys.ts`
-- **Acceptance:** no `scan` calls left in those files; reads go through key lists or index sets; a migration builds the indexes; node:test covers key construction.
-- **Blog line:** Behind the scenes: history reads stay fast as the log grows, with no change on screen.
-
 ### B13 · Rotorcraft debounce tuning
 - **Why:** Rotor tails working low over hills drop in and out more than fixed-wing. A per-class debounce stops the odd split flight.
 - **Size:** S
@@ -255,6 +247,7 @@ current month into full items here and ranks them.
 ## Shipped
 
 <!-- The weekly job prepends one line per shipped item: - YYYY-MM-DD · B0x · Title · #PR -->
+- 2026-12-06 · B12 · Key indexes replace the Redis SCANs · #254
 - 2026-12-06 · B02 · Radar key and coverage gaps layer · #252
 - 2026-12-05 · B03 · Weather line: one-line field ceiling, visibility and wind under the hero · #251
 - 2026-12-05 · B29 · Flight split audit: a receiver gap no longer splits a flight · #249

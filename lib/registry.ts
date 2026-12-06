@@ -12,13 +12,15 @@
 
 import { revalidateTag, unstable_cache } from "next/cache";
 import { getRedis } from "./cache";
+import { REGISTRY_BACKUPS_INDEX_KEY } from "./storage-keys";
+import { REGISTRY_BACKUP_PREFIX, indexesReady, scanByPattern } from "./kv-indexes";
 import { backupVerified } from "./registry-backup";
 import { FLEET as SEED, REMOVED_TAILS } from "./seed";
 import type { FleetEntry } from "./types";
 import { isLegacyRow, normalizeRegistryRows, parseRegistryRaw } from "./registry-migrate";
 
 const REGISTRY_KEY = "registry:tails";
-const BACKUP_PREFIX = "registry:tails:backup:";
+const BACKUP_PREFIX = REGISTRY_BACKUP_PREFIX;
 const BACKUPS_TO_KEEP = 5;
 const AUDIT_KEY = "registry:audit";
 const AUDIT_TTL_SECONDS = 90 * 24 * 60 * 60;
@@ -119,6 +121,7 @@ export async function saveRegistry(tails: FleetEntry[]): Promise<string | null> 
     `${BACKUP_PREFIX}${ts}`,
   );
 
+  if (backedUp) await redis.sadd(REGISTRY_BACKUPS_INDEX_KEY, `${BACKUP_PREFIX}${ts}`);
   await redis.set(REGISTRY_KEY, JSON.stringify(tails));
   await rotateBackups();
   invalidateRegistryCache();
@@ -128,32 +131,23 @@ export async function saveRegistry(tails: FleetEntry[]): Promise<string | null> 
 async function rotateBackups(): Promise<void> {
   const redis = await getRedis();
   if (!redis) return;
-  const keys = await scanKeys(`${BACKUP_PREFIX}*`);
+  const keys = await listBackupKeys(redis);
   keys.sort().reverse(); // newest first (ISO timestamps sort lexically)
   const toDelete = keys.slice(BACKUPS_TO_KEEP);
   for (const k of toDelete) {
     try {
       await redis.del(k);
+      await redis.srem(REGISTRY_BACKUPS_INDEX_KEY, k);
     } catch (e) {
       console.warn(`[registry] failed to delete old backup ${k}:`, e);
     }
   }
 }
 
-async function scanKeys(pattern: string): Promise<string[]> {
-  const redis = await getRedis();
-  if (!redis) return [];
-  const keys: string[] = [];
-  let cursor: string | number = 0;
-  do {
-    const result = (await redis.scan(cursor, { match: pattern, count: 100 })) as [
-      string | number,
-      string[],
-    ];
-    keys.push(...result[1]);
-    cursor = result[0];
-  } while (String(cursor) !== "0");
-  return keys;
+/** Backup keys from the index (lib/kv-indexes.ts); a scan only before the build. */
+async function listBackupKeys(redis: NonNullable<Awaited<ReturnType<typeof getRedis>>>): Promise<string[]> {
+  if (await indexesReady(redis)) return (await redis.smembers(REGISTRY_BACKUPS_INDEX_KEY)) as string[];
+  return scanByPattern(redis, `${BACKUP_PREFIX}*`, 100);
 }
 
 export type BackupInfo = {
@@ -165,7 +159,7 @@ export type BackupInfo = {
 export async function listBackups(): Promise<BackupInfo[]> {
   const redis = await getRedis();
   if (!redis) return [];
-  const keys = (await scanKeys(`${BACKUP_PREFIX}*`)).sort().reverse();
+  const keys = (await listBackupKeys(redis)).sort().reverse();
   const recent = keys.slice(0, BACKUPS_TO_KEEP);
   const out: BackupInfo[] = [];
   for (const key of recent) {

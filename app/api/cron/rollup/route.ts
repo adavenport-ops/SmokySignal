@@ -10,9 +10,9 @@
 
 import { createHash, timingSafeEqual } from "crypto";
 import { NextResponse } from "next/server";
-import { hasKv } from "@/lib/cache";
+import { getRedis, hasKv } from "@/lib/cache";
 import { runRollup } from "@/lib/rollup";
-import { persistTrackHistory } from "@/lib/tracks";
+import { ensureKvIndexes, type IndexBuild } from "@/lib/kv-indexes";
 import { refreshDataSince } from "@/lib/data-since";
 import { backfillActivityArchive } from "@/lib/activity";
 import { pingIndexNow, type PingResult } from "@/lib/seo/indexnow-server";
@@ -56,18 +56,20 @@ export async function GET(req: Request) {
   }
 
   const started = Date.now();
+  // One-time key index build (B12, lib/kv-indexes.ts); a no-op once the
+  // marker exists. First, so the rollup's own key listing uses the index.
+  let indexes: IndexBuild | null = null;
+  try {
+    const redis = await getRedis();
+    if (redis) indexes = await ensureKvIndexes(redis);
+  } catch (e) {
+    console.warn("[cron/rollup] ensureKvIndexes failed:", e);
+  }
   try {
     const { built, upgraded, remaining } = await runRollup({
       nowMs: started,
       deadlineMs: started + BUDGET_MS,
     });
-    // Strip the legacy 35-day TTL from older track days. Best-effort.
-    let persisted = 0;
-    try {
-      if (Date.now() - started < FOLLOWUP_CUTOFF_MS) persisted = await persistTrackHistory();
-    } catch (e) {
-      console.warn("[cron/rollup] persistTrackHistory failed:", e);
-    }
     // Recompute the first day on record. Best-effort.
     let dataSince: string | null = null;
     try {
@@ -93,7 +95,7 @@ export async function GET(req: Request) {
     }
     return NextResponse.json({
       ok: true,
-      persisted,
+      indexes,
       data_since: dataSince,
       activity_archived: activity,
       indexnow,
