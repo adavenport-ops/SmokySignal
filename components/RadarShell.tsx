@@ -15,6 +15,7 @@ import { HotZoneLayer, RADAR_DATA_EXTENT_EVENT } from "./HotZoneLayer";
 import { FlightPathLayer } from "./FlightPathLayer";
 import { UserZoneLayer } from "./UserZoneLayer";
 import { CameraLayer } from "./CameraLayer";
+import { CoverageLayer } from "./CoverageLayer";
 import { AircraftTrailLayer } from "./AircraftTrailLayer";
 import { TrailStatusBadge } from "./TrailStatusBadge";
 import {
@@ -165,6 +166,9 @@ export function RadarShell({
     status.alertCount > 0 ? SS_TOKENS.alert : SS_TOKENS.fg1;
 
   const [rider, setRider] = useState<RiderPos | null>(null);
+  // Last geolocation error code, so a tap on the greyed RINGS pill can
+  // say why it is locked (#76). null = no error yet (still finding you).
+  const geoErrRef = useRef<number | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   // A help link riding on one toast message (the iPhone location block
   // points at /help/iphone). Shown only while that exact message is up.
@@ -333,6 +337,7 @@ export function RadarShell({
         setRider({ lat: pos.coords.latitude, lon: pos.coords.longitude });
       },
       (err) => {
+        geoErrRef.current = err?.code ?? null;
         // A slow first fix is not "off"; only say so once per mount.
         if (geoErrorKind(err?.code) === "waiting") {
           if (waitingToastShown) return;
@@ -437,6 +442,7 @@ export function RadarShell({
       <FlightPathLayer map={map} suppressed={historyOn || live3d} initialPalette={palette} />
       <UserZoneLayer map={map} />
       <CameraLayer map={map} suppressed={historyOn || live3d} />
+      <CoverageLayer map={map} suppressed={historyOn || live3d} />
       <AircraftTrailLayer map={map} airborne={airborne} hidden={historyOn} />
       <HistoryOverlay
         map={map}
@@ -488,6 +494,21 @@ export function RadarShell({
           16 + (airborne.length > 0 ? 130 : 0)
         }px + ${TABBAR_CSS} + var(--ss-install-prompt-h, 0px))`}
         disabled={!rider}
+        onDisabledTap={() => {
+          const code = geoErrRef.current;
+          if (typeof navigator === "undefined" || !navigator.geolocation) {
+            flashToast(setToast, "Rings need your location. This browser has none.");
+            return;
+          }
+          if (code == null || geoErrorKind(code) === "waiting") {
+            flashToast(setToast, "Rings need your location. Still finding you.");
+            return;
+          }
+          const href = geoHelpHref(code, navigator.userAgent);
+          const message = `Rings need your location. ${geoErrorMessage(code, navigator.userAgent).replace(/ · radar still works$/, "")}.`;
+          setToastLink(href ? { message, href } : null);
+          flashToast(setToast, message, 9000);
+        }}
         raised={!historyOn && !live3d}
         trailing={
           <>
@@ -1031,6 +1052,7 @@ function DistanceRingsToggle({
   onToggle,
   bottom,
   disabled,
+  onDisabledTap,
   raised = true,
   trailing,
 }: {
@@ -1038,6 +1060,8 @@ function DistanceRingsToggle({
   onToggle: () => void;
   bottom: number | string;
   disabled?: boolean;
+  /** Tap on the greyed pill: explain why it is locked (#76). */
+  onDisabledTap?: () => void;
   /** Sit one row (44px) above `bottom`. False in history mode, where
    *  the hot-zone pill row is hidden and this row drops into its slot. */
   raised?: boolean;
@@ -1076,8 +1100,11 @@ function DistanceRingsToggle({
       <button
         type="button"
         onClick={() => {
-          if (!disabled) onToggle();
+          if (disabled) onDisabledTap?.();
+          else onToggle();
         }}
+        data-testid="radar-rings-toggle"
+        aria-label={disabled ? "Rings, need your location" : undefined}
         aria-pressed={active}
         aria-disabled={disabled}
         className="ss-mono"
