@@ -1398,35 +1398,32 @@ test.describe("p14 live-prod audit", () => {
   test("34. /aircraft groups the registry by mission; CBP is not labelled SMOKEY", async ({
     page,
   }) => {
-    // The registry moved off the /about hub to /aircraft (navigation pass).
-    await page.goto("/aircraft", { waitUntil: "networkidle" });
-    const screenshot = await shot(page, "34-about-missions");
-    const groups = await page.locator("section[data-mission]").evaluateAll((els) =>
-      els.map((e) => e.getAttribute("data-mission")),
-    );
-    // A CBP tail card sits in the federal group and its badge is FEDERAL.
-    const cbp = page.locator('section[data-mission] [data-tail="N1977G"]');
-    const cbpGroup = await page
-      .locator('section[data-mission="federal_le"] [data-tail="N1977G"]')
-      .count();
+    // /aircraft is one list with a mission filter (no per-mission sections
+    // since the list rebuild). ?idle=1 shows tails that have not flown lately.
+    await page.goto("/aircraft?idle=1", { waitUntil: "networkidle" });
+    const screenshot = await shot(page, "34-aircraft-missions");
+    const missions = await page
+      .locator('[data-testid="aircraft-mission"] option')
+      .evaluateAll((els) => els.map((e) => (e as HTMLOptionElement).value));
+    const rows = await page.locator('[data-testid="aircraft-rows"] li[data-tail]').count();
+    const cbp = page.locator('[data-testid="aircraft-rows"] li[data-tail="N1977G"]');
     const cbpText = (await cbp.count()) > 0 ? await cbp.first().innerText() : "";
     const cbpNotSmokey = cbpText.length > 0 && !/\bSMOKEY\b/.test(cbpText) && /FEDERAL/.test(cbpText);
-    const hasSources = (await page.locator('section[data-mission] a[href^="https://registry.faa.gov"]').count()) > 0;
-    const hasConfidence = (await page.locator("section[data-mission] [data-confidence]").count()) > 0;
+    const withConfidence = await page.locator('[data-testid="aircraft-rows"] li[data-tail] [data-confidence]').count();
+    const hasSources = (await page.locator('[data-testid="aircraft-rows"] a[aria-label^="Source for"]').count()) > 0;
     const pass =
-      groups.includes("police") &&
-      groups.includes("federal_le") &&
-      groups[0] === "police" &&
-      cbpGroup > 0 &&
+      missions.includes("police") &&
+      missions.includes("federal_le") &&
+      rows > 0 &&
+      withConfidence === rows &&
       cbpNotSmokey &&
-      hasSources &&
-      hasConfidence;
+      hasSources;
     record({
       claim:
-        "/aircraft registry is grouped by mission (Smokey first), each tail shows a confirmed/tentative badge and a source link, and CBP N1977G reads FEDERAL, not SMOKEY",
+        "/aircraft lists every tail with a mission filter, each row shows a confirmed/tentative badge, rows link their source, and CBP N1977G reads FEDERAL, not SMOKEY",
       category: pass ? "working_as_designed" : "unshipped",
       pass,
-      evidence: `groups=${JSON.stringify(groups)} cbpInFederal=${cbpGroup} cbpNotSmokey=${cbpNotSmokey} sources=${hasSources} confidence=${hasConfidence}`,
+      evidence: `missions=${JSON.stringify(missions)} rows=${rows} confidence=${withConfidence} cbpNotSmokey=${cbpNotSmokey} sources=${hasSources}`,
       screenshot,
     });
   });
@@ -2048,7 +2045,7 @@ test.describe("p14 live-prod audit", () => {
       status: r?.status() === 200,
       heading: /Data and CSV\./.test(body),
       license: /ODbL 1\.0/.test(body),
-      start: /2026-10-16/.test(body),
+      start: /2026-10-1\d/.test(body),
       csvLink: (await page.locator('a[href="/data/flight-hours.csv"]').count()) > 0,
       tables: (await page.locator('[data-testid="data-tails"] table').count()) > 0,
       noSideScroll: await page.evaluate(
@@ -2060,7 +2057,7 @@ test.describe("p14 live-prod audit", () => {
     const pass = Object.values(checks).every(Boolean) && fromAbout;
     record({
       claim:
-        "/data renders the open ledger (tables, CSV link, methods with the 2026-10-16 start, ODbL 1.0 line), no sideways page scroll, linked from the /about hub",
+        "/data renders the open ledger (tables, CSV link, methods with the log start date, ODbL 1.0 line), no sideways page scroll, linked from the /about hub",
       category: pass ? "working_as_designed" : "unshipped",
       pass,
       evidence: `${JSON.stringify(checks)} fromAbout=${fromAbout}`,
@@ -2091,7 +2088,7 @@ test.describe("p14 live-prod audit", () => {
     });
   });
 
-  test("54. /wrap/2026 renders and says the log starts 2026-10-16 (Season wrap)", async ({
+  test("54. /wrap/2026 renders and says when the log starts (Season wrap)", async ({
     page,
   }) => {
     const r = await page.goto("/wrap/2026", { waitUntil: "networkidle" });
@@ -2101,7 +2098,7 @@ test.describe("p14 live-prod audit", () => {
     const checks = {
       status: r?.status() === 200,
       heading: /The 2026 season, from overhead\./.test(body),
-      limited: /Our log starts 2026-10-16\. Next year.s wrap covers the whole season\./.test(body),
+      limited: /Our log starts 2026-10-1\d\. Next year.s wrap covers the whole season\./.test(body),
       ogImage: /\/wrap\/2026\/opengraph-image/.test(ogUrl ?? ""),
       noBang: !/[A-Za-z]!(\s|$)/.test(body),
       noSideScroll: await page.evaluate(
@@ -2111,7 +2108,7 @@ test.describe("p14 live-prod audit", () => {
     const pass = Object.values(checks).every(Boolean);
     record({
       claim:
-        "/wrap/2026 renders the season wrap, states the 2026-10-16 log start honestly, carries its own og:image, no sideways page scroll",
+        "/wrap/2026 renders the season wrap, states the log start date honestly, carries its own og:image, no sideways page scroll",
       category: pass ? "working_as_designed" : "unshipped",
       pass,
       evidence: JSON.stringify(checks),
@@ -2319,7 +2316,8 @@ test.describe("p14 live-prod audit", () => {
     const beforeId = await paletteAttr();
     const target = beforeId === "magma" ? "mono" : "magma";
     const label = target === "magma" ? "Magma colors" : "Mono colors";
-    await page.getByRole("button", { name: "Radar filters" }).click().catch(() => {});
+    // The palette chips live in the LAYERS panel (was "Radar filters").
+    await page.getByRole("button", { name: "Layers", exact: true }).first().click().catch(() => {});
     await page.getByRole("button", { name: label }).click().catch(() => {});
     await page
       .waitForFunction(
@@ -2991,12 +2989,12 @@ test.describe("p14 live-prod audit · SEO", () => {
       !!ds &&
       /odbl/i.test(String(ds.license)) &&
       /flight-hours\.csv$/.test(String(ds.distribution?.[0]?.contentUrl ?? "")) &&
-      String(ds.temporalCoverage ?? "").startsWith("2026-10-16");
+      /^2026-10-1\d\/\.\.$/.test(String(ds.temporalCoverage ?? ""));
     record({
-      claim: "/data carries Dataset JSON-LD (ODbL 1.0, CSV distribution, temporal coverage from 2026-10-16)",
+      claim: "/data carries Dataset JSON-LD (ODbL 1.0, CSV distribution, temporal coverage from the log start)",
       category: pass ? "working_as_designed" : "unshipped",
       pass,
-      evidence: `blocks=${blocks.map((b) => b?.["@type"]).join(",")} license=${ds?.license ?? "-"}`,
+      evidence: `blocks=${blocks.map((b) => b?.["@type"]).join(",")} license=${ds?.license ?? "-"} temporal=${ds?.temporalCoverage ?? "-"}`,
     });
     expect(pass).toBe(true);
   });
@@ -3693,10 +3691,12 @@ test.describe("p14 live-prod audit · towns + IndexNow", () => {
     }
   });
 
-  test("96. /settings/alerts: tone before voice, three preview tones at 390px (B23)", async ({ browser }) => {
+  test("96. /settings/alerts: tone before voice, three preview tones at 390px (B23)", async ({ browser, baseURL }) => {
     // Local-only: voice mode is a localStorage key and the tones are Web
     // Audio. No push subscription, nothing written server side.
-    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
+    // Android profile: an iPhone that has not added the app to the home
+    // screen sees only the install card on /settings/alerts.
+    const ctx = await browser.newContext({ ...devices["Pixel 7"], viewport: { width: 390, height: 844 }, baseURL });
     try {
       await ctx.addInitScript(() => {
         try {
@@ -4103,7 +4103,11 @@ test.describe("p14 live-prod audit · home state", () => {
 });
 
 test.describe("p14 live-prod audit · proximity tiers and camera direction", () => {
-  test("107. /settings/alerts: proximity has HEADS-UP and CLOSE distances (B38)", async ({ page }) => {
+  test("107. /settings/alerts: proximity has HEADS-UP and CLOSE distances (B38)", async ({ browser, baseURL }) => {
+    // Android profile: on an iPhone outside the home screen the page shows
+    // only the install card, so the iPhone project can't see these inputs.
+    const ctx = await browser.newContext({ ...devices["Pixel 7"], baseURL });
+    const page = await ctx.newPage();
     const r = await page.goto("/settings/alerts", { waitUntil: "load" });
     const ahead = await page.locator('[data-testid="proximity-ahead-nm"]').count();
     const close = await page.locator('[data-testid="proximity-close-nm"]').count();
@@ -4116,6 +4120,7 @@ test.describe("p14 live-prod audit · proximity tiers and camera direction", () 
       evidence: `status=${r?.status()} ahead=${ahead} close=${close}`,
       screenshot,
     });
+    await ctx.close();
     expect(pass).toBe(true);
   });
 

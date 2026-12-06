@@ -45,7 +45,7 @@ export default async function DataPage() {
     <main className="ss-page" style={{ gap: 22 }}>
       <JsonLd
         data={[
-          datasetJsonLd({ months }),
+          datasetJsonLd({ months, since }),
           breadcrumbJsonLd([
             { name: "SmokySignal", path: "/" },
             { name: "Data and CSV", path: "/data" },
