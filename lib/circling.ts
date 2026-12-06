@@ -65,6 +65,8 @@ export type CirclingItem = {
   airport: CirclingAirport | null;
   /** "Working a pattern over SR-512 near Puyallup for 22 min · out of Olympia (KOLM)." */
   sentence: string;
+  /** Open WSDOT alert within 1 nm of the pattern centre (B67). Says near, never because. */
+  nearAlert?: string;
 };
 
 type EntryLike = Pick<

@@ -6,6 +6,7 @@
 
 import { unstable_cache } from "next/cache";
 import { riderPasses, type Pass, type RawPass } from "./wsdot-passes-core";
+import { openAlerts, type Alert, type RawAlert } from "./wsdot-alerts-core";
 
 const BASE = "https://wsdot.wa.gov/Traffic/api";
 const TIMEOUT_MS = 3_000;
@@ -46,5 +47,38 @@ export async function getPasses(): Promise<PassRead> {
     return await readPasses();
   } catch {
     return { status: "error", passes: [], fetched_ms: Date.now() };
+  }
+}
+
+export type AlertRead = { status: WsdotStatus; alerts: RawAlert[] };
+
+const readAlerts = unstable_cache(
+  async (): Promise<AlertRead> => {
+    const code = accessCode();
+    if (!code) return { status: "unset", alerts: [] };
+    try {
+      const r = await fetch(
+        `${BASE}/HighwayAlerts/HighwayAlertsREST.svc/GetAlertsAsJson?AccessCode=${encodeURIComponent(code)}`,
+        { cache: "no-cache", signal: AbortSignal.timeout(TIMEOUT_MS) },
+      );
+      if (r.status === 401 || r.status === 403) return { status: "unauthorized", alerts: [] };
+      if (!r.ok) return { status: "error", alerts: [] };
+      const rows = (await r.json()) as RawAlert[];
+      return Array.isArray(rows) ? { status: "ok", alerts: rows } : { status: "error", alerts: [] };
+    } catch {
+      return { status: "error", alerts: [] };
+    }
+  },
+  ["wsdot-alerts-v1"],
+  { revalidate: 300 },
+);
+
+/** Open WSDOT highway alerts with a location (B67). Empty on any failure. */
+export async function getOpenAlerts(nowMs = Date.now()): Promise<Alert[]> {
+  try {
+    const read = await readAlerts();
+    return openAlerts(read.alerts, nowMs);
+  } catch {
+    return [];
   }
 }

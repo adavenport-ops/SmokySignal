@@ -215,6 +215,11 @@ function PatternCard({
       <p style={{ margin: "10px 0 0", fontSize: 14, lineHeight: 1.45, color: SS_TOKENS.fg0 }}>
         {item.sentence}
       </p>
+      {item.nearAlert && (
+        <p data-testid="circling-near-alert" style={{ margin: "6px 0 0", fontSize: 13, lineHeight: 1.45, color: SS_TOKENS.fg1 }}>
+          {item.nearAlert}
+        </p>
+      )}
       <div
         className="ss-mono"
         style={{ marginTop: 8, fontSize: 12, color: SS_TOKENS.fg1, display: "flex", flexWrap: "wrap", gap: "4px 12px" }}
