@@ -9,6 +9,7 @@
 
 import { useEffect } from "react";
 import { countsAsSmokey } from "@/lib/mission";
+import { sharedAircraftPolling, watchSharedAircraft } from "@/lib/hooks/useAircraft";
 
 type BadgeNavigator = Navigator & {
   setAppBadge?: (count?: number) => Promise<void> | void;
@@ -25,30 +26,30 @@ export function AppBadge() {
 
     let cancelled = false;
 
+    type Row = { airborne: boolean; role?: string; scope?: "wa" | "mutual_aid"; lat?: number; lon?: number };
+    const apply = async (aircraft: Row[]) => {
+      if (cancelled) return;
+      const count = aircraft.filter((a) => a.airborne && countsAsSmokey(a)).length;
+      try {
+        if (count > 0) await nav.setAppBadge?.(count);
+        else await nav.clearAppBadge?.();
+      } catch {
+        /* badge writes can throw on locked / focused-mode contexts */
+      }
+    };
+
+    // When a page already polls /api/aircraft (useAircraft), ride along
+    // on its ticks instead of adding a request of our own (B11).
+    const unwatch = watchSharedAircraft((snap) => void apply(snap.aircraft as Row[]));
+
     const refresh = async () => {
       if (document.visibilityState === "hidden") return;
+      if (sharedAircraftPolling()) return;
       try {
         const r = await fetch("/api/aircraft", { cache: "no-store" });
         if (!r.ok) return;
-        const data = (await r.json()) as {
-          aircraft: {
-            airborne: boolean;
-            role?: string;
-            scope?: "wa" | "mutual_aid";
-            lat?: number;
-            lon?: number;
-          }[];
-        };
-        if (cancelled) return;
-        const count = data.aircraft.filter(
-          (a) => a.airborne && countsAsSmokey(a),
-        ).length;
-        try {
-          if (count > 0) await nav.setAppBadge?.(count);
-          else await nav.clearAppBadge?.();
-        } catch {
-          /* badge writes can throw on locked / focused-mode contexts */
-        }
+        const data = (await r.json()) as { aircraft: Row[] };
+        await apply(data.aircraft);
       } catch {
         /* transient — try again next tick */
       }
@@ -59,6 +60,7 @@ export function AppBadge() {
 
     return () => {
       cancelled = true;
+      unwatch();
       clearInterval(id);
       try {
         void nav.clearAppBadge?.();
