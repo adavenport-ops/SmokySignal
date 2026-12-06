@@ -87,7 +87,7 @@ export default async function RoadPage({ params }: Props) {
         <CoverageNote area={area} />
       </section>
 
-      {c.id === "i-90" ? <PassWeather /> : null}
+      {c.id === "i-90" ? <PassWeather only="I-90" /> : null}
 
       <div className={styles.cols}>
         <div className={styles.col}>

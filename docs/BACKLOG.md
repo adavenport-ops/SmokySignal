@@ -101,7 +101,7 @@ about current code were checked against main at f2e2f44. -->
 - **Why:** "KBFI 1,200 OVC 3SM BR" means nothing to most riders. A VFR, MVFR, IFR or LIFR badge from the ceiling and visibility we already parse, a plain decode of the four fields, Stampede Pass weather, and pass status for the Cascade crossings are real pre-ride context. (AG, CC)
 - **Size:** S
 - **One weekly run:** yes
-- **Note:** pass status needs a free WSDOT Traveler API access code (Alex registers with an email, same code as B67); ship the weather parts first and add passes when the code is in Vercel.
+- **Note:** pass status needs a free WSDOT Traveler API access code (Alex registers with an email, same code as B67); weather parts shipped in #281; pass status reads `WSDOT_ACCESS_CODE` (lib/wsdot.ts), set in Vercel production 2026-12-06.
 - **Files:** `lib/weather-core.ts`, `lib/weather.ts`, `app/api/weather/route.ts`, `app/(tabs)/weekend/page.tsx`, `app/(tabs)/road/[id]/page.tsx`
 - **Acceptance:** flight-category badge and a tap-to-decode line on home; KSMP added; with the code, open, closed and restrictions for Snoqualmie, Stevens, White, Chinook, Cayuse and the SR-20 passes on /weekend and the matching road pages; observation only, fails silent behind the existing cache.
 - **Blog line:** The weather line now says plainly whether the fields are clear or socked in, and which passes are open.
