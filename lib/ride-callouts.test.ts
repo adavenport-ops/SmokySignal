@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { clockHour, clockWord, nextRideHeading, whereWords, HEADING_MAX_AGE_MS } from "./ride-callouts";
 import {
   INITIAL_CALLOUT_STATE as S0,
   MIN_GAP_MS,
@@ -109,4 +110,46 @@ test("the start line is not cut off: first callout waits a few seconds", async (
   const st = rideStartState(1_000_000);
   assert.equal(planCallout(st, bird(3), 1_000_000 + 1000, 2).say, null);
   assert.equal(planCallout(st, bird(3), 1_000_000 + START_LINE_MS, 2).say, "Smokey 3, 3 miles north.");
+});
+
+// ─── B56 clock callouts ──────────────────────────────────────────────
+
+test("clockHour maps relative bearing to the clock", () => {
+  assert.equal(clockHour(0, 0), 12);
+  assert.equal(clockHour(90, 0), 3);
+  assert.equal(clockHour(180, 0), 6);
+  assert.equal(clockHour(330, 0), 11);
+  assert.equal(clockHour(10, 350), 1); // wraps across north
+  assert.equal(clockHour(344, 0), 11);
+  assert.equal(clockHour(346, 0), 12);
+  assert.equal(clockWord(225, 45), "six o'clock");
+});
+
+test("nextRideHeading needs speed and distance, and expires", () => {
+  const minMi = 0.03;
+  // 0.1 mi in 10 s = 36 mph: valid.
+  const h = nextRideHeading(null, { bearingDeg: 90, miles: 0.1, seconds: 10 }, 1000, minMi);
+  assert.deepEqual(h, { deg: 90, at: 1000 });
+  // Walking pace keeps the old heading while fresh.
+  const slow = nextRideHeading(h, { bearingDeg: 200, miles: 0.04, seconds: 30 }, 5000, minMi);
+  assert.deepEqual(slow, h);
+  // GPS jitter under the distance floor: same.
+  assert.deepEqual(nextRideHeading(h, { bearingDeg: 270, miles: 0.005, seconds: 1 }, 6000, minMi), h);
+  // Stale: dropped.
+  assert.equal(nextRideHeading(h, null, 1000 + HEADING_MAX_AGE_MS + 1, minMi), null);
+  // No fix history: null.
+  assert.equal(nextRideHeading(null, null, 0, minMi), null);
+});
+
+test("whereWords uses the clock with a heading, compass without", () => {
+  const bird = { tail: "N1", name: "Smokey 4", miles: 4.2, compass: "NW", bearingDeg: 300 };
+  assert.equal(whereWords(bird, 0), "Smokey 4, ten o'clock, 4 miles");
+  assert.equal(whereWords(bird, null), "Smokey 4, 4 miles northwest");
+  assert.equal(whereWords({ ...bird, bearingDeg: undefined }, 0), "Smokey 4, 4 miles northwest");
+});
+
+test("planCallout speaks clock positions when given a heading", () => {
+  const bird = { tail: "N1", name: "Smokey 4", miles: 4, compass: "S", bearingDeg: 180 };
+  const p = planCallout(S0, bird, 100_000, 2, 0);
+  assert.equal(p.say, "Smokey 4, six o'clock, 4 miles.");
 });

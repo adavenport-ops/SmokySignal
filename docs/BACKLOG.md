@@ -69,15 +69,6 @@ Antigravity review of this repo (agy CLI, Gemini 4 Neon, marked AG), rider and
 agency sources (WSP and WTSC releases, WSDOT APIs), and Claude (CC). Claims
 about current code were checked against main at f2e2f44. -->
 
-### B56 · Clock-face callouts and a heading-up pointer
-- **Route:** `/glance`
-- **Why:** "Three miles southeast" makes a rider do compass maths at 65 mph. "Smokey 4, eleven o'clock, four miles, closing" does not. Ride mode already knows the rider's heading for camera callouts (`headingFrom()` in `lib/camera-callouts.ts`) but bird callouts still say compass words (`compassWord()` in `lib/ride-callouts.ts`). (AG)
-- **Size:** S
-- **One weekly run:** yes
-- **Files:** `lib/ride-callouts.ts`, `lib/glance.ts`, `lib/camera-callouts.ts` (read only), `app/glance/GlanceView.tsx`
-- **Acceptance:** while moving (heading from 50 m or more of travel above 15 mph), callouts say clock positions ("at your six, opening"); slow, stopped or no fix falls back to compass words; /glance shows a pointer that turns with the rider's heading; heading is computed on the phone and never sent; node:test covers the clock maths and the jitter fallback.
-- **Blog line:** Ride mode calls the bird by the clock now, eleven o'clock, four miles, the way you would say it to a riding partner.
-
 ### B57 · Dead-zone honesty: cached cameras in a dead zone
 - **Route:** `/glance`
 - **Why:** SR-410 past Greenwater, US-2 past Index and Hood Canal lose signal for half an hour. Ride mode now says so (B57a, #264); the fixed-camera callouts still need the camera list in hand when the signal goes. (AG, sharpened)
@@ -358,6 +349,7 @@ One line each; expand into a full item before building. AG = Antigravity, CC = C
 ## Shipped
 
 <!-- The weekly job prepends one line per shipped item: - YYYY-MM-DD · B0x · Title · #PR -->
+- 2026-12-06 · B56 · Clock-face callouts and a heading-up pointer · #266
 - 2026-12-06 · B59 · All-clear push when the last bird lands · #265
 - 2026-12-06 · B57a · Ride mode says when the sky goes unknown in a dead zone, and when reads come back · #264
 - 2026-12-06 · B11 · Badge rides the shared aircraft poll · #260

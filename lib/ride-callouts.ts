@@ -22,7 +22,68 @@ export type CalloutRepeat = 0 | 2 | 5;
 export const CALLOUT_REPEATS: readonly CalloutRepeat[] = [2, 5, 0];
 export const CALLOUT_REPEAT_KEY = "ss_ride_callout_min";
 
-export type CalloutBird = { tail: string; name: string; miles: number; compass: string };
+export type CalloutBird = {
+  tail: string;
+  name: string;
+  miles: number;
+  compass: string;
+  /** True bearing rider -> bird, degrees. Needed for clock callouts. */
+  bearingDeg?: number;
+};
+
+// ─── clock positions (B56) ───────────────────────────────────────────
+
+/** Rider speed below this has no trustworthy heading, mph. */
+export const CLOCK_MIN_MPH = 15;
+/** A heading older than this falls back to compass words, ms. */
+export const HEADING_MAX_AGE_MS = 20_000;
+
+const CLOCK_WORDS = [
+  "twelve", "one", "two", "three", "four", "five",
+  "six", "seven", "eight", "nine", "ten", "eleven",
+] as const;
+
+/** Bird bearing relative to the rider's heading as a clock hour, 1..12. */
+export function clockHour(bearingDeg: number, headingDeg: number): number {
+  const rel = (((bearingDeg - headingDeg) % 360) + 360) % 360;
+  const h = Math.round(rel / 30) % 12;
+  return h === 0 ? 12 : h;
+}
+
+/** "eleven o'clock". */
+export function clockWord(bearingDeg: number, headingDeg: number): string {
+  return `${CLOCK_WORDS[clockHour(bearingDeg, headingDeg) % 12]} o'clock`;
+}
+
+export type RideHeading = { deg: number; at: number };
+
+/**
+ * Next heading from two timed fixes, or the old one while it is fresh.
+ * A heading needs `minMi` of travel and CLOCK_MIN_MPH of speed; stopped,
+ * slow or jittery fixes keep the last good heading until it is
+ * HEADING_MAX_AGE_MS old, then drop it (callouts fall back to compass words).
+ */
+export function nextRideHeading(
+  prev: RideHeading | null,
+  moved: { bearingDeg: number; miles: number; seconds: number } | null,
+  now: number,
+  minMi: number,
+): RideHeading | null {
+  if (moved && moved.seconds > 0 && moved.miles >= minMi) {
+    const mph = (moved.miles / moved.seconds) * 3600;
+    if (mph >= CLOCK_MIN_MPH) return { deg: moved.bearingDeg, at: now };
+  }
+  if (prev && now - prev.at <= HEADING_MAX_AGE_MS) return prev;
+  return null;
+}
+
+/** "Smokey 4, eleven o'clock, 4 miles" with a heading, else "Smokey 4, 4 miles north". */
+export function whereWords(bird: CalloutBird, headingDeg: number | null): string {
+  if (headingDeg != null && bird.bearingDeg != null && Number.isFinite(bird.bearingDeg)) {
+    return `${bird.name}, ${clockWord(bird.bearingDeg, headingDeg)}, ${milesWords(bird.miles)}`;
+  }
+  return `${bird.name}, ${milesWords(bird.miles)} ${compassWord(bird.compass)}`;
+}
 
 export type CalloutState = {
   /** The bird being called out, with what was last said about it. */
@@ -67,6 +128,7 @@ export function planCallout(
   bird: CalloutBird | null,
   now: number,
   repeat: CalloutRepeat,
+  headingDeg: number | null = null,
 ): CalloutPlan {
   const canSpeak = prev.lastSpokeAt == null || now - prev.lastSpokeAt >= MIN_GAP_MS;
   const spoke = (say: string, tracked: CalloutState["tracked"]): CalloutPlan => ({
@@ -88,7 +150,7 @@ export function planCallout(
     if (!t) return { say: null, state: prev };
   }
 
-  const where = bird ? `${bird.name}, ${milesWords(bird.miles)} ${compassWord(bird.compass)}` : "";
+  const where = bird ? whereWords(bird, headingDeg) : "";
 
   // Entry.
   if (!t && bird && bird.miles <= CALLOUT_RADIUS_MI) {
