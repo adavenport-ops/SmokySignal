@@ -22,6 +22,8 @@ type Listener = (s: Snapshot) => void;
 type Store = {
   snap: Snapshot | null;
   listeners: Set<Listener>;
+  /** Passive listeners (watchSharedAircraft): fed, but never keep the poller alive. */
+  watchers: Set<Listener>;
   timer: ReturnType<typeof setInterval> | null;
   onVisibility: (() => void) | null;
   inflight: Promise<void> | null;
@@ -33,7 +35,7 @@ const stores = new Map<string, Store>();
 function storeFor(url: string): Store {
   let s = stores.get(url);
   if (!s) {
-    s = { snap: null, listeners: new Set(), timer: null, onVisibility: null, inflight: null, lastFetchMs: 0 };
+    s = { snap: null, listeners: new Set(), watchers: new Set(), timer: null, onVisibility: null, inflight: null, lastFetchMs: 0 };
     stores.set(url, s);
   }
   return s;
@@ -42,6 +44,7 @@ function storeFor(url: string): Store {
 function publish(store: Store, snap: Snapshot): void {
   store.snap = snap;
   for (const l of store.listeners) l(snap);
+  for (const l of store.watchers) l(snap);
 }
 
 function fetchInto(url: string, store: Store): Promise<void> {
@@ -132,4 +135,23 @@ export function useSharedAircraft(mockOn = false): Snapshot | null {
     return subscribe(url, setSnap);
   }, [mockOn]);
   return snap;
+}
+
+/**
+ * Listen to the shared /api/aircraft store without starting a poller.
+ * For chrome that wants fresh data when a page already polls, and polls
+ * slower by itself otherwise (the app badge). Returns an unsubscribe.
+ */
+export function watchSharedAircraft(listener: Listener): () => void {
+  const store = storeFor("/api/aircraft");
+  store.watchers.add(listener);
+  if (store.snap) listener(store.snap);
+  return () => {
+    store.watchers.delete(listener);
+  };
+}
+
+/** True while some component keeps the shared /api/aircraft poller running. */
+export function sharedAircraftPolling(): boolean {
+  return storeFor("/api/aircraft").timer !== null;
 }
