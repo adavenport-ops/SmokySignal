@@ -38,14 +38,14 @@ current month into full items here and ranks them.
 
 ## Ranked
 
-### B49 · Cameras along a road
-- **Route:** `/road/i-5`
-- **Why:** Riders plan by road. The road pages already show where the bird works; the fixed cameras on the same road belong beside it.
+### B54 · Work-zone speed cameras
+- **Route:** `/cameras`
+- **Why:** WSDOT has run work-zone speed cameras on highways since April 2025 (first on I-5 near JBLM), and they move with the work. OSM cannot keep up; WSDOT publishes where they are.
 - **Size:** S
-- **One weekly run:** yes
-- **Files:** `lib/cameras.ts`, `lib/road.ts`, `app/(tabs)/road/[id]/page.tsx`
-- **Acceptance:** each /road/[id] lists speed and red-light cameras within about 0.3 nm of the corridor line, north to south, with town and count of plate readers; empty roads say so; tests on the corridor match.
-- **Blog line:** Every road page now lists the speed and red-light cameras along it.
+- **One weekly run:** no (needs a check that WSDOT's location list is machine-readable and allowed to reuse)
+- **Files:** a new `lib/work-zone-cameras.ts`, `/cameras`, `components/CameraLayer.tsx`, `lib/camera-callouts.ts`
+- **Acceptance:** current WSDOT work-zone camera locations shown on /cameras and the radar with source and date; Ride mode calls them out like speed cameras; stale data older than a week is hidden; tests.
+- **Blog line:** Highway work-zone speed cameras are on the map now, from WSDOT's own list.
 
 ### B50 · Ride summary
 - **Route:** `/glance`
@@ -312,6 +312,7 @@ current month into full items here and ranks them.
 ## Shipped
 
 <!-- The weekly job prepends one line per shipped item: - YYYY-MM-DD · B0x · Title · #PR -->
+- 2026-12-06 · B49 · Fixed cameras near each road, by stretch, on road pages · #235
 - 2026-12-06 · B48 · Camera direction cones on the radar, facing you or away in Ride mode · #234
 - 2026-12-06 · B38 · Proximity tiers: a heads-up in the area, a closer call when near · #233
 - 2026-12-05 · B34a · Home state picker: Washington is the default and the only state lit · #232
