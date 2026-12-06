@@ -1,64 +1,77 @@
 # Home receiver: runbook
 
-Status 2026-12-04: **no receiver exists.** SmokySignal reads adsb.fi and
-adsb.lol only (`lib/types.ts` `FeedSrc`; prod `/api/health` `feeds`).
-`docs/beacon.md` is an output (a status light), not an input.
+Status 2026-12-06: **a receiver is live and feeding.** It feeds adsb.fi,
+adsb.lol and airplanes.live like any other station; SmokySignal still reads
+those networks only (`lib/types.ts` `FeedSrc`; prod `/api/health` `feeds`),
+so the home antenna reaches the app through them. There is no direct
+ingest (Option B). `docs/beacon.md` is an output (a status light), not an
+input.
 
-This runbook is the plan for adding one. Public how-to for anyone else:
-`/help/antenna` (`content/help-antenna.md`).
+Public how-to for anyone else: `/help/antenna` (`content/help-antenna.md`).
 
-## Why
+## What is running
 
-1. **Freshness.** adsb.lol gives feeders a key. Unkeyed is 500 requests
-   a day, so `lib/feed-budget.ts` asks lol once every 192 s. The feeder
-   tier is 7,200 a day (measured, `docs/adr/ADR-multi-state-tracking.md`),
-   which takes the interval to about 12 s. No code change: two env vars.
-2. **Coverage.** Low flights near the house that the networks miss today.
-   The data reaches SmokySignal through adsb.fi and adsb.lol like everyone
-   else's. Worth it only if the antenna has line of sight the existing
-   feeders lack; measure before building anything (see Option B).
+- Host: the Home Assistant box (Home Assistant OS, amd64, wired, IoT VLAN).
+  Not forge-ai, not on the tailnet.
+- Software: the local Home Assistant add-on **SDR Explorer** (web UI and
+  JSON API on port 8099 of the HA box: `/api/status`, `/api/aircraft`,
+  `/api/settings`). It drives two RTL-SDR dongles:
+  - Radio 2, RTL2832U with serial `1090` and a 1090 MHz filter: ADS-B,
+    full time. This is the one for aircraft.
+  - Radio 1, generic RTL2838: spectrum survey and rtl_433 sensors on a tour.
+- Feeds (`/api/settings` `feeds`): adsb.fi, adsb.lol and airplanes.live,
+  Beast plus MLAT. MLAT privacy is on and the MLAT name carries no real
+  name; the site position is rounded to about 100 m.
+- Feeding since 2026-12-01. Home Assistant has `attic_sdr_explorer_*`
+  sensors per feed and an automation that alerts when the add-on is
+  offline for 10 minutes.
+- Antenna: indoors, upstairs, for now. Measured 2026-12-06: about 10
+  messages a second at the receiver, 1-minute range 8 to 33 nm, longest
+  contact 102 nm (jets at altitude), about 900 aircraft a day. Moving it
+  outdoors and up is the coverage fix; low flights are what an indoor
+  antenna misses first.
 
-## Hardware (Alex)
+Checks, from a machine on the home network:
 
-- [ ] 1090 MHz RTL-SDR with built-in LNA and filter.
-- [ ] 1090 MHz antenna, outdoor collinear on a mast, as high as the roof allows. LMR-240 or better, short run.
-- [ ] Host: a Pi 4/5 with the adsb.im image, or ultrafeeder in Docker on an always-on box near the antenna. Not forge-ai: GPU host reboots take the feed down.
-- [ ] Location: rounded to about 100 m. Antenna height above sea level.
+- `http://<ha-host>:8099/api/status`: `adsb.running`, `adsb.stats`
+  (`msg_rate`, `max_range_nm_1min`), `feeds.sites[].seen`.
+- `https://api.adsb.lol/0/me` (only answers usefully from the home public
+  IP): Beast and MLAT clients, `privacy: true`.
 
-## Software: ultrafeeder (if not using adsb.im)
+## The adsb.lol key
 
-Image `ghcr.io/sdr-enthusiasts/docker-adsb-ultrafeeder`. USB:
-`device_cgroup_rules: ["c 189:* rwm"]`, volume `/dev/bus/usb:/dev/bus/usb:rw`.
+Unkeyed is 500 requests a day, so `lib/feed-budget.ts` asks lol once every
+192 s. A key raises the daily quota; the interval is
+`ceil(86400 / (quota * 0.9))`, floored at the 30 s snapshot tick:
 
-```
-READSB_LAT=<rounded>
-READSB_LON=<rounded>
-READSB_ALT=<metres>m
-TZ=America/Los_Angeles
-MLAT_USER=<no real name>
-ULTRAFEEDER_CONFIG=
-  adsb,feed.adsb.fi,30004,beast_reduce_plus_out;
-  mlat,feed.adsb.fi,31090;
-  adsb,in.adsb.lol,30004,beast_reduce_plus_out;
-  mlat,in.adsb.lol,31090
-```
+| key    | per day | budget | asked about every |
+|--------|---------|--------|-------------------|
+| none   | 500     | 192 s  | 210 s (7 ticks)   |
+| adhoc  | 1,000   | 96 s   | 120 s (4 ticks)   |
+| feeder | 7,200   | 14 s   | 30 s (every tick) |
 
-(One line in the real env file, entries separated by `;`.) Turn on the
-MLAT client's privacy option so the site stays off public MLAT maps;
-check the ultrafeeder README for the current syntax.
+No code change for any tier: two env vars in Vercel, Production and
+Preview, then redeploy.
 
-Source: sdr-enthusiasts/docker-adsb-ultrafeeder README, aggregator table.
+- `ADSBLOL_API_KEY=<key>` (sent as `x-api-key`, `lib/feeds/adsblol.ts`)
+- `ADSBLOL_DAILY_QUOTA=1000` (adhoc) or `7200` (feeder)
 
-## Wire it to SmokySignal (Alex, then me)
+How each key is issued (read 2026-12-06):
 
-- [ ] Get the adsb.lol feeder key (adsb.lol issues it to feeders; see their feeding docs).
-- [ ] Vercel, Production and Preview: `ADSBLOL_API_KEY=<key>`, `ADSBLOL_DAILY_QUOTA=7200`. Redeploy.
-- [ ] Check: `/api/health` `feeds.lol.status` stays `ok`; no 429 `retry_at` for a day.
+- **Adhoc**, adsb.lol/request: name, email, use, ODbL answer. Email is
+  verified by sending one mail from that address; then a person reviews
+  it. Requested 2026-12-06 for SmokySignal, in review.
+- **Feeder**, adsb.lol/receiver: receiver id and email, requested from the
+  same public IP the receiver feeds from. A station is not queued until it
+  has fed for "a couple of weeks", so not before mid-December 2026.
+
+Check after setting either: `/api/health` `feeds.lol.status` stays `ok`
+and no 429 `retry_at` for a day.
 
 ## Option B: direct ingest (not built, on purpose)
 
 A `home` `FeedSrc` fed by a push from the receiver (Vercel can't reach the
-tailnet). Size M: an authenticated ingest route, a new secret, merge in
-`lib/feed-select.ts`. Build it only if two weeks of the receiver's own
-`aircraft.json` shows tracked tails that adsb.fi and adsb.lol missed.
-Until then it is a write endpoint and a single point of failure for no gain.
+home network). Size M: an authenticated ingest route, a new secret, merge
+in `lib/feed-select.ts`. Build it only if two weeks of the receiver's own
+aircraft list shows tracked tails that adsb.fi and adsb.lol missed. Until
+then it is a write endpoint and a single point of failure for no gain.
