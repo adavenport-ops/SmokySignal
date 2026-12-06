@@ -6,6 +6,7 @@ import { getLearningState } from "@/lib/learning";
 import { getTimeFormatPref, isHour12 } from "@/lib/user-prefs";
 import { getHistoricalContext } from "@/lib/historical-context";
 import { getFreshness } from "@/lib/freshness";
+import { getWeatherLine } from "@/lib/weather";
 import { JsonLd } from "@/components/JsonLd";
 import { HomeAbout } from "@/components/HomeAbout";
 import { UasStrip } from "@/components/UasStrip";
@@ -32,12 +33,13 @@ export default async function Page({
 }: {
   searchParams: SP;
 }) {
-  const [real, activity, learning, freshness, fleet] = await Promise.all([
+  const [real, activity, learning, freshness, fleet, weather] = await Promise.all([
     getSnapshot(),
     getRecentActivity(1),
     getLearningState(),
     getFreshness(),
     getRegistry(),
+    getWeatherLine(),
   ]);
   const mockState = parseMockState(searchParams.mock);
   const mockOn = mockState !== null;
@@ -56,6 +58,7 @@ export default async function Page({
         learning={learning}
         hour12={hour12}
         contextLine={context?.copy ?? null}
+        weather={weather}
         lastSampleMs={freshness.lastSampleMs}
       />
       <UasStrip contacts={initial.uas} />

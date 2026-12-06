@@ -29,6 +29,7 @@ import { HomeMiniMap } from "./HomeMiniMap";
 import { ScreenAwakeToggle } from "./ScreenAwake";
 import { HomeRecent } from "./HomeRecent";
 import { displayNickname } from "@/lib/nickname-display";
+import type { WeatherRead } from "@/lib/weather";
 
 // Hide the activity strip when the most recent event is older than this —
 // a stale "Guardian One up · 8 hours ago" looks more like a bug than a
@@ -48,6 +49,8 @@ type Props = {
   /** ms-since-epoch of the most recent track sample. null = no
    *  meta:last_sample_ts in KV yet (renders "UNKNOWN"). */
   lastSampleMs?: number | null;
+  /** Field weather line under the hero (B03). null = source down or stale; hidden. */
+  weather?: WeatherRead | null;
 };
 
 export function Glanceable({
@@ -58,6 +61,7 @@ export function Glanceable({
   hour12 = false,
   contextLine = null,
   lastSampleMs = null,
+  weather = null,
 }: Props) {
   const snap = useAircraft(initial, mockOn);
   const [updatedAgo, setUpdatedAgo] = useState<number>(0);
@@ -227,6 +231,8 @@ export function Glanceable({
         <div className="ss-home-col">
           <Hero status={status} />
 
+          {weather && <WeatherLine weather={weather} hour12={hour12} />}
+
           <QuickLinks />
 
           <RideModeButton />
@@ -270,6 +276,27 @@ export function Glanceable({
         </div>
       </div>
     </main>
+  );
+}
+
+function WeatherLine({ weather, hour12 }: { weather: WeatherRead; hour12: boolean }) {
+  const at = formatTsBare(weather.obs_ms, "time", { hour12 });
+  return (
+    <p
+      className="ss-mono"
+      data-testid="weather-line"
+      title={`Field weather at ${at}, ${weather.source}`}
+      style={{
+        fontSize: 13,
+        color: SS_TOKENS.fg1,
+        margin: "-4px 4px 0",
+        letterSpacing: ".02em",
+        lineHeight: 1.4,
+      }}
+    >
+      {weather.line}
+      <span style={{ color: SS_TOKENS.fg2 }}> · {at}</span>
+    </p>
   );
 }
 
