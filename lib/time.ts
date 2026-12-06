@@ -110,6 +110,27 @@ export function formatTs(
   return TIME_BEARING.has(style) ? `${out} PT` : out;
 }
 
+/**
+ * An hour of the day (0-23) as a clock label: "15:00" or "3 PM". For
+ * hour-of-week grids and "busiest hour" tiles, where there is no instant.
+ */
+export function formatHour(h: number, hour12 = false): string {
+  if (!hour12) return `${String(h).padStart(2, "0")}:00`;
+  if (h === 0) return "12 AM";
+  if (h < 12) return `${h} AM`;
+  if (h === 12) return "12 PM";
+  return `${h - 12} PM`;
+}
+
+/**
+ * Set on <html> when the rider picked the 12-hour clock. The root layout's
+ * pre-paint script reads the ss_time_format cookie and sets it, so static
+ * and ISR pages can ship both clock forms and let CSS pick one
+ * (components/Ts.tsx, app/globals.css). Server code never reads the cookie
+ * for display any more on those pages.
+ */
+export const HOUR12_ATTR = "data-hour12";
+
 /** Same instant, no PT suffix. For composing custom strings (e.g. ranges). */
 export function formatTsBare(
   tsMs: number | null | undefined,

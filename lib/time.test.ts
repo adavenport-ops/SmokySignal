@@ -7,7 +7,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert";
-import { fmtAgo, fmtAgoTs, formatTs } from "./time";
+import { fmtAgo, fmtAgoTs, formatHour, formatTs } from "./time";
 
 test("fmtAgoTs: 5h-old ms timestamp renders as '5h ago' (regression — must not be 'just now')", () => {
   const fiveHoursAgoMs = Date.now() - 5 * 60 * 60 * 1000;
@@ -60,4 +60,14 @@ test("formatTs: date styles are pinned to en-US", () => {
   const ts = Date.UTC(2026, 10, 18, 20, 0, 0);
   assert.equal(formatTs(ts, "date-short"), "Nov 18");
   assert.equal(formatTs(ts, "date-weekday"), "Wednesday");
+});
+
+test("formatHour: 24-hour default pads, 12-hour names midnight and noon", () => {
+  assert.equal(formatHour(0), "00:00");
+  assert.equal(formatHour(7), "07:00");
+  assert.equal(formatHour(15), "15:00");
+  assert.equal(formatHour(0, true), "12 AM");
+  assert.equal(formatHour(9, true), "9 AM");
+  assert.equal(formatHour(12, true), "12 PM");
+  assert.equal(formatHour(23, true), "11 PM");
 });

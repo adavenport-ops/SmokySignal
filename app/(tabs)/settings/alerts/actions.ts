@@ -1,7 +1,6 @@
 "use server";
 
 import { cookies } from "next/headers";
-import { revalidatePath } from "next/cache";
 import {
   CONTRAST_COOKIE,
   TIME_FORMAT_COOKIE,
@@ -13,8 +12,15 @@ import { HOME_STATE_COOKIE, parseHomeState } from "@/lib/states";
 
 const ONE_YEAR_SECONDS = 365 * 24 * 60 * 60;
 
-/** Persist the rider's 24h/12h pref. Cookie travels with every request, so
- *  server + client always render the same value — no hydration footgun. */
+// No revalidatePath here. Setting a cookie in a Server Action already
+// clears the client router cache and re-renders the current page, and the
+// pages that show these prefs read them on the client (html[data-hour12],
+// body[data-contrast]) or are dynamic. revalidatePath("/", "layout") also
+// purged every ISR page and cached KV read site-wide on each tap, for
+// anyone who posted the form.
+
+/** Persist the rider's 24h/12h pref. Pages read it on the client from
+ *  html[data-hour12] (root layout pre-paint script), not on the server. */
 export async function setTimeFormatAction(formData: FormData): Promise<void> {
   const raw = formData.get("format");
   const next: TimeFormat = raw === "12" ? "12" : "24";
@@ -26,9 +32,6 @@ export async function setTimeFormatAction(formData: FormData): Promise<void> {
     sameSite: "lax",
     httpOnly: false,
   });
-  // Revalidate every page that renders times so the new format takes effect
-  // on the next paint instead of waiting for a navigation.
-  revalidatePath("/", "layout");
 }
 
 /** Persist the rider's home state. Only a populated state sticks; anything
@@ -44,7 +47,6 @@ export async function setHomeStateAction(formData: FormData): Promise<void> {
     sameSite: "lax",
     httpOnly: false,
   });
-  revalidatePath("/", "layout");
 }
 
 /** Persist contrast variant. Same cookie pattern as time format. */
@@ -59,7 +61,6 @@ export async function setContrastAction(formData: FormData): Promise<void> {
     sameSite: "lax",
     httpOnly: false,
   });
-  revalidatePath("/", "layout");
 }
 
 /** Clear every server-readable preference cookie. Pairs with the
@@ -71,5 +72,4 @@ export async function resetPreferenceCookiesAction(): Promise<void> {
   jar.delete(CONTRAST_COOKIE);
   jar.delete(PALETTE_COOKIE);
   jar.delete(HOME_STATE_COOKIE);
-  revalidatePath("/", "layout");
 }

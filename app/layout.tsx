@@ -4,7 +4,8 @@ import { Analytics } from "@vercel/analytics/react";
 import { HOME_DESCRIPTION, HOME_TITLE, SITE_KEYWORDS, SITE_URL } from "@/lib/seo/site";
 import { SwRegistrar } from "@/components/SwRegistrar";
 import { SearchHost } from "@/components/SearchHost";
-import { CONTRAST_COOKIE } from "@/lib/user-prefs";
+import { CONTRAST_COOKIE, TIME_FORMAT_COOKIE } from "@/lib/user-prefs";
+import { HOUR12_ATTR } from "@/lib/time";
 import "./globals.css";
 import "./nav.css";
 
@@ -92,10 +93,12 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-// Contrast pref (lib/user-prefs.ts) applied before first paint. Reading the
-// cookie here with cookies() made every route dynamic, so no page could be
-// static or ISR. components/ContrastSync.tsx re-applies it after a change.
-const CONTRAST_SCRIPT = `try{var m=document.cookie.match(/(?:^|; *)${CONTRAST_COOKIE}=([^;]*)/);document.body.setAttribute("data-contrast",m&&m[1]==="high"?"high":"normal")}catch(e){}`;
+// Contrast and clock prefs (lib/user-prefs.ts) applied before first paint.
+// Reading the cookies on the server with cookies() makes a route dynamic,
+// so no page could be static or ISR. components/ContrastSync.tsx and
+// components/TimeFormatSync.tsx re-apply them after a change; Ts.tsx and
+// globals.css turn html[data-hour12] into the right clock.
+const PREFS_SCRIPT = `try{var c=document.cookie,m=c.match(/(?:^|; *)${CONTRAST_COOKIE}=([^;]*)/);document.body.setAttribute("data-contrast",m&&m[1]==="high"?"high":"normal");if(/(?:^|; *)${TIME_FORMAT_COOKIE}=12(?:;|$)/.test(c))document.documentElement.setAttribute("${HOUR12_ATTR}","")}catch(e){}`;
 
 export default function RootLayout({
   children,
@@ -104,12 +107,13 @@ export default function RootLayout({
 }) {
   return (
     // suppressHydrationWarning: the (tabs) layout sets data-ss-nav on
-    // <html> before hydration (the collapsed-sidebar choice).
+    // <html> before hydration (the collapsed-sidebar choice), and
+    // PREFS_SCRIPT sets data-hour12.
     <html lang="en" className={`${inter.variable} ${mono.variable}`} suppressHydrationWarning>
-      {/* suppressHydrationWarning: CONTRAST_SCRIPT sets data-contrast on
-          <body> before hydration. */}
+      {/* suppressHydrationWarning: PREFS_SCRIPT sets data-contrast on
+          <body> and data-hour12 on <html> before hydration. */}
       <body className="ss-app bg-ss-bg0 text-ss-fg0" suppressHydrationWarning>
-        <script dangerouslySetInnerHTML={{ __html: CONTRAST_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: PREFS_SCRIPT }} />
         {/* No TooltipProvider here: each <Tooltip> brings its own, so pages
             without tooltips never load the library. */}
         {children}

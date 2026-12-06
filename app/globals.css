@@ -64,6 +64,16 @@ body[data-contrast="high"] {
   --ss-hairline-2: rgba(255, 255, 255, 0.22);
 }
 
+/* 12/24-hour clock (components/Ts.tsx). Both forms ship in the HTML, the
+   12-hour one `hidden`; the root layout's pre-paint script sets
+   html[data-hour12] from the ss_time_format cookie. */
+html[data-hour12] .ss-t24 {
+  display: none;
+}
+html[data-hour12] .ss-t12 {
+  display: inline;
+}
+
 html,
 body {
   background: var(--ss-bg0);
