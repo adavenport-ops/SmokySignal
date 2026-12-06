@@ -95,7 +95,7 @@ export function faqPageJsonLd(entries: readonly FaqEntry[], path: string): JsonL
   };
 }
 
-export function datasetJsonLd(opts: { months?: readonly string[] } = {}): JsonLdObject {
+export function datasetJsonLd(opts: { months?: readonly string[]; since?: string } = {}): JsonLdObject {
   const months = opts.months ?? [];
   // The log is open-ended ("/.."); the newest month on file, when known,
   // is also given as a plain description of how far it runs today.
@@ -112,7 +112,7 @@ export function datasetJsonLd(opts: { months?: readonly string[] } = {}): JsonLd
     isAccessibleForFree: true,
     creator: { "@type": "Organization", "@id": ORG_ID, name: SITE_NAME, url: `${SITE_URL}/` },
     publisher: { "@id": ORG_ID },
-    temporalCoverage: `${LOG_START_DATE}/..`,
+    temporalCoverage: `${opts.since ?? LOG_START_DATE}/..`,
     ...(last ? { temporal: `Monthly, ${months[0]} to ${last} on file` } : {}),
     spatialCoverage: {
       "@type": "Place",

@@ -114,6 +114,11 @@ test("Dataset validates with no months on file", () => {
   roundTrip(datasetJsonLd());
 });
 
+test("Dataset temporal coverage follows the live data-since date when given", () => {
+  // /data passes getDataSince() so the JSON-LD matches the methods text.
+  assert.equal(roundTrip(datasetJsonLd({ since: "2026-10-13" })).temporalCoverage, "2026-10-13/..");
+});
+
 test("plane page: WebPage about the airframe, with model, operator and identifiers", () => {
   const o = roundTrip(planePageJsonLd(N305DK, fleetHex(N305DK)));
   assert.equal(o["@type"], "WebPage");
