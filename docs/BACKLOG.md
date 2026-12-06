@@ -85,6 +85,7 @@ about current code were checked against main at f2e2f44. -->
 - **Files:** `lib/adsb.ts`, `lib/types.ts`, `lib/airports.ts`, `lib/status.ts`, `components/Glanceable.tsx`
 - **Acceptance:** a ground row on a known field with ground speed of 4 kt or more on two ticks shows a "warming up" line; it never flips SMOKEY UP, never pushes and never starts a track; run-ups in place stay silent; fixture tests. Risk to check first: how often the aggregators see ground rows at KOLM and the other bases at all.
 - **Blog line:** When a Smokey starts taxiing, the home screen says so before it is in the air.
+- **Status (2026-12-06, CC):** Parked. The risk check came back poor: in public `/api/history` for 2026-11-22..12-05, 102 flights, only 5 start at null/0 ft and 35 start under 500 ft. The community feeders rarely hear a Smokey on the ramp at its base, so the note would almost never fire. Revisit if the home receiver or a feeder near KOLM starts seeing ground rows.
 
 ### B63 · Time aloft and a heading-home cue
 - **Why:** "Aloft 2 h 08, usually 2 h 10" and "descending toward Olympia" tell a rider whether a bird just launched or is wrapping up. Flight starts live in memory today and reset on a cold start. (AG, CC)

@@ -28,7 +28,16 @@ export const PASS_EXPIRE_MS = 30 * 60 * 1000;
 export type PassEntry = { tier: ProximityTier; lastInsideMs: number };
 export type PassState = Record<string, PassEntry>;
 
-export type TierCandidate = { tail: string; distanceNm: number };
+export type TierCandidate = {
+  tail: string;
+  distanceNm: number;
+  /**
+   * How far off this fix could be, nm (B66, lib/position-uncertainty.ts).
+   * Widens the re-arm slack so an MLAT or stale fix that jumps about does
+   * not end a pass and fire again. Absent for clean ADS-B.
+   */
+  uncertaintyNm?: number;
+};
 export type TierFire = { tail: string; tier: ProximityTier; distanceNm: number };
 
 /** Parse a stored distance, falling back when it is missing or out of range. */
@@ -84,12 +93,16 @@ export function planProximityTiers(args: {
       } else {
         next[c.tail] = { tier: prev.tier, lastInsideMs: args.nowMs };
       }
-    } else if (d > ahead * REARM_FACTOR) {
+    } else if (d > ahead * REARM_FACTOR + slackNm(c.uncertaintyNm)) {
       delete next[c.tail];
     }
     // Between the ring and the re-arm distance: hold the pass as it is.
   }
   return { fire, state: next };
+}
+
+function slackNm(u: number | undefined): number {
+  return typeof u === "number" && Number.isFinite(u) && u > 0 ? u : 0;
 }
 
 /** Parse stored pass state, dropping anything malformed. */

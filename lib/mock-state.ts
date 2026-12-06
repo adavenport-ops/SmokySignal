@@ -161,6 +161,18 @@ export function getMockStateFromRequest(req: Request): MockState | null {
   return parseMockState(new URL(req.url).searchParams.get("mock"));
 }
 
+function markFirstMlat(snap: Snapshot, pred: (a: Aircraft) => boolean): Snapshot {
+  let done = false;
+  return {
+    ...snap,
+    aircraft: snap.aircraft.map((a) => {
+      if (done || !a.airborne || !pred(a)) return a;
+      done = true;
+      return { ...a, obs: { ...(a.obs ?? {}), ml: 1 } };
+    }),
+  };
+}
+
 export function applyMockState(input: Snapshot, state: MockState | null): Snapshot {
   if (!state) return input;
   // Snapshot-level mock states are synthetic, so they must render the same
@@ -199,11 +211,11 @@ export function applyMockState(input: Snapshot, state: MockState | null): Snapsh
     }
     case "multiple":
       // 3 smokey-class + 1 patrol. Drives the "X up" pill sub and the
-      // others-also-up list.
-      return liftAirborne(
-        liftAirborne(snap, isWsp, 3),
+      // others-also-up list. The patrol is an MLAT fix, so the radar
+      // draws its position-uncertainty ring (B66).
+      return markFirstMlat(
+        liftAirborne(liftAirborne(snap, isWsp, 3), isOtherPolice, 1),
         isOtherPolice,
-        1,
       );
     case "stale":
       // Last sample > 15 min ago. Flips the FreshnessLabel amber and
