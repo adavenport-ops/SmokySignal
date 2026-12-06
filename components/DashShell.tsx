@@ -48,7 +48,7 @@ export function DashShell({
   speedWarningAvailable = true,
 }: Props) {
   const snap = useAircraft(initial, mockOn);
-  const { pos } = useRiderPos();
+  const { pos, unavailable: locationBlocked } = useRiderPos();
 
   const smoky = snap.aircraft.find((a) => a.tail === SMOKY_TAIL);
   const up = Boolean(smoky?.airborne);
@@ -104,6 +104,7 @@ export function DashShell({
       <NearestCard
         nearestList={nearestList}
         riderHasFix={Boolean(pos)}
+        locationBlocked={locationBlocked}
         smokyUp={up}
       />
 
@@ -135,10 +136,12 @@ export function DashShell({
 function NearestCard({
   nearestList,
   riderHasFix,
+  locationBlocked,
   smokyUp,
 }: {
   nearestList: Array<{ plane: Aircraft; distanceNm: number }>;
   riderHasFix: boolean;
+  locationBlocked: boolean;
   smokyUp: boolean;
 }) {
   return (
@@ -151,7 +154,7 @@ function NearestCard({
           <NearestRow key={entry.plane.tail} entry={entry} primary={i === 0} />
         ))
       ) : (
-        <NearestEmpty riderHasFix={riderHasFix} smokyUp={smokyUp} />
+        <NearestEmpty riderHasFix={riderHasFix} locationBlocked={locationBlocked} smokyUp={smokyUp} />
       )}
     </Card>
   );
@@ -226,22 +229,17 @@ function NearestRow({
 
 function NearestEmpty({
   riderHasFix,
+  locationBlocked,
   smokyUp,
 }: {
   riderHasFix: boolean;
+  locationBlocked: boolean;
   smokyUp: boolean;
 }) {
   const baseStyle: React.CSSProperties = {
     padding: "12px 14px 16px",
     borderTop: `.5px solid ${SS_TOKENS.hairline}`,
   };
-  if (!riderHasFix) {
-    return (
-      <div style={{ ...baseStyle, fontSize: 13, color: SS_TOKENS.fg2 }}>
-        Need your location to compute distance — accept the prompt above to enable.
-      </div>
-    );
-  }
   if (!smokyUp) {
     return (
       <div
@@ -259,6 +257,18 @@ function NearestEmpty({
         <span style={{ fontSize: 14, color: SS_TOKENS.fg1 }}>
           All clear · Smokey&rsquo;s down
         </span>
+      </div>
+    );
+  }
+  // A bird is up: distance needs the rider's position. Nothing to measure
+  // when the sky is clear, so the location ask only shows when it matters,
+  // and never points at a browser prompt that was already refused.
+  if (!riderHasFix) {
+    return (
+      <div data-testid="nearest-location" style={{ ...baseStyle, fontSize: 13, color: SS_TOKENS.fg2 }}>
+        {locationBlocked
+          ? "Location is blocked, so no distances. Allow it for this site in your browser settings."
+          : "Waiting on your location. Allow it when your browser asks and distances show here."}
       </div>
     );
   }
