@@ -1,7 +1,9 @@
+import { EXPORT_FORMATS, exportCameras, exportFilename, exportPath } from "@/lib/camera-export";
+import type { CameraState } from "@/lib/cameras";
 import Link from "next/link";
 import { SS_TOKENS } from "@/lib/tokens";
 import { TOWNS, townHref } from "@/lib/towns";
-import { CAMERAS } from "@/lib/cameras-data";
+import { CAMERAS, CAMERA_FILES } from "@/lib/cameras-data";
 import {
   CAMERAS_DESCRIPTION,
   CAMERAS_PATH,
@@ -176,6 +178,33 @@ export default function CamerasPage() {
           ) : null}
         </section>
       ) : null}
+
+      <section className={styles.card} data-testid="cameras-downloads" style={{ padding: 16, display: "flex", flexDirection: "column", gap: 8 }}>
+        <h2 className={`ss-eyebrow ${styles.sectionTitle}`} style={{ margin: 0 }}>
+          For your Garmin or TomTom
+        </h2>
+        <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5, color: SS_TOKENS.fg1 }}>
+          Speed and red-light cameras as a file, dated and attributed. GPX loads in most sat-navs and in Garmin BaseCamp or
+          Explore; the CSV is for Garmin POI Loader. Plate readers are left out.
+        </p>
+        <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexWrap: "wrap", gap: 8 }}>
+          {(Object.keys(CAMERA_FILES) as CameraState[]).flatMap((st) =>
+            EXPORT_FORMATS.map((fmt) => (
+              <li key={`${st}-${fmt}`}>
+                <a
+                  href={exportPath(st, fmt)}
+                  download={exportFilename(st, CAMERA_FILES[st], fmt)}
+                  data-testid={`cameras-download-${st.toLowerCase()}-${fmt}`}
+                  className="ss-mono"
+                  style={{ display: "inline-block", fontSize: 13, padding: "6px 10px", borderRadius: 8, border: `1px solid ${SS_TOKENS.hairline2}`, color: SS_TOKENS.fg0, textDecoration: "none" }}
+                >
+                  {st} · {fmt.toUpperCase()} · {exportCameras(CAMERA_FILES[st]).length.toLocaleString("en-US")}
+                </a>
+              </li>
+            )),
+          )}
+        </ul>
+      </section>
 
       <section style={{ display: "flex", flexDirection: "column", gap: 8 }}>
         <h2 className={`ss-eyebrow ${styles.sectionTitle}`} style={{ marginBottom: 0 }}>

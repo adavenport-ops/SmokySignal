@@ -4250,3 +4250,31 @@ test.describe("p14 live-prod audit · proximity tiers and camera direction", () 
     if (api.status() !== 204) expect(pass).toBe(true);
   });
 });
+
+test.describe("p14 live-prod audit · sat-nav camera files", () => {
+  test("115. /cameras offers dated GPX and Garmin CSV downloads without plate readers (B64)", async ({ page, request }) => {
+    const r = await page.goto("/cameras", { waitUntil: "load" });
+    const links = await page.locator('[data-testid="cameras-downloads"] a').count();
+    const gpx = await request.get("/cameras/export/wa.gpx");
+    const body = gpx.status() === 200 ? await gpx.text() : "";
+    const disp = gpx.headers()["content-disposition"] ?? "";
+    const csv = await request.get("/cameras/export/or.csv");
+    const screenshot = await shot(page, "115-camera-downloads");
+    const pass =
+      r?.status() === 200 &&
+      links === 4 &&
+      /<wpt /.test(body) &&
+      /ODbL/.test(body) &&
+      !/Plate reader/.test(body) &&
+      /smokysignal-cameras-wa-\d{4}-\d{2}-\d{2}\.gpx/.test(disp) &&
+      csv.status() === 200;
+    record({
+      claim: "speed and red-light cameras download as dated, attributed GPX and Garmin CSV",
+      category: pass ? "working_as_designed" : "unshipped",
+      pass,
+      evidence: `status=${r?.status()} links=${links} gpx=${gpx.status()} disp=${disp} csv=${csv.status()}`,
+      screenshot,
+    });
+    expect(pass).toBe(true);
+  });
+});
