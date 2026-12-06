@@ -474,6 +474,7 @@ const DAY_MS = 86_400_000;
  * purpose: add a row when a feature ships, and it ages out on its own.
  */
 export const SHIPPED: ReadonlyArray<{ id: string; date: string; pr: number }> = [
+  { id: "story", date: "2026-12-06", pr: 287 },
   { id: "announced", date: "2026-12-06", pr: 275 },
   { id: "weekend", date: "2026-12-06", pr: 244 },
   { id: "cameras", date: "2026-12-05", pr: 229 },
