@@ -25,6 +25,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { RoadRelated } from "@/components/NavRelated";
 import { CAMERAS } from "@/lib/cameras-data";
 import { camerasNearRoad } from "@/lib/road-cameras";
+import { quietHeadline } from "@/lib/road-quiet";
 
 // Cookies (time-format pref) make the route dynamic; the 30-day digest
 // behind it is cached for 5 minutes (lib/history-digest.ts).
@@ -88,6 +89,21 @@ export default async function RoadPage({ params }: Props) {
             <Tile label="30 days" value={String(s.flights30d)} sub={`flight${s.flights30d === 1 ? "" : "s"}`} />
             <Tile label="Time overhead" value={fmtMinutes(s.minutes30d)} sub="within ~2 mi · 30 days" />
           </section>
+
+          {digest.tailsHeard > 0 ? (
+            <section className={styles.card} data-testid="road-quiet-streak" data-days={s.quiet.daysSinceSmokey ?? ""}>
+              <span className="ss-eyebrow">Since Smokey last worked {c.name}</span>
+              <p className="ss-mono" style={{ margin: "4px 0 0", fontSize: 22, fontWeight: 700, color: SS_TOKENS.fg0, letterSpacing: "-.02em" }}>
+                {quietHeadline(s.quiet, s.windowDays)}
+              </p>
+              <p style={{ margin: "4px 0 0", fontSize: 13, lineHeight: 1.5, color: SS_TOKENS.fg1 }}>
+                {s.quiet.daysSinceSmokey == null
+                  ? `No Smokey pass within about 2 mi in the last ${s.windowDays} days.`
+                  : `Longest quiet run in the last ${s.windowDays} days: ${s.quiet.longestQuietDays} day${s.quiet.longestQuietDays === 1 ? "" : "s"}.`}{" "}
+                Counts Smokey-class aircraft we track and hear, Pacific days. A quiet road is history, not an all-clear.
+              </p>
+            </section>
+          ) : null}
 
           {quiet ? (
             <section className={styles.card} data-testid="road-quiet">

@@ -154,7 +154,7 @@ export async function buildHistoryDigest(nowMs: number): Promise<HistoryDigest> 
 
 const cachedDigest = unstable_cache(
   async () => buildHistoryDigest(Date.now()),
-  ["history-digest-v2"],
+  ["history-digest-v3"],
   { revalidate: HISTORY_CACHE_SECONDS },
 );
 

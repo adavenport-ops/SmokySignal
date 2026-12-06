@@ -14,6 +14,7 @@ import { missionLabel } from "./role-display";
 import { cleanPoints, splitSessions } from "./circling";
 import type { TrackPoint } from "./tracks";
 import type { Mission } from "./types";
+import { roadQuiet, type RoadQuiet } from "./road-quiet";
 
 /** A point within this distance of the polyline counts as over the road, nm. */
 export const ROAD_BUFFER_NM = 2;
@@ -212,6 +213,8 @@ export type RoadSummary = {
   /** Newest first, capped. */
   recent: RoadPass[];
   events: RoadEvent[];
+  /** Days since a Smokey pass and the longest quiet run in the window (B52). */
+  quiet: RoadQuiet;
 };
 
 function round1(n: number): number {
@@ -288,6 +291,7 @@ export function summarizeRoad(
     missions,
     recent: [...inWindow].sort((a, b) => b.endTs - a.endTs).slice(0, RECENT_PASSES),
     events: events.filter((e) => e.ts >= since).slice(0, RECENT_EVENTS),
+    quiet: roadQuiet(inWindow, nowMs, windowDays),
   };
 }
 
