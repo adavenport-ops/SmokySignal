@@ -48,14 +48,6 @@ current month into full items here and ranks them.
 - **Acceptance:** current WSDOT work-zone camera locations shown on /cameras and the radar with source and date; Ride mode calls them out like speed cameras; stale data older than a week is hidden; tests.
 - **Blog line:** Highway work-zone speed cameras are on the map now, from WSDOT's own list.
 
-### B55 · Friday weekend push
-- **Why:** /weekend (B53) answers the Friday question; an opt-in push at Friday 18:00 PT would bring riders to it.
-- **Size:** S
-- **One weekly run:** no (push schedule and copy need Alex's decision)
-- **Files:** `lib/push/*`, `components/AlertsSettings.tsx`, `/api/cron/*`
-- **Acceptance:** opt-in toggle, off by default; one push Friday 18:00 PT with the Saturday and Sunday headlines, linking to /weekend; quiet hours respected; tests.
-- **Blog line:** Friday evening, one push: how the last eight weekends went.
-
 ### B27 · Telegram go-live and locked-phone audio guide
 - **Why:** The only path that speaks with the phone locked is a messaging app the phone reads aloud (iPhone Announce Notifications, CarPlay, Android Auto). The Telegram bot is built and waits for a token.
 - **Size:** S

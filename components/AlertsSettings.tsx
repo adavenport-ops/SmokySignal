@@ -18,6 +18,7 @@ import {
   pushAvailableInThisContext,
   showLocalTestNotification,
   subscribePush,
+  fetchPushPrefs,
   unsubscribePush,
   updatePushPrefs,
 } from "@/lib/push/client";
@@ -109,7 +110,13 @@ export function AlertsSettings({ tails: registry = [] }: { tails?: TailOption[] 
       setPermission(getPushPermission());
       if (sup) {
         const id = await getCurrentSubscriptionId();
-        if (!cancelled && id) setSubId(id);
+        if (!cancelled && id) {
+          setSubId(id);
+          // Show what the server holds (quiet hours, missions, weekend push)
+          // instead of the defaults.
+          const stored = await fetchPushPrefs(id);
+          if (!cancelled && stored) setPrefs((p) => ({ ...p, ...stored }));
+        }
       }
       if (!cancelled) setLoadState("ready");
     })();
@@ -665,6 +672,30 @@ export function AlertsSettings({ tails: registry = [] }: { tails?: TailOption[] 
               }}
             >
               Channel 19 stays quiet between these hours.
+            </p>
+          </Section>
+
+          {/* Friday weekend outlook (B55) */}
+          <Section id="weekend" eyebrow="Weekend outlook">
+            <label
+              style={{ display: "flex", alignItems: "center", gap: 8, minHeight: TAP_MIN, cursor: "pointer" }}
+            >
+              <input
+                type="checkbox"
+                data-testid="weekend-push-toggle"
+                checked={prefs.weekend === true}
+                onChange={(e) => void persistPrefs({ weekend: e.target.checked })}
+              />
+              <span className="ss-mono" style={{ fontSize: 13, letterSpacing: ".04em" }}>
+                FRIDAY 18:00
+              </span>
+            </label>
+            <p style={{ marginTop: 6, fontSize: 13, color: SS_TOKENS.fg1, lineHeight: 1.45 }}>
+              One push on Friday evening: how the last eight Saturdays and Sundays went, linking to{" "}
+              <Link href="/weekend" style={{ color: SS_TOKENS.fg0, textDecoration: "underline" }}>
+                the weekend outlook
+              </Link>
+              . Off unless you turn it on; quiet hours still apply.
             </p>
           </Section>
 

@@ -291,3 +291,15 @@ test("no KV configured: 503, nothing sent", async () => {
   assert.equal(r.status, 503);
   assert.equal(h.log.length, 0);
 });
+
+test("audience narrows who receives it (weekend push opt-in)", async () => {
+  const subs = [makeSub(1, { weekend: true }), makeSub(2), makeSub(3, { weekend: false })];
+  const h = harness(subs, async () => ({ statusCode: 201 }));
+  const r = await runAnnouncement(
+    req({ announcement_id: "weekend-2026-12-11", audience: (s) => s.prefs.weekend === true }),
+    h.deps,
+  );
+  assert.strictEqual(r.status, 200);
+  assert.deepStrictEqual(h.log.map((l) => l.endpoint), ["https://fcm.googleapis.com/fcm/send/e1"]);
+  assert.strictEqual((r.body as SendBody).total, 1);
+});

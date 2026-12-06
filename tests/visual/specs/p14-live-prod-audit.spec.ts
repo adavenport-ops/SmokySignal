@@ -4209,4 +4209,24 @@ test.describe("p14 live-prod audit · proximity tiers and camera direction", () 
     });
     expect(pass).toBe(true);
   });
+
+  test("113. /settings/alerts: Friday weekend outlook push is offered, off by default (B55)", async ({ browser, baseURL }) => {
+    const ctx = await browser.newContext({ ...devices["Pixel 7"], baseURL });
+    const page = await ctx.newPage();
+    const r = await page.goto("/settings/alerts#weekend", { waitUntil: "load" });
+    const toggle = page.locator('[data-testid="weekend-push-toggle"]');
+    const shown = await toggle.waitFor({ state: "attached", timeout: 8000 }).then(() => true).catch(() => false);
+    const checked = shown ? await toggle.isChecked() : null;
+    const screenshot = await shot(page, "113-weekend-push");
+    const pass = r?.status() === 200 && shown && checked === false;
+    record({
+      claim: "riders can opt into the Friday weekend outlook push; it starts off",
+      category: pass ? "working_as_designed" : "unshipped",
+      pass,
+      evidence: `status=${r?.status()} shown=${shown} checked=${checked}`,
+      screenshot,
+    });
+    await ctx.close();
+    expect(pass).toBe(true);
+  });
 });

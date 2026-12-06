@@ -292,6 +292,11 @@ export function validatePrefsInput(v: unknown): PrefsValidation {
     }
   }
 
+  if (p.weekend !== undefined) {
+    if (typeof p.weekend !== "boolean") return { ok: false, error: "invalid_weekend" };
+    out.weekend = p.weekend;
+  }
+
   if (p.tz !== undefined) {
     // An unrecognized zone (older browser ICU data, odd alias) shouldn't
     // block arming alerts; fall back to the default rider zone instead.
