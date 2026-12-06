@@ -253,7 +253,7 @@ function Methods({ since }: { since: string }) {
       </p>
       <p style={p}>
         <strong style={{ color: SS_TOKENS.fg0 }}>Coverage.</strong> Receivers are volunteer stations. Low flying,
-        terrain and gaps between stations drop reports, and a tail flying with its transponder off never shows up.
+        terrain and gaps between stations drop reports, and a tail flying with its transponder off never shows up.{" "}
         {FLIGHT_RULE_COPY} Hours run from first report to last.
       </p>
       <p style={p}>
