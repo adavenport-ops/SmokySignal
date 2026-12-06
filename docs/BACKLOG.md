@@ -78,14 +78,6 @@ about current code were checked against main at f2e2f44. -->
 - **Acceptance:** with CAMERAS ON, the speed and red-light camera list is kept on the phone, stamped with its OSM fetch date, and callouts keep working offline; the cache is replaced when the dataset date changes; aircraft JSON is never cached; tested with the network off in dev.
 - **Blog line:** Lose signal on a mountain road and the camera callouts keep working, while the sky is called unknown, not clear.
 
-### B60b · Draft announced patrols from WSP and WTSC releases
-- **Route:** none (helm job)
-- **Why:** B60 shows announced emphasis patrols, but entries are added by hand. The press pages are proxy-blocked from the cloud container; helm reaches them.
-- **Size:** S
-- **One weekly run:** yes
-- **Files:** a new `scripts/patrols-draft.ts`, `data/announced-patrols.json`, a helm launchd job
-- **Acceptance:** a weekly helm job reads the WSP and WTSC news pages, drafts entries with the release URL into a PR for a person to approve; never merges on its own; `npm run patrols:check` passes on the draft.
-
 ### B61 · Helmet audio check and tones-only mode
 - **Route:** `/settings`
 - **Why:** Mesh intercoms clip the first half second of audio, longer than the 180 ms gap in `EARCON_SPEECH_GAP_MS`, and group riders want tones without speech over the intercom. Riders also need a way to hear a test before pulling out. (AG, CC)
@@ -331,6 +323,7 @@ One line each; expand into a full item before building. AG = Antigravity, CC = C
 
 <!-- The weekly job prepends one line per shipped item: - YYYY-MM-DD · B0x · Title · #PR -->
 - 2026-12-06 · B64 · Camera files for Garmin and other sat-navs · #273
+- 2026-12-06 · B60b · Agency watch: daily automated read of WSP, WTSC and county releases into announced patrols (Vercel cron, fixed rules, no model; replaces the helm draft job) · #270
 - 2026-12-06 · B60 · Announced emphasis patrols on /weekend and home (slice 1: data file and display) · #269
 - 2026-12-06 · B58 · Helmet-on brief: per-road status, brief.say, coms automation · #268
 - 2026-12-06 · B56 · Clock-face callouts and a heading-up pointer · #266
