@@ -2,7 +2,7 @@ import { TabBar } from "@/components/TabBar";
 import { Sidebar } from "@/components/Sidebar";
 import { AppBadge } from "@/components/AppBadge";
 import { SecondaryFooter } from "@/components/SecondaryFooter";
-import { ScreenAwakeController } from "@/components/ScreenAwake";
+import { ScreenAwakeController } from "@/components/ScreenAwakeController";
 import { NAV_COLLAPSED_KEY } from "@/lib/nav";
 
 // Applies the rider's collapsed-sidebar choice before first paint, so the

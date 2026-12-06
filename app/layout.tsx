@@ -3,7 +3,6 @@ import { Inter, JetBrains_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/react";
 import { HOME_DESCRIPTION, HOME_TITLE, SITE_KEYWORDS, SITE_URL } from "@/lib/seo/site";
 import { SwRegistrar } from "@/components/SwRegistrar";
-import { TooltipProvider } from "@/components/Tooltip";
 import { SearchHost } from "@/components/SearchHost";
 import { CONTRAST_COOKIE } from "@/lib/user-prefs";
 import "./globals.css";
@@ -111,11 +110,11 @@ export default function RootLayout({
           <body> before hydration. */}
       <body className="ss-app bg-ss-bg0 text-ss-fg0" suppressHydrationWarning>
         <script dangerouslySetInnerHTML={{ __html: CONTRAST_SCRIPT }} />
-        <TooltipProvider>
-          {children}
-          <SwRegistrar />
-          <SearchHost />
-        </TooltipProvider>
+        {/* No TooltipProvider here: each <Tooltip> brings its own, so pages
+            without tooltips never load the library. */}
+        {children}
+        <SwRegistrar />
+        <SearchHost />
         <Analytics />
       </body>
     </html>
