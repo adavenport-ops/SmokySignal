@@ -57,13 +57,6 @@ export const WATCH_SOURCES: ReadonlyArray<WatchSource> = [
     url: "https://www.spokanecounty.gov/RSSFeed.aspx?ModID=1&CID=All-newsflash.xml",
     label: "Spokane County news",
   },
-  {
-    id: "kootenai-county",
-    agency: "Kootenai RAS",
-    kind: "rss",
-    url: "https://www.kcgov.us/RSSFeed.aspx?ModID=1&CID=All-newsflash.xml",
-    label: "Kootenai County news",
-  },
 ];
 
 /** Registry agencies we do not read, and why. */
@@ -77,6 +70,7 @@ export const NOT_WATCHED: Record<string, string> = {
   "Clackamas SO": "Posts to FlashAlert, which sends email but publishes no feed.",
   "Washington Co SO": "Posts to FlashAlert, which sends email but publishes no feed.",
   "Hood River SO": "No county news feed found.",
+  "Kootenai RAS": "Kootenai County's news feed carries no sheriff news and was empty on 2026-12-06.",
   CBP: "Federal; no traffic duty.",
   "WA DNR": "Wildfire duty; no traffic duty.",
   "Chelan FD1": "Fire duty; no traffic duty.",

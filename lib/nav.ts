@@ -373,6 +373,14 @@ export function navSections(nowMs: number = Date.now()): NavSection[] {
           keywords: ["drone", "drones", "uav", "uas", "remote id", "quadcopter", "unmanned", "dfr", "first responder"],
         },
         {
+          id: "announced",
+          label: "Announced patrols",
+          blurb: "Where the emphasis dates come from",
+          href: "/help/announced",
+          icon: "help",
+          keywords: ["emphasis", "patrol", "patrols", "announced", "hve", "high visibility", "wtsc", "target zero", "holiday", "dui", "speed emphasis", "waze"],
+        },
+        {
           id: "legal",
           label: "Legal",
           blurb: "Privacy and terms",
@@ -458,6 +466,7 @@ const DAY_MS = 86_400_000;
  * purpose: add a row when a feature ships, and it ages out on its own.
  */
 export const SHIPPED: ReadonlyArray<{ id: string; date: string; pr: number }> = [
+  { id: "announced", date: "2026-12-06", pr: 275 },
   { id: "weekend", date: "2026-12-06", pr: 244 },
   { id: "cameras", date: "2026-12-05", pr: 229 },
   { id: "drones", date: "2026-12-04", pr: 228 },
