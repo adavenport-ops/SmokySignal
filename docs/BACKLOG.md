@@ -111,15 +111,6 @@ about current code were checked against main at f2e2f44. -->
 - **Acceptance:** live cards show time aloft from the flight's first point today and the tail's median flight length with its sample count; a sustained descent (300 fpm or more) tracking within 25 degrees of its home field shows "heading home"; never an estimated landing time, never a status downgrade while airborne; circling pages add the usual orbit length for that road.
 - **Blog line:** Each bird now shows how long it has been up, what is usual for it, and when it turns for home.
 
-### B64 · Camera files for Garmin and other sat-navs
-- **Route:** `/cameras`
-- **Why:** Plenty of touring and ADV riders run a Zumo, TomTom or Beeline and keep the phone off the bars. A dated GPX and Garmin POI file of the WA and OR speed and red-light cameras puts the data on that hardware with no account. (AG)
-- **Size:** S
-- **One weekly run:** yes
-- **Files:** `lib/cameras.ts`, `lib/cameras-data.ts`, a new `app/cameras/export/route.ts`, `app/(tabs)/cameras/page.tsx`
-- **Acceptance:** GPX and Garmin CSV downloads per state with the OSM fetch date in the filename and metadata and the ODbL notice inside each file; plate readers left out; hot zones, if offered, are a separate file with a different symbol; p14 claim for the download.
-- **Blog line:** Speed and red-light cameras now download as a file for your Garmin or TomTom, dated and attributed.
-
 ### B65 · Field weather decoded and a pass strip
 - **Route:** `/weekend`
 - **Why:** "KBFI 1,200 OVC 3SM BR" means nothing to most riders. A VFR, MVFR, IFR or LIFR badge from the ceiling and visibility we already parse, a plain decode of the four fields, Stampede Pass weather, and pass status for the Cascade crossings are real pre-ride context. (AG, CC)
@@ -339,6 +330,7 @@ One line each; expand into a full item before building. AG = Antigravity, CC = C
 ## Shipped
 
 <!-- The weekly job prepends one line per shipped item: - YYYY-MM-DD · B0x · Title · #PR -->
+- 2026-12-06 · B64 · Camera files for Garmin and other sat-navs · #273
 - 2026-12-06 · B60 · Announced emphasis patrols on /weekend and home (slice 1: data file and display) · #269
 - 2026-12-06 · B58 · Helmet-on brief: per-road status, brief.say, coms automation · #268
 - 2026-12-06 · B56 · Clock-face callouts and a heading-up pointer · #266
