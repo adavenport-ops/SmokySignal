@@ -6,6 +6,7 @@
 // north up) and the altitude profile as a sparkline over time.
 
 import type { TrackPoint } from "./tracks";
+import { plausibleAltitudeMask } from "./altitude-filter";
 
 export type Box = { width: number; height: number; pad?: number };
 export type XY = { x: number; y: number };
@@ -105,8 +106,10 @@ export type Sparkline = {
  * Fixes without an altitude are skipped rather than drawn as zero.
  */
 export function altitudeSparkline(points: ReadonlyArray<TrackPoint>, box: Box): Sparkline {
+  const clean = cleanPoints(points);
+  const ok = plausibleAltitudeMask(clean);
   const pts = decimate(
-    cleanPoints(points).filter((p) => typeof p.alt === "number" && Number.isFinite(p.alt)),
+    clean.filter((p, i) => ok[i] && typeof p.alt === "number" && Number.isFinite(p.alt)),
     MAX_CARD_POINTS,
   );
   if (pts.length < 2) return { d: "", area: "", max_alt_ft: pts[0]?.alt ?? 0, min_alt_ft: pts[0]?.alt ?? 0 };
