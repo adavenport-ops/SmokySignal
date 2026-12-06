@@ -295,7 +295,7 @@ current month into full items here and ranks them.
 ## Shipped
 
 <!-- The weekly job prepends one line per shipped item: - YYYY-MM-DD · B0x · Title · #PR -->
-- 2026-12-06 · B52 · Road pages say how long since Smokey last worked them · #237
+- 2026-12-06 · B52 · Road pages say how long since Smokey last worked them · #238
 - 2026-12-06 · B51 · Oregon fixed cameras: 725 points, Portland included · #236
 - 2026-12-06 · B49 · Fixed cameras near each road, by stretch, on road pages · #235
 - 2026-12-06 · B48 · Camera direction cones on the radar, facing you or away in Ride mode · #234
