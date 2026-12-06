@@ -4185,4 +4185,23 @@ test.describe("p14 live-prod audit · proximity tiers and camera direction", () 
     });
     expect(pass).toBe(true);
   });
+
+  test("112. /weekend: Saturday and Sunday cards from the last eight weekends (B53)", async ({ page }) => {
+    const r = await page.goto("/weekend", { waitUntil: "load" });
+    const sat = page.locator('[data-testid="weekend-sat"]');
+    const sun = page.locator('[data-testid="weekend-sun"]');
+    const lede = (await page.locator('[data-testid="weekend-lede"]').innerText().catch(() => "")).replace(/\s+/g, " ");
+    const satDays = Number((await sat.getAttribute("data-days").catch(() => null)) ?? "-1");
+    const sunDays = Number((await sun.getAttribute("data-days").catch(() => null)) ?? "-1");
+    const screenshot = await shot(page, "112-weekend");
+    const pass = r?.status() === 200 && satDays >= 0 && satDays <= 8 && sunDays >= 0 && sunDays <= 8 && /Saturday/.test(lede) && !/!/.test(lede);
+    record({
+      claim: "weekend outlook page is live with both day cards",
+      category: pass ? "working_as_designed" : "unshipped",
+      pass,
+      evidence: `status=${r?.status()} sat=${satDays} sun=${sunDays} lede=${JSON.stringify(lede.slice(0, 120))}`,
+      screenshot,
+    });
+    expect(pass).toBe(true);
+  });
 });

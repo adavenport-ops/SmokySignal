@@ -28,7 +28,7 @@ export type SitemapInput = {
 };
 
 /** Live pages: their content is as fresh as the last flight we logged. */
-const LIVE = new Set(["/", "/radar", "/flights", "/circling", "/board", "/road", "/near", "/stats", "/forecast", "/data"]);
+const LIVE = new Set(["/", "/radar", "/flights", "/circling", "/board", "/road", "/near", "/stats", "/forecast", "/weekend", "/data"]);
 
 export function buildSitemap(input: SitemapInput): MetadataRoute.Sitemap {
   const newestFlight = input.sessions.reduce((m, s) => Math.max(m, s.end_ts), 0);
