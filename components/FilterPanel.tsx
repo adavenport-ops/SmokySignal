@@ -41,6 +41,7 @@ import {
 } from "@/lib/radar-filter";
 import { getPalette, type PaletteId } from "@/lib/radar-palettes";
 import { COVERAGE_VISIBLE_KEY, readCoverageVisible, setCoverageVisible } from "@/lib/coverage-toggle";
+import { STOPS_VISIBLE_KEY, readStopsVisible, setStopsVisible } from "@/lib/stops-toggle";
 import { radarLegend, type LegendSwatch } from "@/lib/radar-legend";
 import { PaletteChips } from "./PaletteChips";
 import { displayNickname } from "@/lib/nickname-display";
@@ -243,6 +244,7 @@ export function FilterPanel({
               </Pill>
               <CamerasPill />
               <CoveragePill />
+              <StopsPill />
             </Group>
 
             <Group label="Missions">
@@ -469,6 +471,24 @@ function CoveragePill() {
   return (
     <Pill active={on} onClick={() => setCoverageVisible(!on)}>
       Coverage gaps
+    </Pill>
+  );
+}
+
+function StopsPill() {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    setOn(readStopsVisible());
+    const onVis = (e: Event) => {
+      const d = (e as CustomEvent<{ key: string; enabled: boolean }>).detail;
+      if (d?.key === STOPS_VISIBLE_KEY) setOn(d.enabled);
+    };
+    window.addEventListener(LAYER_VISIBILITY_EVENT, onVis);
+    return () => window.removeEventListener(LAYER_VISIBILITY_EVENT, onVis);
+  }, []);
+  return (
+    <Pill active={on} onClick={() => setStopsVisible(!on)}>
+      Traffic stops
     </Pill>
   );
 }

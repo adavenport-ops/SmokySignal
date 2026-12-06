@@ -127,6 +127,13 @@ test("merge: file entries kept, feed high only, same source URL defers to the fi
   assert.deepStrictEqual(mergeAnnounced([FILE_ENTRY], [], [FILE_ENTRY.id]), []);
 });
 
+test("district copies of one push (same agency, dates and places) show once", () => {
+  const d4 = stored({ id: "d4", start: "2026-11-20", end: "2026-11-30", roads: ["SR-26", "US-195", "I-90"], counties: ["Spokane", "Whitman"] });
+  const d6 = stored({ id: "d6", start: "2026-11-20", end: "2026-11-30", roads: ["I-90", "SR-26", "US-195"], counties: ["Whitman", "Spokane"] });
+  const other = stored({ id: "d5", start: "2026-11-20", end: "2026-11-30", roads: ["I-5"], counties: [] });
+  assert.deepStrictEqual(mergeAnnounced([], [d4, d6, other], []).map((p) => p.id), ["feed-d4", "feed-d5"]);
+});
+
 test("merged entries flow through the existing window and place label", () => {
   const out = mergeAnnounced([FILE_ENTRY], [stored({ id: "s", start: "2026-12-05", end: "2026-12-07", roads: [], statewide: true })], []);
   assert.deepStrictEqual(upcomingPatrols("2026-12-06", out).map((p) => p.id), ["feed-s"]);

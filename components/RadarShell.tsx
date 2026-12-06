@@ -16,6 +16,7 @@ import { FlightPathLayer } from "./FlightPathLayer";
 import { UserZoneLayer } from "./UserZoneLayer";
 import { CameraLayer } from "./CameraLayer";
 import { CoverageLayer } from "./CoverageLayer";
+import { StopsLayer } from "./StopsLayer";
 import { AircraftTrailLayer } from "./AircraftTrailLayer";
 import { TrailStatusBadge } from "./TrailStatusBadge";
 import {
@@ -454,6 +455,7 @@ export function RadarShell({
       <UserZoneLayer map={map} />
       <CameraLayer map={map} suppressed={historyOn || live3d} />
       <CoverageLayer map={map} suppressed={historyOn || live3d} />
+      <StopsLayer map={map} suppressed={historyOn || live3d} />
       <AircraftTrailLayer map={map} airborne={airborne} hidden={historyOn} />
       <HistoryOverlay
         map={map}

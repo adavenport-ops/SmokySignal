@@ -4311,4 +4311,38 @@ test.describe("p14 live-prod audit · sat-nav camera files", () => {
     });
     expect(pass).toBe(true);
   });
+  test("117. /api/stops: Seattle and Everett traffic-stop cells with sources; radar LAYERS offers Traffic stops (B60c)", async ({ page, request }) => {
+    const api = await request.get("/api/stops");
+    if (api.status() === 204) {
+      record({ claim: "traffic stops layer data", category: "indeterminate", pass: true, evidence: "204: first daily build not run yet" });
+      return;
+    }
+    const body = (api.status() === 200 ? await api.json() : {}) as {
+      cities?: { id?: string; source?: { url?: string }; ok?: boolean; rows?: number }[];
+      cells?: { lat?: number; lon?: number; count?: number; city?: string }[];
+      note?: string;
+    };
+    const ids = (body.cities ?? []).map((c) => c.id).sort();
+    const cells = body.cells ?? [];
+    await page.goto("/radar", { waitUntil: "load" });
+    await page.getByRole("button", { name: /layers/i }).first().click().catch(() => {});
+    const pill = await page.getByRole("button", { name: "Traffic stops" }).count();
+    const screenshot = await shot(page, "117-radar-layers-stops");
+    const pass =
+      api.status() === 200 &&
+      ids.join(",") === "everett,seattle" &&
+      (body.cities ?? []).every((c) => (c.source?.url ?? "").startsWith("https://data.")) &&
+      cells.length > 0 &&
+      cells.every((c) => typeof c.lat === "number" && typeof c.lon === "number" && (c.count ?? 0) > 0) &&
+      /never where anyone is/i.test(body.note ?? "") &&
+      pill > 0;
+    record({
+      claim: "traffic stops come from two city datasets with sources, and the radar offers the layer",
+      category: pass ? "working_as_designed" : "unshipped",
+      pass,
+      evidence: `api=${api.status()} cities=${ids.join(",")} cells=${cells.length} pill=${pill}`,
+      screenshot,
+    });
+    expect(pass).toBe(true);
+  });
 });

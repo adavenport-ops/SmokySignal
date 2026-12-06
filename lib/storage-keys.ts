@@ -230,3 +230,6 @@ export const REGISTRY_BACKUPS_INDEX_KEY = "registryidx:backups";
 // agencywatch:status → JSON { at, sources: { [id]: SourceStatus } }
 export const AGENCY_WATCH_ITEMS_KEY = "agencywatch:items";
 export const AGENCY_WATCH_STATUS_KEY = "agencywatch:status";
+
+/** City traffic stops (Seattle, Everett) folded into grid cells (B60c, lib/stops/). Rebuilt daily, no TTL. */
+export const STOPS_KEY = "stops:v1";

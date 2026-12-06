@@ -38,6 +38,14 @@ export function feedToAnnounced(p: StoredPatrol): AnnouncedPatrol | null {
   };
 }
 
+function placeKey(p: AnnouncedPatrol): string {
+  return [...p.roads].sort().join("|") + "#" + [...p.counties].sort().join("|") + "#" + (p.statewide ? "s" : "");
+}
+
+function sameWindowAndPlace(a: AnnouncedPatrol, b: AnnouncedPatrol): boolean {
+  return a.agency === b.agency && a.start === b.start && a.end === b.end && placeKey(a) === placeKey(b);
+}
+
 export function mergeAnnounced(
   file: ReadonlyArray<AnnouncedPatrol>,
   feed: ReadonlyArray<StoredPatrol>,
@@ -52,6 +60,8 @@ export function mergeAnnounced(
     const a = feedToAnnounced(s);
     if (!a || hidden.has(a.id)) continue;
     if (file.some((f) => sameUrl(f.source, a.source))) continue;
+    // WSP sends one release per district for the same holiday push: same dates, same places.
+    if (out.some((o) => sameWindowAndPlace(o, a))) continue;
     out.push(a);
   }
   return out;
