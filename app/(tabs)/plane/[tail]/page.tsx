@@ -122,19 +122,19 @@ export default async function PlanePage({ params, searchParams }: Props) {
         gap: 16,
       }}
     >
-      <Breadcrumbs items={[{ label: "Aircraft", href: "/aircraft" }, { label: entry.tail }]} />
+      {/* Breadcrumb and page actions share one row; on a narrow phone the
+          actions wrap under it and stay right-aligned (marginLeft auto). */}
       <div
         style={{
           display: "flex",
-          justifyContent: "flex-end",
+          flexWrap: "wrap",
           alignItems: "center",
-          gap: 8,
-          // The breadcrumb above is the way back up; this row only
-          // carries page actions.
-          marginTop: -8,
+          columnGap: 12,
+          rowGap: 0,
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+        <Breadcrumbs items={[{ label: "Aircraft", href: "/aircraft" }, { label: entry.tail }]} />
+        <div style={{ display: "flex", alignItems: "center", gap: 8, marginLeft: "auto" }}>
           <a
             href="#flight-history"
             className="ss-mono"
