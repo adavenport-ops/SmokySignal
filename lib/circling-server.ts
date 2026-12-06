@@ -16,6 +16,8 @@ import { missionLabel } from "./role-display";
 import { normalizeMission } from "./mission";
 import { getOpenAlerts } from "./wsdot";
 import { alertLine, nearestAlert } from "./wsdot-alerts-core";
+import { loadUsualOrbits } from "./rollup-read";
+import { usualOrbitLine } from "./usual-orbit";
 export type AlsoUp = { tail: string; name: string; missionLabel: string };
 
 export type CirclingResponse = {
@@ -83,10 +85,15 @@ export async function getCirclingNow(nowMs = Date.now()): Promise<CirclingRespon
       });
   }
   if (patterns.length > 0) {
-    const alerts = await getOpenAlerts(nowMs).catch(() => []);
+    const [alerts, usual] = await Promise.all([
+      getOpenAlerts(nowMs).catch(() => []),
+      loadUsualOrbits().catch(() => null),
+    ]);
     for (const p of patterns) {
       const near = nearestAlert({ lat: p.lat, lon: p.lon }, alerts);
       if (near) p.nearAlert = alertLine(near);
+      const line = usual ? usualOrbitLine(usual, p.tail, p.road) : null;
+      if (line) p.usualHere = line;
     }
   }
   return {
