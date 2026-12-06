@@ -56,16 +56,36 @@ Preview, then redeploy.
 - `ADSBLOL_API_KEY=<key>` (sent as `x-api-key`, `lib/feeds/adsblol.ts`)
 - `ADSBLOL_DAILY_QUOTA=1000` (adhoc) or `7200` (feeder)
 
+The quota must match the key's real tier. The gate trusts
+`ADSBLOL_DAILY_QUOTA`; set it higher than the key allows and the 30 s tick
+spends the whole day's allowance in about eight hours, then lol answers
+429 until 00:00 UTC. That is what the nightly 429s on 2026-12-01 and
+2026-12-06 were: a 1,000/day key with the quota set to 7200.
+
+Where it stands (2026-12-06):
+
+- Production has carried an adhoc key (1,000/day) since 2026-11-19.
+  Production `ADSBLOL_DAILY_QUOTA` is to be set to `1000` until the
+  feeder key lands.
+- Preview carries an anonymous key (500/day, 30 days, from the
+  proof-of-work page). Preview's quota stays at the 500 default.
+
 How each key is issued (read 2026-12-06):
 
+- **Anonymous**, adsb.lol/pow: a proof-of-work puzzle in the browser,
+  500/day, expires after 30 days. A stopgap, not a tier worth running prod
+  on.
 - **Adhoc**, adsb.lol/request: name, email, use, ODbL answer. Email is
   verified by sending one mail from that address; then a person reviews
-  it. Requested 2026-12-06 for SmokySignal, in review.
+  it. Approved 2026-11-19 for SmokySignal. A second request on
+  2026-12-06 duplicates it and can lapse.
 - **Feeder**, adsb.lol/receiver: receiver id and email, requested from the
   same public IP the receiver feeds from. A station is not queued until it
-  has fed for "a couple of weeks", so not before mid-December 2026.
+  has fed for "a couple of weeks". Tried 2026-12-06: refused, station
+  seen for less than two weeks. Eligible from about 2026-12-15; on
+  issue, swap the key and set the quota to `7200` together.
 
-Check after setting either: `/api/health` `feeds.lol.status` stays `ok`
+Check after any key or quota change: `/api/health` `feeds.lol.status` stays `ok`
 and no 429 `retry_at` for a day.
 
 ## Option B: direct ingest (not built, on purpose)
