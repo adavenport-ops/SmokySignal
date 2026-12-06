@@ -315,6 +315,7 @@ One line each; expand into a full item before building. AG = Antigravity, CC = C
 ## Shipped
 
 <!-- The weekly job prepends one line per shipped item: - YYYY-MM-DD · B0x · Title · #PR -->
+- 2026-12-06 · B61 · Helmet audio check, wake lead and tones-only mode · #278
 - 2026-12-06 · B60b · Announced patrols on agency pages, and /help/announced on what is read and what is not · #275
 - 2026-12-06 · B64 · Camera files for Garmin and other sat-navs · #273
 - 2026-12-06 · B60b · Agency watch: daily automated read of WSP, WTSC and county releases into announced patrols (Vercel cron, fixed rules, no model; replaces the helm draft job) · #270
