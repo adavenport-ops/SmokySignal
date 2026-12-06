@@ -15,7 +15,7 @@ import { MonthSelect } from "@/components/MonthSelect";
 import { getLearningState } from "@/lib/learning";
 import { getTimeFormatPref, isHour12 } from "@/lib/user-prefs";
 import { getSnapshot } from "@/lib/snapshot";
-import { getRegistry } from "@/lib/registry";
+import { getRegistryCached } from "@/lib/registry";
 import { MISSIONS, normalizeMission, resolveAllowedTails } from "@/lib/mission";
 import { missionLabel } from "@/lib/role-display";
 import { monthLabel } from "@/lib/pt-range";
@@ -69,6 +69,14 @@ const loadMonth = unstable_cache(
   { revalidate: CACHE_SECONDS },
 );
 
+// The hour-by-weekday grid is an aggregate of the last 500 activity
+// events; it read and parsed the whole list on every request.
+const loadGrid = unstable_cache(
+  async (tails: string[] | null) => getForecastGrid({ tails: tails ? new Set(tails) : null }),
+  ["forecast-grid-v1"],
+  { revalidate: CACHE_SECONDS },
+);
+
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
 
 type SP = { mock?: string; month?: string; mission?: string; missions?: string };
@@ -94,13 +102,13 @@ export default async function ForecastPage({
   // chips. Default: Smokey. Applies to both the forecast and the month
   // view, so every count below changes with it.
   const mission = parseForecastMission(searchParams.mission, searchParams.missions);
-  const fleet = await getRegistry();
+  const fleet = await getRegistryCached();
   const allowedTails = resolveAllowedTails(fleet, { roles: forecastRoles(mission) });
   const present = new Set(fleet.map((f) => normalizeMission(f.role)));
   const missionOptions = MISSIONS.filter((m) => present.has(m));
   const missionName = mission === "all" ? "Everything" : missionLabel(mission);
   const [realGrid, realLearning, realSnap] = await Promise.all([
-    getForecastGrid({ tails: allowedTails }),
+    loadGrid(allowedTails ? [...allowedTails].sort() : null),
     getLearningState(),
     getSnapshot(),
   ]);

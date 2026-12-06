@@ -1,3 +1,4 @@
+import { waitUntil } from "@vercel/functions";
 import { buildSnapshot } from "./adsb";
 import { cacheGet, cacheSet, getRedis } from "./cache";
 import { logTracks } from "./tracks";
@@ -63,6 +64,37 @@ export async function peekHealthSnapshot(): Promise<Snapshot | null> {
   return await cacheGet<Snapshot>(HEALTH_KEY);
 }
 
+async function writeSideChannels(snap: Snapshot): Promise<void> {
+  // Append airborne positions + record state-change activity events.
+  // Both are best-effort: never fail a regen on a side-channel error.
+  try {
+    await Promise.all([logTracks(snap), recordActivity(snap)]);
+  } catch (e) {
+    console.warn("[snapshot] side-channel write failed:", e);
+  }
+  // Stamp the canary if any tail is airborne.
+  if (snap.aircraft.some((a) => a.airborne)) {
+    try {
+      await cacheSet(LAST_AIRBORNE_KEY, snap.fetched_at, LAST_AIRBORNE_TTL_SECONDS);
+    } catch (e) {
+      console.warn("[snapshot] last-airborne stamp failed:", e);
+    }
+  }
+  // Health mirror gets a much longer TTL so the cron pipeline is
+  // observable between hot-path cache expirations.
+  try {
+    await cacheSet(HEALTH_KEY, snap, HEALTH_TTL_SECONDS);
+  } catch (e) {
+    console.warn("[snapshot] health-mirror write failed:", e);
+  }
+}
+
+// Registered synchronously, before the response can finish. Off Vercel
+// waitUntil is a no-op and the promise still runs in-process.
+function deferSideChannels(snap: Snapshot): void {
+  waitUntil(writeSideChannels(snap));
+}
+
 // Single-flight: collapse concurrent calls within the cache window into one
 // upstream fetch so 100 riders = 1 call per feed.
 let inflight: Promise<Snapshot> | null = null;
@@ -112,32 +144,14 @@ export async function getSnapshot(): Promise<Snapshot> {
         console.warn("[snapshot] hot-path cache write failed:", e);
       }
 
-      // Append airborne positions + record state-change activity events.
-      // Both are best-effort: never fail /api/aircraft on a side-channel error.
-      try {
-        await Promise.all([logTracks(snap), recordActivity(snap)]);
-      } catch (e) {
-        console.warn("[snapshot] side-channel write failed:", e);
-      }
-      // Stamp the canary if any tail is airborne.
-      if (snap.aircraft.some((a) => a.airborne)) {
-        try {
-          await cacheSet(
-            LAST_AIRBORNE_KEY,
-            snap.fetched_at,
-            LAST_AIRBORNE_TTL_SECONDS,
-          );
-        } catch (e) {
-          console.warn("[snapshot] last-airborne stamp failed:", e);
-        }
-      }
-      // Health mirror gets a much longer TTL so the cron pipeline is
-      // observable between hot-path cache expirations.
-      try {
-        await cacheSet(HEALTH_KEY, snap, HEALTH_TTL_SECONDS);
-      } catch (e) {
-        console.warn("[snapshot] health-mirror write failed:", e);
-      }
+      // Side channels: track log, activity diff (and the push fan-out it
+      // starts), the airborne canary and the health mirror. They ran before
+      // the snapshot was returned, adding several KV round trips to every
+      // regen a page render or /api/aircraft poll waited on. Now they run
+      // after the response (waitUntil on Vercel, a floating promise
+      // elsewhere). The hot-path cache above is still written first, so
+      // the cross-instance dedupe window is unchanged.
+      deferSideChannels(snap);
       lastSource = snap.source;
       return snap;
     } finally {

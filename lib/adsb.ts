@@ -16,7 +16,8 @@ import {
   rememberFeedRows,
   writeFeedStatus,
 } from "./feed-runtime";
-import { fetchAdsbFiWithList, type FiListResult } from "./feeds/adsbfi";
+import { fetchAdsbFi, hexListEnabled, type FiListResult } from "./feeds/adsbfi";
+import { fiCircleWithCachedList } from "./fi-list-cache";
 import { fetchAdsbLol } from "./feeds/adsblol";
 import { airplanesLiveEnabled, fetchAirplanesLive } from "./feeds/airplaneslive";
 import { FeedHttpError } from "./feeds/http";
@@ -89,8 +90,14 @@ function regionalFeeds(
     {
       src: "fi",
       // Circle, plus the registry hex list unless SS_FEED_HEXLIST=0 (B34b).
+      // The list comes from the last background refresh (lib/fi-list-cache.ts)
+      // so this leg never waits out adsb.fi's 1 req/s spacing.
       fetch: async () => {
-        const r = await fetchAdsbFiWithList(REGION, [...fleet], budget);
+        if (!hexListEnabled()) {
+          onList(null);
+          return fetchAdsbFi(REGION, budget);
+        }
+        const r = await fiCircleWithCachedList([...fleet], () => fetchAdsbFi(REGION, budget));
         onList(r.list);
         return r.rows;
       },
