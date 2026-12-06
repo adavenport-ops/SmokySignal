@@ -675,6 +675,27 @@ export function AlertsSettings({ tails: registry = [] }: { tails?: TailOption[] 
             </p>
           </Section>
 
+          {/* All-clear when the last bird lands (B59) */}
+          <Section id="all-clear" eyebrow="All clear">
+            <label
+              style={{ display: "flex", alignItems: "center", gap: 8, minHeight: TAP_MIN, cursor: "pointer" }}
+            >
+              <input
+                type="checkbox"
+                data-testid="all-clear-push-toggle"
+                checked={prefs.allClear === true}
+                onChange={(e) => void persistPrefs({ allClear: e.target.checked })}
+              />
+              <span className="ss-mono" style={{ fontSize: 13, letterSpacing: ".04em" }}>
+                PING WHEN THE LAST ONE LANDS
+              </span>
+            </label>
+            <p style={{ marginTop: 6, fontSize: 13, color: SS_TOKENS.fg1, lineHeight: 1.45 }}>
+              One more push when the last bird you follow is down, so the phone can stay in your pocket.
+              Only when it lands near a field or comes down on descent; a lost signal stays silent. Quiet hours still apply.
+            </p>
+          </Section>
+
           {/* Friday weekend outlook (B55) */}
           <Section id="weekend" eyebrow="Weekend outlook">
             <label

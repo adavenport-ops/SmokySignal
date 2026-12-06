@@ -292,6 +292,10 @@ export function validatePrefsInput(v: unknown): PrefsValidation {
     }
   }
 
+  if (p.allClear !== undefined) {
+    if (typeof p.allClear !== "boolean") return { ok: false, error: "invalid_all_clear" };
+    out.allClear = p.allClear;
+  }
   if (p.weekend !== undefined) {
     if (typeof p.weekend !== "boolean") return { ok: false, error: "invalid_weekend" };
     out.weekend = p.weekend;

@@ -34,7 +34,7 @@ export const COOLDOWN_TTL_SECONDS = 20 * 60;
 const PUSH_TTL_SECONDS = 600;
 
 let vapidConfigured = false;
-function ensureVapid(): boolean {
+export function ensureVapid(): boolean {
   if (vapidConfigured) return true;
   const pub = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
   const priv = process.env.VAPID_PRIVATE_KEY;
