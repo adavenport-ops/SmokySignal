@@ -80,7 +80,7 @@ about current code were checked against main at f2e2f44. -->
 
 ### B57 · Dead-zone honesty: cached cameras in a dead zone
 - **Route:** `/glance`
-- **Why:** SR-410 past Greenwater, US-2 past Index and Hood Canal lose signal for half an hour. Ride mode now says so (B57a); the fixed-camera callouts still need the camera list in hand when the signal goes. (AG, sharpened)
+- **Why:** SR-410 past Greenwater, US-2 past Index and Hood Canal lose signal for half an hour. Ride mode now says so (B57a, #264); the fixed-camera callouts still need the camera list in hand when the signal goes. (AG, sharpened)
 - **Size:** S
 - **One weekly run:** yes
 - **Files:** `public/sw.js`, `lib/camera-callouts.ts`, `app/glance/GlanceView.tsx`
@@ -366,6 +366,7 @@ One line each; expand into a full item before building. AG = Antigravity, CC = C
 ## Shipped
 
 <!-- The weekly job prepends one line per shipped item: - YYYY-MM-DD · B0x · Title · #PR -->
+- 2026-12-06 · B57a · Ride mode says when the sky goes unknown in a dead zone, and when reads come back · #264
 - 2026-12-06 · B11 · Badge rides the shared aircraft poll · #260
 - 2026-12-06 · B12 · Key indexes replace the Redis SCANs · #254
 - 2026-12-06 · B02 · Radar key and coverage gaps layer · #252
