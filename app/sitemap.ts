@@ -14,6 +14,7 @@ import { getRegistry } from "@/lib/registry";
 import { CORRIDORS } from "@/lib/corridor";
 import { TOWNS } from "@/lib/towns";
 import { agencySlugs } from "@/lib/agency-page";
+import { STATE_SLUGS } from "@/lib/state-page";
 import { hasKv } from "@/lib/cache";
 import { loadHistory } from "@/lib/history";
 import { parseHistoryQuery } from "@/lib/history-core";
@@ -86,6 +87,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     agencySlugs: agencySlugs()
       .filter((a) => fleet.some((f) => f.operator === a.code))
       .map((a) => a.slug),
+    stateSlugs: STATE_SLUGS,
     wrapYears,
     blog,
     sessions,
