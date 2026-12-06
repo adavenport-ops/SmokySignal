@@ -10,6 +10,8 @@ import {
   conePolygon,
   parseDirections,
   countByKind,
+  countByState,
+  type CameraState,
   operatorName,
   osmUrl,
   topValues,
@@ -17,7 +19,7 @@ import {
   validateCameras,
   type CameraFile,
 } from "./cameras";
-import { CAMERAS } from "./cameras-data";
+import { CAMERAS, CAMERA_FILES } from "./cameras-data";
 
 test("kinds come from OSM tags", () => {
   assert.equal(cameraKind({ "surveillance:type": "ALPR", man_made: "surveillance" }), "alpr");
@@ -64,8 +66,15 @@ test("validateCameras catches bad rows and licence", () => {
   assert.ok(errs.some((e) => /outside WA/.test(e)));
 });
 
-test("the committed file is valid ODbL data", () => {
-  assert.deepEqual(validateCameras(CAMERAS), []);
+test("each committed state file is valid ODbL data, and the merge keeps every camera once", () => {
+  for (const st of Object.keys(CAMERA_FILES) as CameraState[]) {
+    assert.deepEqual(validateCameras(CAMERA_FILES[st], st), [], st);
+  }
+  const total = Object.values(CAMERA_FILES).reduce((n, f) => n + f.cameras.length, 0);
+  assert.equal(CAMERAS.cameras.length, total);
+  assert.equal(new Set(CAMERAS.cameras.map((c) => c.id)).size, total, "no id in two state files");
+  assert.ok(CAMERAS.cameras.every((c) => c.state === "WA" || c.state === "OR"));
+  assert.deepEqual(countByState(CAMERAS.cameras).map((r) => r.state), ["WA", "OR"]);
   assert.equal(CAMERAS.source.license, "ODbL 1.0");
   assert.match(CAMERAS.source.url, /openstreetmap\.org\/copyright/);
 });

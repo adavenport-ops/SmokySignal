@@ -30,6 +30,8 @@ export type Camera = {
   operator?: string;
   /** direction tag, degrees or cardinal, as mapped. */
   direction?: string;
+  /** Set when files are merged (lib/cameras-data.ts); not stored in the per-state file. */
+  state?: CameraState;
 };
 
 /** States with a camera file. Bounds are a loose box around the state, for sanity checks. */
@@ -61,7 +63,7 @@ export type CameraFile = {
 export const CAMERAS_PATH = "/cameras";
 export const CAMERAS_TITLE = "Fixed cameras: plate readers, speed and red-light cameras";
 export const CAMERAS_DESCRIPTION =
-  "Where Flock and other automated plate readers, speed cameras and red-light cameras sit in Washington, from OpenStreetMap. Crowd-mapped, with counts by town and operator.";
+  "Where Flock and other automated plate readers, speed cameras and red-light cameras sit in Washington and Oregon, from OpenStreetMap. Crowd-mapped, with counts by state, town and operator.";
 
 export const OSM_SOURCE = {
   name: "OpenStreetMap contributors",
@@ -181,6 +183,16 @@ export function validateCameras(f: CameraFile, state: CameraState = "WA"): strin
     if (!inBox(c.lat, c.lon, box)) out.push(`${c.id}: outside ${state}`);
   }
   return out;
+}
+
+/** Per-state counts, in CAMERA_STATES order, states with no cameras left out. */
+export function countByState(cams: readonly Camera[]): Array<{ state: CameraState; name: string; counts: Record<CameraKind, number>; total: number }> {
+  return (Object.keys(CAMERA_STATES) as CameraState[])
+    .map((st) => {
+      const counts = countByKind(cams.filter((c) => (c.state ?? "WA") === st));
+      return { state: st, name: CAMERA_STATES[st].name, counts, total: counts.alpr + counts.speed + counts.red_light };
+    })
+    .filter((r) => r.total > 0);
 }
 
 export function countByKind(cams: readonly Camera[]): Record<CameraKind, number> {

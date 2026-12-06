@@ -4153,4 +4153,20 @@ test.describe("p14 live-prod audit · proximity tiers and camera direction", () 
     });
     expect(pass).toBe(true);
   });
+
+  test("110. /cameras lists Washington and Oregon counts (B51)", async ({ page }) => {
+    const r = await page.goto("/cameras", { waitUntil: "load" });
+    const wa = await page.locator('[data-testid="cameras-by-state"] [data-state="WA"]').count();
+    const or = await page.locator('[data-testid="cameras-by-state"] [data-state="OR"]').count();
+    const screenshot = await shot(page, "110-cameras-by-state");
+    const pass = r?.status() === 200 && wa === 1 && or === 1;
+    record({
+      claim: "fixed cameras cover Washington and Oregon",
+      category: pass ? "working_as_designed" : "unshipped",
+      pass,
+      evidence: `status=${r?.status()} wa=${wa} or=${or}`,
+      screenshot,
+    });
+    expect(pass).toBe(true);
+  });
 });
