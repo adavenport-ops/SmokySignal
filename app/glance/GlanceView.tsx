@@ -35,6 +35,7 @@ import { isRiding, startRide, stopRide, subscribeRide } from "@/lib/ride-mode";
 import { speakAlert } from "@/lib/voice-mode";
 import {
   CAMERA_CALLOUT_KEY,
+  HEADING_MIN_MI,
   INITIAL_CAMERA_STATE,
   headingFrom,
   parseCameraCallouts,
@@ -54,14 +55,19 @@ import {
 import {
   CALLOUT_REPEATS,
   CALLOUT_REPEAT_KEY,
+  HEADING_MAX_AGE_MS,
   INITIAL_CALLOUT_STATE,
+  clockHour,
+  nextRideHeading,
   noteSpoken,
   parseRepeat,
   planCallout,
   rideStartState,
   type CalloutRepeat,
   type CalloutState,
+  type RideHeading,
 } from "@/lib/ride-callouts";
+import { haversineNm } from "@/lib/geo";
 import s from "./glance.module.css";
 
 const POLL_MS = 15_000;
@@ -264,6 +270,12 @@ export function GlanceView({
   const nearName = m.nearest?.name ?? "";
   const nearMiles = m.nearest?.miles ?? 0;
   const nearCompass = m.nearest?.compass ?? "";
+  const nearBearing = m.nearest?.bearingDeg ?? null;
+  // Clock callouts (B56): the rider's travel heading, computed on the
+  // phone from timed fixes and never sent anywhere.
+  const [rideHeading, setRideHeading] = useState<RideHeading | null>(null);
+  const headingDeg =
+    rideHeading && now - rideHeading.at <= HEADING_MAX_AGE_MS ? rideHeading.deg : null;
   useEffect(() => {
     const next = { kind: m.kind, count: m.count };
     // Just back on screen: the stale read is the old snapshot, not a dead zone (B57).
@@ -293,10 +305,12 @@ export function GlanceView({
             name: nearName,
             miles: nearMiles,
             compass: nearCompass,
+            bearingDeg: nearBearing ?? undefined,
           }
         : null,
       t,
       repeat,
+      headingDeg,
     );
     callouts.current = plan.state;
     if (plan.say) speakAlert(plan.say, "near");
@@ -307,6 +321,8 @@ export function GlanceView({
     nearName,
     nearMiles,
     nearCompass,
+    nearBearing,
+    headingDeg,
     riding,
     repeat,
     calloutTick,
@@ -318,6 +334,7 @@ export function GlanceView({
   const [cams, setCams] = useState<Camera[]>([]);
   const camState = useRef<CameraCalloutState>(INITIAL_CAMERA_STATE);
   const lastFix = useRef<{ lat: number; lon: number } | null>(null);
+  const lastFixAt = useRef<number>(0);
   const heading = useRef<number | null>(null);
   useEffect(() => {
     try {
@@ -352,12 +369,19 @@ export function GlanceView({
   // Heading from the last two meaningful fixes.
   useEffect(() => {
     if (!rider) return;
-    const h = headingFrom(lastFix.current, rider);
-    if (h != null) {
+    const t = Date.now();
+    const prevFix = lastFix.current;
+    const h = headingFrom(prevFix, rider);
+    if (h != null && prevFix) {
       heading.current = h;
+      const miles = haversineNm(prevFix.lat, prevFix.lon, rider.lat, rider.lon) / 0.868976;
+      const seconds = (t - lastFixAt.current) / 1000;
+      setRideHeading((prev) => nextRideHeading(prev, { bearingDeg: h, miles, seconds }, t, HEADING_MIN_MI));
       lastFix.current = rider;
-    } else if (!lastFix.current) {
+      lastFixAt.current = t;
+    } else if (!prevFix) {
       lastFix.current = rider;
+      lastFixAt.current = t;
     }
   }, [rider]);
   useEffect(() => {
@@ -515,7 +539,7 @@ export function GlanceView({
           </h1>
           <p className={s.sub}>{subLine(m)}</p>
         </div>
-        <Panel m={m} read={read} />
+        <Panel m={m} read={read} headingDeg={headingDeg} />
       </div>
 
       {mounted && !riding && summary && (
@@ -572,7 +596,7 @@ function subLine(m: GlanceModel): string {
   return "Feed's quiet.";
 }
 
-function Panel({ m, read }: { m: GlanceModel; read: string | null }) {
+function Panel({ m, read, headingDeg }: { m: GlanceModel; read: string | null; headingDeg: number | null }) {
   if (m.kind === "up" && m.nearest) {
     return (
       <section
@@ -584,10 +608,25 @@ function Panel({ m, read }: { m: GlanceModel; read: string | null }) {
           Nearest &middot; {m.nearest.name}
         </span>
         <span className={`${s.dist} ss-mono`}>{fmtMiles(m.nearest.miles)}</span>
-        <span className={`${s.bearing} ss-mono`}>
-          {m.nearest.compass} {String(m.nearest.bearingDeg).padStart(3, "0")}
-          &deg;
-        </span>
+        {headingDeg != null ? (
+          <span className={`${s.bearing} ss-mono`} data-glance-pointer style={{ display: "inline-flex", alignItems: "center", gap: "0.25em" }}>
+            <svg
+              aria-hidden
+              viewBox="0 0 24 24"
+              width="1em"
+              height="1em"
+              style={{ transform: `rotate(${m.nearest.bearingDeg - headingDeg}deg)`, flex: "0 0 auto" }}
+            >
+              <path d="M12 2 L19 20 L12 16 L5 20 Z" fill="currentColor" />
+            </svg>
+            {clockHour(m.nearest.bearingDeg, headingDeg)} o&apos;clock
+          </span>
+        ) : (
+          <span className={`${s.bearing} ss-mono`}>
+            {m.nearest.compass} {String(m.nearest.bearingDeg).padStart(3, "0")}
+            &deg;
+          </span>
+        )}
       </section>
     );
   }
