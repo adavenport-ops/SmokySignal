@@ -140,14 +140,6 @@ current month into full items here and ranks them.
 - **Acceptance:** a rider can pick one or more corridors in /settings/alerts; a takeoff or a pass within 2 nm of a picked corridor pushes, others do not; legacy prefs without corridors behave as before; node:test covers matching and validation.
 - **Blog line:** Alerts can follow your road now: pick I-5 or SR-167 and you only hear about the bird over it.
 
-### B02 · Radar coverage layer and legend (#75, #76)
-- **Why:** The map has no legend, and a quiet patch can mean unheard, not empty. Riders should know what each colour means and where the receivers go deaf.
-- **Size:** M
-- **One weekly run:** no (radar components are shared with other work; needs a design pass)
-- **Files:** `components/RadarMap.tsx`, `components/RadarShell.tsx`, `lib/coverage.ts`, `app/api/coverage/route.ts`, a new `components/RadarLegend.tsx`
-- **Acceptance:** a LEGEND control explains heat, routes, trails, rings and live glyphs; an optional COVERAGE layer shades cells with frequent lost contact; the geofence button explains itself when disabled (#76); closes #75 and #76.
-- **Blog line:** The radar has a legend now, and a coverage layer that shows where low flights tend to drop off the receivers.
-
 ### B04 · Signature moment: bird-up takeover
 - **Why:** The moment Smokey goes up should read across a parking lot: full-bleed orange edge, a 96 px readout, a needle toward the bird.
 - **Size:** S
@@ -263,6 +255,7 @@ current month into full items here and ranks them.
 ## Shipped
 
 <!-- The weekly job prepends one line per shipped item: - YYYY-MM-DD · B0x · Title · #PR -->
+- 2026-12-06 · B02 · Radar key and coverage gaps layer · #252
 - 2026-12-05 · B03 · Weather line: one-line field ceiling, visibility and wind under the hero · #251
 - 2026-12-05 · B29 · Flight split audit: a receiver gap no longer splits a flight · #249
 - 2026-12-06 · B55 · Friday weekend push · #246
