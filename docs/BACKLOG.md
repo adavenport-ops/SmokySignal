@@ -308,6 +308,7 @@ One line each; expand into a full item before building. AG = Antigravity, CC = C
 ## Shipped
 
 <!-- The weekly job prepends one line per shipped item: - YYYY-MM-DD · B0x · Title · #PR -->
+- 2026-12-06 · B63 · Usual flight length, heading-home line, time aloft across cold starts · #286
 - 2026-12-06 · B66 · Position uncertainty ring for MLAT and late fixes · #283
 - 2026-12-06 · B60c · Traffic stops radar layer: Seattle and Everett city data, 90 days, daily cron · #280
 - 2026-12-06 · B65 · Field weather: flight category, tap-to-decode, Stampede Pass on /weekend and I-90 (slice 1; pass strip waits on a WSDOT access code) · #281
