@@ -29,6 +29,8 @@ import { HomeMiniMap } from "./HomeMiniMap";
 import { ScreenAwakeToggle } from "./ScreenAwake";
 import { HomeRecent } from "./HomeRecent";
 import { displayNickname } from "@/lib/nickname-display";
+import { headingHome, headingHomeLine } from "@/lib/heading-home";
+import { usualLine, type UsualFlights } from "@/lib/usual-flight";
 import type { WeatherRead } from "@/lib/weather";
 
 // Hide the activity strip when the most recent event is older than this —
@@ -566,6 +568,7 @@ function Hero({ status }: { status: StatusState }) {
               />
             )}
           </div>
+          <LeadCues aircraft={status.lead.aircraft} base={status.lead.entry.base} />
           <LeadIdentity
             tail={status.lead.aircraft.tail}
             nickname={displayNickname(status.lead.entry.nickname)}
@@ -574,6 +577,36 @@ function Hero({ status }: { status: StatusState }) {
         </>
       )}
     </section>
+  );
+}
+
+/**
+ * Time aloft against the tail's usual flight length, and a heading-home
+ * line when it is descending toward its base (B63). Adds lines only;
+ * never changes the status.
+ */
+function LeadCues({ aircraft, base }: { aircraft: Aircraft; base: string }) {
+  const [usual, setUsual] = useState<UsualFlights | null>(null);
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/usual-flights")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j: UsualFlights | null) => {
+        if (alive && j && typeof j === "object") setUsual(j);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
+  const u = usual?.[aircraft.tail];
+  const home = headingHome({ ...aircraft, base });
+  if (!u && !home) return null;
+  return (
+    <div data-testid="lead-cues" style={{ marginTop: 10, fontSize: TYPE.body, color: SS_TOKENS.fg1, lineHeight: 1.45 }}>
+      {u && <p data-testid="lead-usual">{usualLine(u)}</p>}
+      {home && <p data-testid="lead-heading-home">{headingHomeLine(home)}</p>}
+    </div>
   );
 }
 

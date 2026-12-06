@@ -1,5 +1,5 @@
 import { waitUntil } from "@vercel/functions";
-import { buildSnapshot } from "./adsb";
+import { buildSnapshot, seedSeenFromSnapshot } from "./adsb";
 import { cacheGet, cacheSet, getRedis } from "./cache";
 import { logTracks } from "./tracks";
 import { recordActivity } from "./activity";
@@ -98,6 +98,8 @@ function deferSideChannels(snap: Snapshot): void {
 // Single-flight: collapse concurrent calls within the cache window into one
 // upstream fetch so 100 riders = 1 call per feed.
 let inflight: Promise<Snapshot> | null = null;
+/** Time-aloft state seeded from the health mirror once per instance (B63). */
+let seenSeeded = false;
 
 async function readHot(): Promise<Snapshot | null> {
   const cached = await cacheGet<Snapshot>(KEY);
@@ -160,6 +162,14 @@ function regenerate(): Promise<Snapshot> {
 
   inflight = (async () => {
     try {
+      if (!seenSeeded) {
+        seenSeeded = true;
+        try {
+          seedSeenFromSnapshot(await cacheGet<Snapshot>(HEALTH_KEY));
+        } catch (e) {
+          console.warn("[snapshot] time-aloft seed failed:", e);
+        }
+      }
       const snap = await buildSnapshot();
 
       if (snap.degraded) {

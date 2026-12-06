@@ -87,13 +87,13 @@ about current code were checked against main at f2e2f44. -->
 - **Blog line:** When a Smokey starts taxiing, the home screen says so before it is in the air.
 - **Status (2026-12-06, CC):** Parked. The risk check came back poor: in public `/api/history` for 2026-11-22..12-05, 102 flights, only 5 start at null/0 ft and 35 start under 500 ft. The community feeders rarely hear a Smokey on the ramp at its base, so the note would almost never fire. Revisit if the home receiver or a feeder near KOLM starts seeing ground rows.
 
-### B63 · Time aloft and a heading-home cue
-- **Why:** "Aloft 2 h 08, usually 2 h 10" and "descending toward Olympia" tell a rider whether a bird just launched or is wrapping up. Flight starts live in memory today and reset on a cold start. (AG, CC)
-- **Size:** M
-- **One weekly run:** no
-- **Files:** `lib/activity-diff.ts`, `lib/track-point.ts`, `lib/airports.ts`, `lib/rollup-read.ts`, `lib/circling.ts`, `components/Glanceable.tsx`
-- **Acceptance:** live cards show time aloft from the flight's first point today and the tail's median flight length with its sample count; a sustained descent (300 fpm or more) tracking within 25 degrees of its home field shows "heading home"; never an estimated landing time, never a status downgrade while airborne; circling pages add the usual orbit length for that road.
-- **Blog line:** Each bird now shows how long it has been up, what is usual for it, and when it turns for home.
+### B63b · Usual orbit length on circling pages
+- **Why:** The first slice of B63 shipped (time aloft that survives a cold start, usual flight length, heading-home line). A circling page can also say how long that bird usually works that road, so "circling 14 min" has a yardstick. (AG, CC)
+- **Size:** S
+- **One weekly run:** yes
+- **Files:** `lib/circling.ts`, `lib/rollup-read.ts`, `app/(tabs)/circling/page.tsx`
+- **Acceptance:** a circling entry over a known corridor adds "usually N min here" from the median corridor orbit time in rollups (90 days, 3 or more orbits), else nothing.
+- **Blog line:** Circling pages now say how long the bird usually works that road.
 
 ### B65 · Pass strip (field weather slice shipped)
 - **Status (2026-12-06):** slice 1 shipped (#281). Pass strip blocked on a WSDOT Traveler API access code (Alex registers; Vercel env WSDOT_ACCESS_CODE).
@@ -308,6 +308,7 @@ One line each; expand into a full item before building. AG = Antigravity, CC = C
 ## Shipped
 
 <!-- The weekly job prepends one line per shipped item: - YYYY-MM-DD · B0x · Title · #PR -->
+- 2026-12-06 · B63 · Usual flight length, heading-home line, time aloft across cold starts · #286
 - 2026-12-06 · B66 · Position uncertainty ring for MLAT and late fixes · #283
 - 2026-12-06 · B60c · Traffic stops radar layer: Seattle and Everett city data, 90 days, daily cron · #280
 - 2026-12-06 · B65 · Field weather: flight category, tap-to-decode, Stampede Pass on /weekend and I-90 (slice 1; pass strip waits on a WSDOT access code) · #281
