@@ -8,8 +8,9 @@
 // water). Before B29 any gap over 5 minutes split the flight, so a plane
 // that ducked out of coverage for eight minutes became two or three
 // flights. `npm run flights:audit` on public /api/history (2026-12-05):
-// archive days 2026-10-14..11-18 go from 539 to 435 flights (-19%), live
-// days 2026-11-19..12-02 from 123 to 106 (-14%).
+// archive days 2026-10-14..11-18 go from 539 to at least 446 flights
+// (-17% at most), live days 2026-11-19..12-02 from 123 to at least 107
+// (-13% at most); the audit assumes 60 kt, prod uses edge speeds.
 //
 // Known limit: altitudes are barometric, not above ground. A short stop at
 // a field above 1,500 ft (Spokane, Pullman) whose last and first heard
@@ -25,12 +26,26 @@ export type GapEdge = {
   spd?: number | null;
 };
 
+/**
+ * Public wording of the rule, shared by /stats, /forecast, /data and the
+ * wrap. Rollup docs built before 2026-12-05 keep the old cut (any gap over
+ * 5 minutes), and the copy says so.
+ */
+export const FLIGHT_RULE_COPY =
+  "A flight is a run of position reports. A gap over 5 minutes ends it unless the aircraft stayed high or kept moving (days before 2026-12-05 split at any 5 minute gap), so a long dropout can still split one sortie in two.";
+
 /** Any gap up to this long stays inside one flight. */
 export const SESSION_GAP_MS = 5 * 60 * 1000;
 /** Any gap longer than this always starts a new flight. */
 export const MAX_BRIDGE_MS = 30 * 60 * 1000;
 /** Both sides of the gap at or above this barometric altitude: it never came down. */
 export const STAYED_UP_FT = 1_500;
+/**
+ * The altitude test alone bridges gaps up to this long. Longer, a plane
+ * last heard high could have landed out of coverage and climbed back, so
+ * the distance test has to pass too.
+ */
+export const STAYED_UP_MAX_MS = 15 * 60 * 1000;
 /** Ground speed assumed when neither edge reports one (and the floor when they do). */
 export const ASSUMED_KT = 60;
 
@@ -54,15 +69,17 @@ export function gapDistanceNm(a: GapEdge, b: GapEdge): number {
  *
  * - up to 5 min: one flight (unchanged from before B29);
  * - over 30 min: two flights;
- * - between: one flight when both sides are at or above 1,500 ft, or when
- *   flying from `prev` to `next` at the faster edge ground speed (never
- *   below 60 kt) leaves no more than 5 minutes unaccounted for, so there
- *   was no time to land and take off again. Otherwise two flights.
+ * - between: one flight when the gap is up to 15 min and both sides are at
+ *   or above 1,500 ft, or when flying from `prev` to `next` at the faster
+ *   edge ground speed (never below 60 kt) leaves no more than 5 minutes
+ *   unaccounted for, so there was no time to land and take off again.
+ *   Otherwise two flights.
  */
 export function staysOneFlight(prev: GapEdge, next: GapEdge, gapMs: number): boolean {
   if (gapMs <= SESSION_GAP_MS) return true;
   if (gapMs > MAX_BRIDGE_MS) return false;
   if (
+    gapMs <= STAYED_UP_MAX_MS &&
     typeof prev.alt === "number" &&
     typeof next.alt === "number" &&
     prev.alt >= STAYED_UP_FT &&

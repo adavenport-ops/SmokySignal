@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FLIGHT_RULE_COPY } from "@/lib/flight-gap";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/JsonLd";
@@ -104,7 +105,7 @@ export default async function WrapPage({ params }: Props) {
       )}
 
       <p style={{ fontSize: 12, lineHeight: 1.55, color: SS_TOKENS.fg2, margin: 0 }}>
-        Counts aircraft, not people. A flight is a run of public ADS-B reports with no gap over 5 minutes. Corridor
+        Counts aircraft, not people. {FLIGHT_RULE_COPY} Corridor
         time comes from orbit and racetrack patterns over named roads. Monthly numbers are on{" "}
         <Link href="/data" style={{ color: SS_TOKENS.fg1, textDecoration: "underline" }}>
           Data and CSV

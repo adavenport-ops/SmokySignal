@@ -8,9 +8,14 @@
 //
 // Archive days were rebuilt from the adsb.lol daily archive after the
 // 2026-11-19 KV overwrite (complete coverage); live days are what the feeds
-// heard. History polylines carry no ground speed, so the fold assumes
-// 60 kt where prod uses the edge ground speed: prod bridges a few more.
-// Once the rule is deployed, "served" already includes it.
+// heard. History polylines carry no ground speed, so the fold assumes the
+// 60 kt floor where prod uses max(60 kt, edge ground speed). A faster
+// assumed speed leaves more time unaccounted for, so prod bridges the same
+// or fewer gaps: "after" is a lower bound on prod's flight count. The fold
+// works on sessions already cut (fragments under 3 samples were dropped
+// first) and on 7-day chunks clipped at Pacific midnight, so a flight over
+// a chunk edge counts twice in "served". Once the rule is deployed,
+// "served" already includes it.
 
 import { bridgeLegs, type GapLeg } from "../lib/flight-gap";
 import { SITE_URL } from "../lib/seo/site";

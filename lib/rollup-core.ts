@@ -6,7 +6,8 @@
 // Why a rollup at all: tracks:* and activity:* carried a 35-day TTL when
 // this shipped (tracks are permanent since 2026-11-18). One small JSON doc per UTC day,
 // stored with no TTL, keeps "how the bird flew" forever without keeping
-// a single position point.
+// the track: only each session's first and last sample (`ends`, B29), so
+// the 00:00 UTC stitch can apply the same gap rule as sessionsFromDay.
 
 import { sessionsFromDay } from "./flights";
 import { SESSION_GAP_MS, staysOneFlight, type GapEdge } from "./flight-gap";
@@ -191,15 +192,13 @@ export function buildRollupDoc(
       const endSec = Math.ceil(s.end_ts / 1000);
       const pts = samples.filter((p) => p.ts >= startSec && p.ts <= endSec);
       const detail = flightDetailFromPoints(pts);
-      const first = pts[0];
-      const last = pts[pts.length - 1];
       out.push({
         start_ts: s.start_ts,
         end_ts: s.end_ts,
         duration_s: s.duration_s,
         max_alt_ft: s.max_alt_ft,
         ...detail,
-        ...(first && last ? { ends: { s: gapEdge(first), e: gapEdge(last) } } : {}),
+        ...sessionEnds(pts),
       });
       distributeMinutes(s.start_ts, s.end_ts, (pt, min) => {
         hourMinutes[pt.hour]! += min;
@@ -327,6 +326,13 @@ function gapEdge(p: TrackPoint): GapEdge {
     alt: p.alt,
     ...(typeof p.spd === "number" ? { spd: p.spd } : {}),
   };
+}
+
+/** `{ ends }` from a session's chronological points; empty when there are none. */
+export function sessionEnds(pts: ReadonlyArray<TrackPoint>): Pick<RollupSession, "ends"> {
+  const first = pts[0];
+  const last = pts[pts.length - 1];
+  return first && last ? { ends: { s: gapEdge(first), e: gapEdge(last) } } : {};
 }
 
 /** Whether rollup session `s` continues `prev`: the sessionsFromDay rule when both carry ends. */

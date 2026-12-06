@@ -162,6 +162,8 @@ export async function getMostRecentFlightForTail(
     const sessions = sessionsFromDay({ tail, nickname } as FleetEntry, date, merged);
     const last = sessions[sessions.length - 1]!;
     const points = pointsForSession(merged, last);
+    // Flat 5 min on purpose: a tail in a longer receiver gap reads as
+    // landed until samples resume, then the flight grows (B29).
     const inProgress = Date.now() - last.end_ts < SESSION_GAP_MS;
     return { session: { ...last, date: utcDateKey(new Date(last.start_ts)) }, points, inProgress };
   }
@@ -187,7 +189,9 @@ function shiftUtcDay(dateKey: string, n: number): string {
  * dropping same-second repeats. sessionsFromDay over the result cuts
  * sessions the same way the rollup does after stitching across 00:00
  * UTC (lib/rollup-core.ts stitchSessions), so a flight page, the
- * logbook and /stats agree on start, end and duration.
+ * logbook and /stats agree on start, end and duration. Rollup docs built
+ * before B29 (2026-12-05) carry no `ends` and keep the old 5 min cut until
+ * they are rebuilt.
  */
 export function mergeDaySamples(days: ReadonlyArray<ReadonlyArray<TrackPoint>>): TrackPoint[] {
   return days
