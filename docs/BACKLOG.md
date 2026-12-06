@@ -239,6 +239,7 @@ current month into full items here and ranks them.
 ## Shipped
 
 <!-- The weekly job prepends one line per shipped item: - YYYY-MM-DD · B0x · Title · #PR -->
+- 2026-12-06 · B11 · Badge rides the shared aircraft poll · #260
 - 2026-12-06 · B12 · Key indexes replace the Redis SCANs · #254
 - 2026-12-06 · B02 · Radar key and coverage gaps layer · #252
 - 2026-12-05 · B03 · Weather line: one-line field ceiling, visibility and wind under the hero · #251
