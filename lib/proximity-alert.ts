@@ -24,7 +24,9 @@ import {
   proximityCopy,
   type PassState,
   type ProximityTier,
+  type TierCandidate,
 } from "./proximity-tiers";
+import { positionUncertainty } from "./position-uncertainty";
 
 export const PROXIMITY_THRESHOLD_KEY = "ss_proximity_threshold_nm";
 export const PROXIMITY_CLOSE_KEY = "ss_proximity_close_nm";
@@ -108,13 +110,18 @@ export function detectProximityHits(
 ): ProximityHit[] {
   if (typeof window === "undefined") return [];
   const byTail = new Map<string, Aircraft>();
-  const candidates: { tail: string; distanceNm: number }[] = [];
+  const candidates: TierCandidate[] = [];
   for (const a of aircraft) {
     if (!a.airborne) continue;
     if (a.lat == null || a.lon == null) continue;
     if (!countsAsSmokey(a)) continue;
     byTail.set(a.tail, a);
-    candidates.push({ tail: a.tail, distanceNm: haversineNm(rider.lat, rider.lon, a.lat, a.lon) });
+    const u = positionUncertainty(a.obs, a.ground_speed_kt);
+    candidates.push({
+      tail: a.tail,
+      distanceNm: haversineNm(rider.lat, rider.lon, a.lat, a.lon),
+      ...(u ? { uncertaintyNm: u.nm } : {}),
+    });
   }
   const plan = planProximityTiers({
     candidates,

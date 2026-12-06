@@ -11,6 +11,12 @@ import { applyNeutralBasemap, basemapStyleUrl } from "@/lib/basemap";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { SS_TOKENS } from "@/lib/tokens";
 import { ringFeatures } from "@/lib/distance-rings";
+import {
+  ESTIMATED_TAG,
+  positionUncertainty,
+  uncertaintyFeatures,
+  uncertaintyWhy,
+} from "@/lib/position-uncertainty";
 import type { Aircraft, FleetRole } from "@/lib/types";
 import {
   LIVE_GLYPH,
@@ -124,7 +130,7 @@ type Snapshot = {
   toByTail: Map<string, [number, number]>;
   metaByTail: Map<
     string,
-    { icon: string; track: number; nickname: string | null }
+    { icon: string; track: number; nickname: string | null; est: string | null }
   >;
   startedAt: number;
 };
@@ -453,6 +459,24 @@ function RadarMapInner({
         },
       });
 
+      // Position uncertainty (B66): a dashed ring of the plausible area
+      // for MLAT, wide-radius or stale fixes only. Under the chevrons.
+      map.addSource("uncertainty", {
+        type: "geojson",
+        data: { type: "FeatureCollection", features: [] },
+      });
+      map.addLayer({
+        id: "uncertainty",
+        type: "line",
+        source: "uncertainty",
+        paint: {
+          "line-color": SS_TOKENS.fg1,
+          "line-opacity": 0.75,
+          "line-width": 1.5,
+          "line-dasharray": [2, 2],
+        },
+      });
+
       map.addSource("aircraft", {
         type: "geojson",
         data: { type: "FeatureCollection", features: [] },
@@ -625,6 +649,14 @@ function RadarMapInner({
       content.style.color = SS_TOKENS.bg0;
       const labelEl = document.createElement("div");
       labelEl.textContent = label;
+      if (meta?.est) {
+        const est = document.createElement("span");
+        est.textContent = ` ${ESTIMATED_TAG}`;
+        est.title = meta.est;
+        est.setAttribute("aria-label", meta.est);
+        est.style.fontWeight = "400";
+        labelEl.append(est);
+      }
       const link = document.createElement("a");
       link.href = `/plane/${encodeURIComponent(tail)}`;
       link.textContent = "View detail";
@@ -931,7 +963,7 @@ function RadarMapInner({
     const newTo = new Map<string, [number, number]>();
     const newMeta = new Map<
       string,
-      { icon: string; track: number; nickname: string | null }
+      { icon: string; track: number; nickname: string | null; est: string | null }
     >();
     for (const a of list) {
       if (a.lat == null || a.lon == null) continue;
@@ -940,6 +972,10 @@ function RadarMapInner({
         icon: iconForRole(a.role, a.model),
         track: a.heading ?? 0,
         nickname: displayNickname(a.nickname),
+        est: (() => {
+          const u = positionUncertainty(a.obs, a.ground_speed_kt);
+          return u ? uncertaintyWhy(u) : null;
+        })(),
       });
       if (!newFrom.has(a.tail)) {
         // First time we see this plane — render it at its current position
@@ -947,6 +983,11 @@ function RadarMapInner({
         newFrom.set(a.tail, [a.lon, a.lat]);
       }
     }
+
+    const uncSource = map.getSource("uncertainty") as GeoJSONSource | undefined;
+    const unc = uncertaintyFeatures(list.filter((a) => newTo.has(a.tail)));
+    uncSource?.setData(unc);
+    containerRef.current?.setAttribute("data-uncertain", String(unc.features.length));
 
     stateRef.current = {
       fromByTail: newFrom,
