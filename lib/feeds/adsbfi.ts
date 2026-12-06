@@ -45,7 +45,7 @@ export async function fetchAdsbFi(
 //
 // The circle only sees what is within 250 nm of central Washington. A
 // registry tail working Oregon, Montana or a ferry flight is invisible to
-// it. Behind SS_FEED_HEXLIST=1, the adsb.fi leg also asks for the registry
+// it. Unless SS_FEED_HEXLIST=0, the adsb.fi leg also asks for the registry
 // tails the circle did not return, as one comma list (ADR
 // docs/adr/ADR-multi-state-tracking.md). adsb.fi allows 1 request per
 // second, so the list waits until ADSBFI_LIST_SPACING_MS after the circle
@@ -54,8 +54,9 @@ export async function fetchAdsbFi(
 
 export const ADSBFI_LIST_SPACING_MS = 1100;
 
+/** On by default since step 2; SS_FEED_HEXLIST=0 is the kill switch. */
 export function hexListEnabled(env: Record<string, string | undefined> = process.env): boolean {
-  return env.SS_FEED_HEXLIST === "1";
+  return env.SS_FEED_HEXLIST !== "0";
 }
 
 /** Registry hexes the circle did not return, normalized. */

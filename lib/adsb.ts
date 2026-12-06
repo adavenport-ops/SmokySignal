@@ -88,7 +88,7 @@ function regionalFeeds(
   return [
     {
       src: "fi",
-      // Circle, plus the registry hex list when SS_FEED_HEXLIST=1 (B34b).
+      // Circle, plus the registry hex list unless SS_FEED_HEXLIST=0 (B34b).
       fetch: async () => {
         const r = await fetchAdsbFiWithList(REGION, [...fleet], budget);
         onList(r.list);

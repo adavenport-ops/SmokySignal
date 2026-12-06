@@ -18,10 +18,10 @@ function stubCircle(rows: unknown[]) {
   );
 }
 
-test("flag reads SS_FEED_HEXLIST=1 only", () => {
-  assert.strictEqual(hexListEnabled({}), false);
+test("on by default; SS_FEED_HEXLIST=0 turns it off", () => {
+  assert.strictEqual(hexListEnabled({}), true);
   assert.strictEqual(hexListEnabled({ SS_FEED_HEXLIST: "1" }), true);
-  assert.strictEqual(hexListEnabled({ SS_FEED_HEXLIST: "true" }), false);
+  assert.strictEqual(hexListEnabled({ SS_FEED_HEXLIST: "0" }), false);
 });
 
 test("missingHexes: registry minus circle, normalized", () => {
