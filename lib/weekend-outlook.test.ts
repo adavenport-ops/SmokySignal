@@ -88,6 +88,13 @@ test("summarizeWeekend: flown, quiet and no-data days; hours and roads", () => {
   assert.strictEqual(w.sun.nextDate, "2026-12-13");
   assert.strictEqual(w.sat.isToday, false);
   assert.strictEqual(summarizeWeekend([], [], pt("2026-12-12", 9)).sat.isToday, true);
+  // Saturday: Sunday is tomorrow, Saturday is not.
+  const onSat = summarizeWeekend([], [], pt("2026-12-12", 9));
+  assert.strictEqual(onSat.sun.isTomorrow, true);
+  assert.strictEqual(onSat.sat.isTomorrow, false);
+  // Friday: Saturday is tomorrow.
+  assert.strictEqual(summarizeWeekend([], [], pt("2026-12-11", 9)).sat.isTomorrow, true);
+  assert.strictEqual(w.sun.isTomorrow, false);
   // Saturdays: 12-05 flew, 11-28 flew, 11-21 has no data (skipped).
   assert.deepStrictEqual(w.sat.past.map((d) => d.date), ["2026-12-05", "2026-11-28"]);
   assert.strictEqual(w.sat.flewDays, 2);

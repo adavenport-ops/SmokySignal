@@ -103,13 +103,14 @@ export default function CamerasPage() {
           ))}
         </dl>
         {byState.length > 1 ? (
-          <ul data-testid="cameras-by-state" style={{ listStyle: "none", margin: "12px 0 0", padding: 0, display: "flex", flexDirection: "column", gap: 4 }}>
+          <ul data-testid="cameras-by-state" style={{ listStyle: "none", margin: "12px 0 0", padding: 0, display: "flex", flexDirection: "column", gap: 8 }}>
             {byState.map((r) => (
-              <li key={r.state} data-state={r.state} className="ss-mono" style={{ fontSize: 12.5, display: "flex", flexWrap: "wrap", columnGap: 12, color: SS_TOKENS.fg1 }}>
-                {/* Never break inside the state name or a count: on a phone
-                    the counts drop to their own line, right-aligned. */}
-                <span style={{ whiteSpace: "nowrap" }}>{r.name}</span>
-                <span style={{ marginLeft: "auto", textAlign: "right" }}>
+              <li key={r.state} data-state={r.state} className="ss-mono" style={{ fontSize: 12.5, display: "flex", flexDirection: "column", gap: 1, color: SS_TOKENS.fg1 }}>
+                {/* State name over its counts, the same for every state: a
+                    side-by-side row wrapped for Washington and not for
+                    Oregon on a phone. Never break inside a count. */}
+                <span style={{ whiteSpace: "nowrap", color: SS_TOKENS.fg2, fontSize: 11, letterSpacing: ".08em", textTransform: "uppercase" }}>{r.name}</span>
+                <span>
                   <span style={{ whiteSpace: "nowrap" }}>{r.counts.alpr.toLocaleString("en-US")} plate</span> ·{" "}
                   <span style={{ whiteSpace: "nowrap" }}>{r.counts.speed} speed</span> ·{" "}
                   <span style={{ whiteSpace: "nowrap" }}>{r.counts.red_light} red-light</span>

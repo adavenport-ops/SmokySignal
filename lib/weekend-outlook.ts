@@ -31,6 +31,8 @@ export type WeekendDayOutlook = {
   nextDate: string;
   /** True when nextDate is today (Pacific). */
   isToday: boolean;
+  /** True when nextDate is tomorrow (Pacific): Sunday seen from a Saturday. */
+  isTomorrow: boolean;
   /** Newest first, at most WEEKEND_LOOKBACK, only days with data. */
   past: WeekendDayRecord[];
   /** Days out of `past.length` that saw at least one flight. */
@@ -139,6 +141,7 @@ export function summarizeWeekend(
       kind,
       nextDate: nextWeekday(today.date, today.dow, dow),
       isToday: today.dow === dow,
+      isTomorrow: (today.dow + 1) % 7 === dow,
       past,
       flewDays: past.filter((d) => d.flew).length,
       avgMin: past.length ? round1(total / past.length) : 0,
