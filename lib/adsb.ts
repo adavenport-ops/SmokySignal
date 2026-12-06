@@ -38,6 +38,31 @@ import type {
 type SeenState = { firstSeenAt: number; lastSeenAt: number };
 const seenByIcao = new Map<string, SeenState>();
 
+/**
+ * Time aloft lives in this in-memory map, so a cold instance used to
+ * restart every bird at 0 min (B63). Seed it once from the last good
+ * snapshot: first seen = that snapshot's time minus its time aloft. The
+ * 10 minute gap rule below still ends a flight the feeds lost.
+ */
+export function seedSeenFromSnapshot(prev: Pick<Snapshot, "fetched_at" | "aircraft"> | null | undefined): number {
+  if (!prev || seenByIcao.size > 0 || typeof prev.fetched_at !== "number") return 0;
+  let n = 0;
+  for (const a of prev.aircraft ?? []) {
+    if (!a.airborne || !a.icao24 || typeof a.time_aloft_min !== "number") continue;
+    seenByIcao.set(a.icao24.toLowerCase(), {
+      firstSeenAt: prev.fetched_at - a.time_aloft_min * 60_000,
+      lastSeenAt: prev.fetched_at,
+    });
+    n++;
+  }
+  return n;
+}
+
+/** Test hook. */
+export function resetSeenForTest(): void {
+  seenByIcao.clear();
+}
+
 // One overall budget across every upstream request this tick (all regional
 // feeds in parallel). Per-request timeouts still apply inside it.
 const UPSTREAM_BUDGET_MS = 10_000;
