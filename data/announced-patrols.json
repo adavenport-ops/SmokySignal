@@ -1,5 +1,5 @@
 {
-  "note": "Announced emphasis patrols (B60). Add only entries a public release states; one entry per date window. Validate with npm run patrols:check. Dates are Pacific, inclusive.",
+  "note": "Announced emphasis patrols (B60). Add only entries a public release states; one entry per date window. Validate with npm run patrols:check. Dates are Pacific, inclusive. The daily agency watch (lib/agency-watch/, docs/agency-watch.md) adds entries from agency feeds on its own; an entry here wins over a feed entry with the same source URL, and ids in hide (feed ids as /api/announced shows them) stay off the site.",
   "patrols": [
     {
       "id": "wsp-cvd-fatigue-i5-thurston-2026-12-02",
@@ -25,5 +25,6 @@
       "source": "https://wsp.wa.gov/wsp-commercial-vehicle-division-to-conduct-fatigued-driving-emphasis-patrols-in-thurston-county",
       "published": "2026-10-01"
     }
-  ]
+  ],
+  "hide": []
 }

@@ -222,3 +222,11 @@ export function spotDayIndexKey(date: string, region?: Region): string {
 }
 /** Set of registry backup keys (registry:tails:backup:{iso}). */
 export const REGISTRY_BACKUPS_INDEX_KEY = "registryidx:backups";
+
+// ─── agencywatch:* ───────────────────────────────────────────────────
+// Agency announcements (B60, lib/agency-watch/). Not region-scoped: one
+// list for every agency we read. No TTL; the run prunes old entries.
+// agencywatch:items  → JSON AnnouncedPatrol[] (high and review), newest first
+// agencywatch:status → JSON { at, sources: { [id]: SourceStatus } }
+export const AGENCY_WATCH_ITEMS_KEY = "agencywatch:items";
+export const AGENCY_WATCH_STATUS_KEY = "agencywatch:status";

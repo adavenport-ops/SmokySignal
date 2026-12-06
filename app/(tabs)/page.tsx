@@ -12,6 +12,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { HomeAbout } from "@/components/HomeAbout";
 import { UasStrip } from "@/components/UasStrip";
 import { AnnouncedPatrols } from "@/components/AnnouncedPatrols";
+import { getAnnouncedPatrols } from "@/lib/agency-watch/read";
 import { getRegistry } from "@/lib/registry";
 import { organizationJsonLd, websiteJsonLd } from "@/lib/seo/jsonld";
 import { HOME_DESCRIPTION, HOME_TITLE, pageMeta } from "@/lib/seo/site";
@@ -35,7 +36,7 @@ export default async function Page({
 }: {
   searchParams: SP;
 }) {
-  const [real, activity, learning, freshness, fleet, weather, grid] = await Promise.all([
+  const [real, activity, learning, freshness, fleet, weather, grid, announced] = await Promise.all([
     getSnapshotForRender(),
     getRecentActivity(1),
     getLearningState(),
@@ -44,6 +45,7 @@ export default async function Page({
     getWeatherLine(),
     // Was read after everything else: 500 activity events per render.
     getForecastGridCached().catch(() => null),
+    getAnnouncedPatrols(),
   ]);
   const mockState = parseMockState(searchParams.mock);
   const mockOn = mockState !== null;
@@ -66,7 +68,7 @@ export default async function Page({
         lastSampleMs={freshness.lastSampleMs}
       />
       <UasStrip contacts={initial.uas} />
-      <AnnouncedPatrols variant="home" />
+      <AnnouncedPatrols variant="home" all={announced} />
       <HomeAbout fleet={fleet} />
     </>
   );

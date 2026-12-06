@@ -1,14 +1,24 @@
 // Announced emphasis patrols (B60, lib/announced-patrols.ts). Server
 // component, no client JS. Home renders it only when something is in the
-// next seven days; /weekend also says when nothing is announced.
+// next seven days; /weekend also says when nothing is announced. `all` is
+// the hand-filled list plus the daily agency watch (getAnnouncedPatrols()).
 
 import { SS_TOKENS } from "@/lib/tokens";
-import { patrolWhen, patrolWhere, upcomingPatrols } from "@/lib/announced-patrols";
+import { patrolWhen, patrolWhere, upcomingPatrols, type AnnouncedPatrol } from "@/lib/announced-patrols";
+import { focusLabel } from "@/lib/agency-watch/announced";
 import { ptParts } from "@/lib/rollup-core";
 
-export function AnnouncedPatrols({ variant, nowMs = Date.now() }: { variant: "home" | "page"; nowMs?: number }) {
+export function AnnouncedPatrols({
+  variant,
+  all,
+  nowMs = Date.now(),
+}: {
+  variant: "home" | "page";
+  all: readonly AnnouncedPatrol[];
+  nowMs?: number;
+}) {
   const today = ptParts(nowMs).date;
-  const list = upcomingPatrols(today);
+  const list = upcomingPatrols(today, all);
   if (!list.length && variant === "home") return null;
   return (
     <section
@@ -33,6 +43,7 @@ export function AnnouncedPatrols({ variant, nowMs = Date.now() }: { variant: "ho
               <br />
               <span style={{ color: SS_TOKENS.fg1 }}>
                 {patrolWhere(p)}
+                {p.focus?.length ? ` · ${focusLabel(p.focus)}` : ""}
                 {p.aircraft ? " · aircraft named in the release" : ""}
               </span>{" "}
               <a href={p.source} rel="noopener" target="_blank" style={{ color: SS_TOKENS.fg2, textDecoration: "underline", fontSize: 12 }}>

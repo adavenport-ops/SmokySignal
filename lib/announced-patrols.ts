@@ -6,6 +6,7 @@
 
 import raw from "../data/announced-patrols.json";
 import { addDays } from "./pt-range";
+import type { Focus } from "./agency-watch/extract";
 
 export const ANNOUNCED_WINDOW_DAYS = 7;
 
@@ -22,6 +23,12 @@ export type AnnouncedPatrol = {
   aircraft: boolean;
   source: string;
   published: string;
+  /** Agencies across the state (feed entries; the file always names a place). */
+  statewide?: boolean;
+  /** What the release says the patrol looks for (feed entries). */
+  focus?: Focus[];
+  /** "file": hand-filled in data/announced-patrols.json. "feed": the daily agency watch (lib/agency-watch/). */
+  origin?: "file" | "feed";
 };
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -64,6 +71,9 @@ export function validateAnnouncedPatrols(data: unknown): string[] {
 
 export const ANNOUNCED_PATROLS: readonly AnnouncedPatrol[] = (raw as { patrols: AnnouncedPatrol[] }).patrols;
 
+/** Feed entry ids (from /api/announced) a person keeps off the site. */
+export const ANNOUNCED_HIDE: readonly string[] = (raw as { hide?: string[] }).hide ?? [];
+
 /** Entries overlapping [today, today + days - 1], soonest first. `todayPt` is Pacific YYYY-MM-DD. */
 export function upcomingPatrols(
   todayPt: string,
@@ -90,5 +100,7 @@ export function patrolWhere(p: AnnouncedPatrol): string {
   const counties = p.counties.length
     ? `${p.counties.join(", ")} ${p.counties.length === 1 ? "County" : "counties"}`
     : "";
-  return [...p.roads, counties].filter(Boolean).join(" · ");
+  const where = [...p.roads, counties].filter(Boolean).join(" · ");
+  if (p.statewide) return where ? `Statewide · ${where}` : "Statewide";
+  return where;
 }
