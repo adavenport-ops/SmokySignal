@@ -64,6 +64,118 @@ current month into full items here and ranks them.
 - **Acceptance:** each snapshot tick covers every enabled region within the B30 budget; the snapshot carries a region per aircraft; KV keys for non-WA regions go through regionPrefix; WA keys unchanged byte for byte; health reports per-region freshness.
 - **Blog line:** Behind the scenes: the feeds can now watch more than one state at a time.
 
+<!-- B56 to B67 and the idea pool below: brainstorm of 2026-12-06. Sources: an
+Antigravity review of this repo (agy CLI, Gemini 4 Neon, marked AG), rider and
+agency sources (WSP and WTSC releases, WSDOT APIs), and Claude (CC). Claims
+about current code were checked against main at f2e2f44. -->
+
+### B56 · Clock-face callouts and a heading-up pointer
+- **Route:** `/glance`
+- **Why:** "Three miles southeast" makes a rider do compass maths at 65 mph. "Smokey 4, eleven o'clock, four miles, closing" does not. Ride mode already knows the rider's heading for camera callouts (`headingFrom()` in `lib/camera-callouts.ts`) but bird callouts still say compass words (`compassWord()` in `lib/ride-callouts.ts`). (AG)
+- **Size:** S
+- **One weekly run:** yes
+- **Files:** `lib/ride-callouts.ts`, `lib/glance.ts`, `lib/camera-callouts.ts` (read only), `app/glance/GlanceView.tsx`
+- **Acceptance:** while moving (heading from 50 m or more of travel above 15 mph), callouts say clock positions ("at your six, opening"); slow, stopped or no fix falls back to compass words; /glance shows a pointer that turns with the rider's heading; heading is computed on the phone and never sent; node:test covers the clock maths and the jitter fallback.
+- **Blog line:** Ride mode calls the bird by the clock now, eleven o'clock, four miles, the way you would say it to a riding partner.
+
+### B57 · Dead-zone honesty: cached cameras in a dead zone
+- **Route:** `/glance`
+- **Why:** SR-410 past Greenwater, US-2 past Index and Hood Canal lose signal for half an hour. Ride mode now says so (B57a, #264); the fixed-camera callouts still need the camera list in hand when the signal goes. (AG, sharpened)
+- **Size:** S
+- **One weekly run:** yes
+- **Files:** `public/sw.js`, `lib/camera-callouts.ts`, `app/glance/GlanceView.tsx`
+- **Acceptance:** with CAMERAS ON, the speed and red-light camera list is kept on the phone, stamped with its OSM fetch date, and callouts keep working offline; the cache is replaced when the dataset date changes; aircraft JSON is never cached; tested with the network off in dev.
+- **Blog line:** Lose signal on a mountain road and the camera callouts keep working, while the sky is called unknown, not clear.
+
+### B58 · Helmet-on brief: road filter, brief.say and a Bluetooth trigger
+- **Route:** `/help/siri`
+- **Why:** `/api/status.say` gives a bare count. Riders want one line with the road and the field weather, spoken the moment the helmet coms pair, phone in the jacket. A road slug is all that leaves the phone. (AG, CC)
+- **Size:** S
+- **One weekly run:** yes
+- **Files:** `app/api/status.say/route.ts`, a new `app/api/brief.say/route.ts`, `lib/beacon.ts`, `lib/bots/spoken.ts`, `lib/corridor.ts`, `lib/weather.ts`, `content/help-siri.md`
+- **Acceptance:** `?road=<corridor id>` on status.say counts only birds within 5 nm of that corridor and adds "one more up elsewhere" when true; `/api/brief.say` returns status, any circling line and field weather in under 160 characters, same stale rule; /help/siri gains a "When your coms connect" automation (Shortcuts Bluetooth trigger, Run Immediately) and the Android routine equivalent; p14 claim for brief.say.
+- **Blog line:** Pair your helmet and your phone reads you the sky, your road and the field weather, without being asked.
+
+### B59 · All-clear push when the last bird lands
+- **Why:** Takeoffs push; landings do not, so a rider waiting one out keeps unlocking the phone. The landing diff exists (`lib/activity-diff.ts`) and the clear earcon already maps landed titles (`lib/earcon-core.ts`); `lib/push/dispatcher.ts` only sends takeoffs. (AG)
+- **Size:** S
+- **One weekly run:** yes
+- **Files:** `lib/push/dispatcher.ts`, `lib/push/alert-copy.ts`, `lib/push/types.ts`, `lib/airports.ts`, `components/AlertsSettings.tsx`
+- **Acceptance:** opt-in toggle on /settings/alerts; fires once when the last matching bird lands, only when the last fix was descending or within 3 nm of a field (`inferArrival`), otherwise stays silent; replaces the takeoff notification by tag; legacy prefs unchanged; node:test for the landing rule.
+- **Blog line:** Opt in and you get one more ping when the last bird is down, so you can leave the phone in your pocket.
+
+### B60 · Announced emphasis patrols
+- **Route:** `/weekend`
+- **Why:** WSP and the Traffic Safety Commission announce emphasis patrols ahead of time, with dates, roads and sometimes the aviation unit, including a statewide motorcycle safety emphasis each July. It is public, sourced and aimed at riders, and nothing on the site shows it. (CC)
+- **Size:** M
+- **One weekly run:** yes (slice 1: the data file and display; the fetch comes after)
+- **Files:** a new `data/announced-patrols.json`, a new `lib/announced-patrols.ts`, `lib/weekend-outlook.ts`, `app/(tabs)/weekend/page.tsx`, home hero area
+- **Acceptance:** each entry has agency, title, start and end dates, roads or counties, aircraft named yes or no, and the source URL; /weekend and home show any entry live in the next 7 days with its source; expired entries drop off; a check script validates the file; later slice: a helm job reads the WSP and WTSC press feeds (the container proxy blocks both) and drafts entries for a person to approve.
+- **Blog line:** When WSP announces an emphasis patrol, it shows on the weekend page with the dates and the release it came from.
+
+### B61 · Helmet audio check and tones-only mode
+- **Route:** `/settings`
+- **Why:** Mesh intercoms clip the first half second of audio, longer than the 180 ms gap in `EARCON_SPEECH_GAP_MS`, and group riders want tones without speech over the intercom. Riders also need a way to hear a test before pulling out. (AG, CC)
+- **Size:** S
+- **One weekly run:** yes
+- **Files:** `lib/earcon-core.ts`, `lib/earcon.ts`, `lib/voice-mode.ts`, `app/(tabs)/settings/page.tsx`
+- **Acceptance:** a Helmet audio block: wake lead 0 to 1,000 ms, tones-only toggle (distinct tones for up, near, camera, clear, unknown), local voices only and speech rate 0.85 to 1.15; a 5-second countdown test that plays the earcon and one line; all stored in localStorage; defaults unchanged.
+- **Blog line:** Tune the alert sound to your intercom, or run tones only, and test it in the driveway before you go.
+
+### B62 · Warm-up note: transponder lit on the ramp
+- **Why:** A Smokey powers up and taxis 5 to 12 minutes before it leaves the ground. Ground rows arrive today (`alt_baro === "ground"` in `lib/adsb.ts`) and are folded into airborne false. A calm "warming up at Olympia" note is an early heads-up. (AG)
+- **Size:** S
+- **One weekly run:** yes
+- **Files:** `lib/adsb.ts`, `lib/types.ts`, `lib/airports.ts`, `lib/status.ts`, `components/Glanceable.tsx`
+- **Acceptance:** a ground row on a known field with ground speed of 4 kt or more on two ticks shows a "warming up" line; it never flips SMOKEY UP, never pushes and never starts a track; run-ups in place stay silent; fixture tests. Risk to check first: how often the aggregators see ground rows at KOLM and the other bases at all.
+- **Blog line:** When a Smokey starts taxiing, the home screen says so before it is in the air.
+
+### B63 · Time aloft and a heading-home cue
+- **Why:** "Aloft 2 h 08, usually 2 h 10" and "descending toward Olympia" tell a rider whether a bird just launched or is wrapping up. Flight starts live in memory today and reset on a cold start. (AG, CC)
+- **Size:** M
+- **One weekly run:** no
+- **Files:** `lib/activity-diff.ts`, `lib/track-point.ts`, `lib/airports.ts`, `lib/rollup-read.ts`, `lib/circling.ts`, `components/Glanceable.tsx`
+- **Acceptance:** live cards show time aloft from the flight's first point today and the tail's median flight length with its sample count; a sustained descent (300 fpm or more) tracking within 25 degrees of its home field shows "heading home"; never an estimated landing time, never a status downgrade while airborne; circling pages add the usual orbit length for that road.
+- **Blog line:** Each bird now shows how long it has been up, what is usual for it, and when it turns for home.
+
+### B64 · Camera files for Garmin and other sat-navs
+- **Route:** `/cameras`
+- **Why:** Plenty of touring and ADV riders run a Zumo, TomTom or Beeline and keep the phone off the bars. A dated GPX and Garmin POI file of the WA and OR speed and red-light cameras puts the data on that hardware with no account. (AG)
+- **Size:** S
+- **One weekly run:** yes
+- **Files:** `lib/cameras.ts`, `lib/cameras-data.ts`, a new `app/cameras/export/route.ts`, `app/(tabs)/cameras/page.tsx`
+- **Acceptance:** GPX and Garmin CSV downloads per state with the OSM fetch date in the filename and metadata and the ODbL notice inside each file; plate readers left out; hot zones, if offered, are a separate file with a different symbol; p14 claim for the download.
+- **Blog line:** Speed and red-light cameras now download as a file for your Garmin or TomTom, dated and attributed.
+
+### B65 · Field weather decoded and a pass strip
+- **Route:** `/weekend`
+- **Why:** "KBFI 1,200 OVC 3SM BR" means nothing to most riders. A VFR, MVFR, IFR or LIFR badge from the ceiling and visibility we already parse, a plain decode of the four fields, Stampede Pass weather, and pass status for the Cascade crossings are real pre-ride context. (AG, CC)
+- **Size:** S
+- **One weekly run:** yes
+- **Note:** pass status needs a free WSDOT Traveler API access code (Alex registers with an email, same code as B67); ship the weather parts first and add passes when the code is in Vercel.
+- **Files:** `lib/weather-core.ts`, `lib/weather.ts`, `app/api/weather/route.ts`, `app/(tabs)/weekend/page.tsx`, `app/(tabs)/road/[id]/page.tsx`
+- **Acceptance:** flight-category badge and a tap-to-decode line on home; KSMP added; with the code, open, closed and restrictions for Snoqualmie, Stevens, White, Chinook, Cayuse and the SR-20 passes on /weekend and the matching road pages; observation only, fails silent behind the existing cache.
+- **Blog line:** The weather line now says plainly whether the fields are clear or socked in, and which passes are open.
+
+### B66 · Position uncertainty ring for MLAT and late fixes
+- **Route:** `/radar`
+- **Why:** Some rotor tails show by multilateration, which can jump a mile or more. `lib/track-point.ts` already captures the MLAT flag, containment radius and fix age, and nothing uses them, so a jump can fire a false "close" ping. (AG)
+- **Size:** S
+- **One weekly run:** yes
+- **Files:** `lib/track-point.ts`, `lib/adsb.ts`, `components/RadarMap.tsx`, `lib/proximity-tiers.ts`
+- **Acceptance:** a dashed ring only when the fix is MLAT, the containment radius is 500 m or more, or the fix is 20 s old or more (MLAT with no radius draws 1 nm); the card says "est."; proximity tiers widen their hysteresis for those fixes; clean ADS-B targets unchanged.
+- **Blog line:** When a position is a rough estimate, the radar draws it as one, and the proximity ping waits for a better fix.
+
+### B67 · Why it might be circling: WSDOT incidents nearby
+- **Route:** `/circling`
+- **Why:** A bird orbiting over a collision or a closure is not working traffic. WSDOT publishes highway alerts with locations; showing "near a reported collision on I-5 at milepost 110, per WSDOT" cuts false alarms and explains the sky. (CC)
+- **Size:** M
+- **One weekly run:** yes
+- **Blocked:** needs a free WSDOT Traveler API access code in Vercel (`WSDOT_ACCESS_CODE`; Alex registers with an email)
+- **Files:** a new `lib/wsdot-alerts.ts`, `lib/circling.ts`, `lib/circling-server.ts`, `app/(tabs)/circling/page.tsx`
+- **Acceptance:** highway alerts cached 5 minutes, fail silent; a circling item within 1 nm of an open alert shows the alert line with WSDOT as the source; wording says near, never because; tests with recorded alert fixtures.
+- **Blog line:** When a bird circles near a reported crash or closure, the circling page says so, with WSDOT as the source.
+
 ### B34c · Region-scoped history, hot zones, forecast and alerts
 - **Size:** M
 - **One weekly run:** yes
@@ -236,9 +348,25 @@ current month into full items here and ranks them.
 - **Acceptance:** first visit shows a one-line "Get a ping when Smokey goes up" link instead of the card; the card appears from the second visit or after a tap; closes #71.
 - **Blog line:** First-time visitors see the sky first and the alerts pitch second.
 
+### Idea pool (2026-12-06, not ranked)
+
+One line each; expand into a full item before building. AG = Antigravity, CC = Claude.
+
+- Rain lock and pause on /glance: swallow wet taps, hold to unlock; PAUSE keeps the ride summary and releases GPS and wake lock for a fuel stop or ferry (AG)
+- Intercom button control: Media Session handlers in Ride mode so next track reads the status and previous repeats the last line; spike first, iOS may drop focus when music plays (AG)
+- School-zone and posted-speed context on cameras from OSM `maxspeed` and zone tags; context only, never suppresses a callout (AG)
+- FAA TFR layer: wildfire, stadium and VIP flight restrictions on /radar with the NOTAM source, fail silent (AG)
+- Observed callsigns and squawks on live cards and dossiers, as transponder facts with a neutral note (AG)
+- Ride presets on the phone (Commute, Backroads, Touring) with a URL-fragment share, never sent over HTTP (AG)
+- Relay corridor filters and a "pattern started" event for club channels; overlaps B01 (AG)
+- Night dim and eco polling on /glance: red or amber on black, 45 s polls while clear, back to 15 s the moment a bird is up (AG)
+- Weather hold line: "ceiling 700 ft at Olympia; on days like this the birds flew 2 of 41", from an IEM METAR backfill on helm (CC)
+- Season log on the phone: ride summaries folded across rides ("41 rides, Smokey up on 12"), never sent (CC)
+
 ## Shipped
 
 <!-- The weekly job prepends one line per shipped item: - YYYY-MM-DD · B0x · Title · #PR -->
+- 2026-12-06 · B57a · Ride mode says when the sky goes unknown in a dead zone, and when reads come back · #264
 - 2026-12-06 · B11 · Badge rides the shared aircraft poll · #260
 - 2026-12-06 · B12 · Key indexes replace the Redis SCANs · #254
 - 2026-12-06 · B02 · Radar key and coverage gaps layer · #252
