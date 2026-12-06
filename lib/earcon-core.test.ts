@@ -12,10 +12,10 @@ import {
   planSpokenAlert,
 } from "./earcon-core";
 
-test("four tones, each with a different shape", () => {
-  assert.deepEqual([...EARCON_KINDS], ["up", "ahead", "near", "clear"]);
+test("six tones, each with a different shape", () => {
+  assert.deepEqual([...EARCON_KINDS], ["up", "ahead", "near", "clear", "camera", "unknown"]);
   const shapes = EARCON_KINDS.map((k) => JSON.stringify(EARCONS[k].map((n) => [n.hz, n.ms])));
-  assert.equal(new Set(shapes).size, 4);
+  assert.equal(new Set(shapes).size, 6);
 });
 
 test("up rises, clear falls, near repeats one high note", () => {
@@ -83,7 +83,26 @@ test("push titles: takeoffs get the rising tone, down or clear the falling one",
 
 test("plan: tone first, words after tone plus gap", () => {
   const p = planSpokenAlert({ kind: "near", tonesOn: true, audioAvailable: true });
-  assert.deepEqual(p, { tone: "near", speakDelayMs: earconDurationMs("near") + EARCON_SPEECH_GAP_MS });
+  assert.deepEqual(p, { tone: "near", speakDelayMs: earconDurationMs("near") + EARCON_SPEECH_GAP_MS, speak: true, leadMs: 0 });
+});
+
+test("plan (B61): wake lead delays the words by the lead too", () => {
+  const p = planSpokenAlert({ kind: "up", tonesOn: true, audioAvailable: true, wakeLeadMs: 400 });
+  assert.equal(p.leadMs, 400);
+  assert.equal(p.speakDelayMs, 400 + earconDurationMs("up") + EARCON_SPEECH_GAP_MS);
+});
+
+test("plan (B61): tones only forces the tone and drops the words", () => {
+  const p = planSpokenAlert({ kind: "camera", tonesOn: false, audioAvailable: true, tonesOnly: true });
+  assert.equal(p.tone, "camera");
+  assert.equal(p.speak, false);
+  const silent = planSpokenAlert({ kind: "camera", tonesOn: false, audioAvailable: false, tonesOnly: true });
+  assert.deepEqual(silent, { tone: null, speakDelayMs: 0, speak: false, leadMs: 0 });
+});
+
+test("every earcon shape is distinct", () => {
+  const shapes = EARCON_KINDS.map((k) => JSON.stringify(EARCONS[k]));
+  assert.equal(new Set(shapes).size, shapes.length);
 });
 
 test("plan: no tone when off, no audio, or no kind; words go at once", () => {
@@ -93,7 +112,7 @@ test("plan: no tone when off, no audio, or no kind; words go at once", () => {
     { kind: undefined, tonesOn: true, audioAvailable: true },
     { kind: null, tonesOn: true, audioAvailable: true },
   ]) {
-    assert.deepEqual(planSpokenAlert(args), { tone: null, speakDelayMs: 0 });
+    assert.deepEqual(planSpokenAlert(args), { tone: null, speakDelayMs: 0, speak: true, leadMs: 0 });
   }
 });
 

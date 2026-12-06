@@ -9,13 +9,15 @@
 //   ahead : two even notes, mid  (heads-up: a bird in the area)
 //   near  : three quick notes, high (a bird close to you)
 //   clear : two notes falling     (nothing we track is up)
+//   camera : one low, one high, short (a fixed camera ahead, B61)
+//   unknown: one long low note       (feeds quiet; not calling it clear, B61)
 //
 // Pure: no Web Audio here, so the shapes and timing are unit tested.
 // `lib/earcon.ts` plays a schedule with OscillatorNodes. No audio files.
 
-export type EarconKind = "up" | "ahead" | "near" | "clear";
+export type EarconKind = "up" | "ahead" | "near" | "clear" | "camera" | "unknown";
 
-export const EARCON_KINDS: readonly EarconKind[] = ["up", "ahead", "near", "clear"];
+export const EARCON_KINDS: readonly EarconKind[] = ["up", "ahead", "near", "clear", "camera", "unknown"];
 
 /** One note: a sine at `hz` for `ms`, after `gapMs` of silence. */
 export type EarconNote = { hz: number; ms: number; gapMs: number };
@@ -40,6 +42,11 @@ export const EARCONS: Record<EarconKind, readonly EarconNote[]> = {
     { hz: 880, ms: 150, gapMs: 0 },
     { hz: 587, ms: 220, gapMs: 50 },
   ],
+  camera: [
+    { hz: 523, ms: 110, gapMs: 0 },
+    { hz: 1568, ms: 110, gapMs: 50 },
+  ],
+  unknown: [{ hz: 440, ms: 420, gapMs: 0 }],
 };
 
 /** Silence between the end of the tone and the first spoken word. */
@@ -108,13 +115,23 @@ export function planSpokenAlert(args: {
   kind: EarconKind | null | undefined;
   tonesOn: boolean;
   audioAvailable: boolean;
-}): { tone: EarconKind | null; speakDelayMs: number } {
-  if (!args.kind || !args.tonesOn || !args.audioAvailable) {
-    return { tone: null, speakDelayMs: 0 };
+  /** Helmet audio (B61): near-silent carrier before the tone so a mesh intercom wakes, ms. */
+  wakeLeadMs?: number;
+  /** Helmet audio (B61): tone only, no words. Forces the tone on. */
+  tonesOnly?: boolean;
+}): { tone: EarconKind | null; speakDelayMs: number; speak: boolean; leadMs: number } {
+  const tonesOnly = args.tonesOnly === true;
+  const lead = Math.max(0, Math.round(args.wakeLeadMs ?? 0));
+  const toneWanted = !!args.kind && (args.tonesOn || tonesOnly) && args.audioAvailable;
+  if (!toneWanted) {
+    // Tones only with no tone to play says nothing rather than fall back to words.
+    return { tone: null, speakDelayMs: 0, speak: !tonesOnly, leadMs: 0 };
   }
   return {
-    tone: args.kind,
-    speakDelayMs: earconDurationMs(args.kind) + EARCON_SPEECH_GAP_MS,
+    tone: args.kind!,
+    speakDelayMs: lead + earconDurationMs(args.kind!) + EARCON_SPEECH_GAP_MS,
+    speak: !tonesOnly,
+    leadMs: lead,
   };
 }
 
@@ -124,4 +141,6 @@ export const EARCON_LABELS: Record<EarconKind, string> = {
   ahead: "Bird in the area",
   near: "Bird close",
   clear: "All clear",
+  camera: "Camera ahead",
+  unknown: "Status unknown",
 };

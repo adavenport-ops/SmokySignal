@@ -69,9 +69,9 @@ export function rideCallout(
     return lostSpoken ? { text: BACK_READ_LINE, earcon: "clear" } : null;
   }
   if (next.kind === "stale" && prev.kind === "up") {
-    return { text: "Feed's quiet. Not calling it clear.", earcon: "near" };
+    return { text: "Feed's quiet. Not calling it clear.", earcon: "unknown" };
   }
-  if (next.kind === "stale" && prev.kind === "down") return { text: LOST_READ_LINE, earcon: "near" };
+  if (next.kind === "stale" && prev.kind === "down") return { text: LOST_READ_LINE, earcon: "unknown" };
   return null;
 }
 

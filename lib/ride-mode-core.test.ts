@@ -31,13 +31,13 @@ test("going up, more birds, coming down", () => {
 });
 
 test("a quiet feed is never called clear", () => {
-  assert.deepEqual(rideCallout(up(1), stale), { text: "Feed's quiet. Not calling it clear.", earcon: "near" });
+  assert.deepEqual(rideCallout(up(1), stale), { text: "Feed's quiet. Not calling it clear.", earcon: "unknown" });
   assert.equal(rideCallout(down, down), null);
   assert.equal(rideCallout(stale, stale), null);
 });
 
 test("dead zone: clear going stale says the sky is unknown (B57)", () => {
-  assert.deepEqual(rideCallout(down, stale), { text: "No fresh read. Sky unknown.", earcon: "near" });
+  assert.deepEqual(rideCallout(down, stale), { text: "No fresh read. Sky unknown.", earcon: "unknown" });
   assert.equal(rideCallout(down, stale, true)?.text, LOST_READ_LINE);
 });
 

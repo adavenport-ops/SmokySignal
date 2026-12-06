@@ -3,6 +3,7 @@ import { SS_TOKENS, TYPE } from "@/lib/tokens";
 import { BackLink } from "@/components/BackLink";
 import { ScreenAwakeToggle } from "@/components/ScreenAwake";
 import { SpeedWarningSettings } from "@/components/SpeedWarningSettings";
+import { HelmetAudioSettings } from "@/components/HelmetAudioSettings";
 import { PaletteSetting } from "@/components/PaletteSetting";
 import { TimeFormatSetting } from "@/components/TimeFormatSetting";
 import { ContrastSetting } from "@/components/ContrastSetting";
@@ -155,6 +156,7 @@ export default function SettingsHub() {
       <section aria-label="Speed warning" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
         <span className="ss-eyebrow">Riding</span>
         <SpeedWarningSettings />
+        <HelmetAudioSettings />
       </section>
 
       <ResetPreferencesButton />

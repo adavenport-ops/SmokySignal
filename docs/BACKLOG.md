@@ -78,15 +78,6 @@ about current code were checked against main at f2e2f44. -->
 - **Acceptance:** with CAMERAS ON, the speed and red-light camera list is kept on the phone, stamped with its OSM fetch date, and callouts keep working offline; the cache is replaced when the dataset date changes; aircraft JSON is never cached; tested with the network off in dev.
 - **Blog line:** Lose signal on a mountain road and the camera callouts keep working, while the sky is called unknown, not clear.
 
-### B61 · Helmet audio check and tones-only mode
-- **Route:** `/settings`
-- **Why:** Mesh intercoms clip the first half second of audio, longer than the 180 ms gap in `EARCON_SPEECH_GAP_MS`, and group riders want tones without speech over the intercom. Riders also need a way to hear a test before pulling out. (AG, CC)
-- **Size:** S
-- **One weekly run:** yes
-- **Files:** `lib/earcon-core.ts`, `lib/earcon.ts`, `lib/voice-mode.ts`, `app/(tabs)/settings/page.tsx`
-- **Acceptance:** a Helmet audio block: wake lead 0 to 1,000 ms, tones-only toggle (distinct tones for up, near, camera, clear, unknown), local voices only and speech rate 0.85 to 1.15; a 5-second countdown test that plays the earcon and one line; all stored in localStorage; defaults unchanged.
-- **Blog line:** Tune the alert sound to your intercom, or run tones only, and test it in the driveway before you go.
-
 ### B62 · Warm-up note: transponder lit on the ramp
 - **Why:** A Smokey powers up and taxis 5 to 12 minutes before it leaves the ground. Ground rows arrive today (`alt_baro === "ground"` in `lib/adsb.ts`) and are folded into airborne false. A calm "warming up at Olympia" note is an early heads-up. (AG)
 - **Size:** S
@@ -139,6 +130,7 @@ about current code were checked against main at f2e2f44. -->
 - **Blog line:** Each state gets its own sky: hot zones, history, forecast and alerts.
 
 ### B43 · National map and every-state pages
+- **Status (2026-12-06, Alex):** Blocked. Rollout stays WA, OR and ID for now; no national push.
 - **Why:** The goal is every state. Once tracking is by tail (B30) and registries are pulled (B31), each state can show its active aircraft without a hand-built region.
 - **Route:** `/states`
 - **Size:** M
@@ -192,6 +184,7 @@ about current code were checked against main at f2e2f44. -->
 - **Blog line:** Every state we cover gets a plain page on how its patrol uses aircraft, with sources.
 
 ### B36 · Next state launches (one per run)
+- **Status (2026-12-06, Alex):** Blocked. Rollout stays WA, OR and ID for now; no national push.
 - **Why:** Ranked by the 2026-11 research: Colorado, Ohio, Missouri, Minnesota, Florida, then Pennsylvania, South Dakota and Nebraska. All run active aerial speed programs; the order is set by B32's numbers.
 - **Route:** `/state/<st>`
 - **Size:** M each
