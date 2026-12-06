@@ -1,4 +1,5 @@
 import { JsonLd } from "@/components/JsonLd";
+import { FLIGHT_RULE_COPY } from "@/lib/flight-gap";
 import { simplePageJsonLd } from "@/lib/seo/jsonld";
 import Link from "next/link";
 import { getDataSince } from "@/lib/data-since";
@@ -467,10 +468,8 @@ function MonthView({
       )}
 
       <p style={{ fontSize: 12, lineHeight: 1.55, color: SS_TOKENS.fg1, margin: 0 }}>
-        Counts the tails on the mission picked above. A flight is a run
-        of position reports with no gap over 5 minutes, so a coverage dropout
-        can split one sortie in two. Times are Pacific, 24-hour unless you
-        chose 12-hour in settings.
+        Counts the tails on the mission picked above. {FLIGHT_RULE_COPY} Times
+        are Pacific, 24-hour unless you chose 12-hour in settings.
       </p>
     </>
   );

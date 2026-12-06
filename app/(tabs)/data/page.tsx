@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FLIGHT_RULE_COPY } from "@/lib/flight-gap";
 import { SS_TOKENS } from "@/lib/tokens";
 import { buildMissionRows, hoursString, ledgerMonths, type LedgerRow } from "@/lib/ledger";
 import { loadLedgerRows } from "@/lib/rollup-read";
@@ -253,8 +254,7 @@ function Methods({ since }: { since: string }) {
       <p style={p}>
         <strong style={{ color: SS_TOKENS.fg0 }}>Coverage.</strong> Receivers are volunteer stations. Low flying,
         terrain and gaps between stations drop reports, and a tail flying with its transponder off never shows up.
-        A flight is a run of reports with no gap over 5 minutes, so a dropout can split one flight in two. Hours run
-        from first report to last.
+        {FLIGHT_RULE_COPY} Hours run from first report to last.
       </p>
       <p style={p}>
         <strong style={{ color: SS_TOKENS.fg0 }}>Span.</strong> Data starts{" "}

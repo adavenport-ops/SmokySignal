@@ -12,13 +12,14 @@ import { getRegistry } from "./registry";
 import { cacheGet, cacheSet } from "./cache";
 import { flightsRecentCacheKey } from "./storage-keys";
 import type { FleetEntry } from "./types";
+import { SESSION_GAP_MS, staysOneFlight } from "./flight-gap";
+
+export { SESSION_GAP_MS };
 
 const CACHE_KEY = flightsRecentCacheKey();
 const CACHE_TTL_SECONDS = 30;
 
 const LOOKBACK_DAYS = 7;
-// Two samples more than 5 minutes apart belong to different flights.
-export const SESSION_GAP_MS = 5 * 60 * 1000;
 // Filter out sessions with fewer than this many samples (noise / scratches).
 const MIN_SAMPLES = 3;
 
@@ -44,8 +45,10 @@ function utcDateKey(d: Date): string {
 
 /**
  * Walk a day's chronological samples and emit one FlightSession per
- * uninterrupted run (gap > 5 min splits sessions). Sessions shorter than
- * MIN_SAMPLES samples are dropped as noise.
+ * flight. A gap over 5 min splits the flight unless it looks like a
+ * receiver gap (lib/flight-gap.ts staysOneFlight: up to 30 min, aircraft
+ * still up or still moving). Sessions shorter than MIN_SAMPLES samples are
+ * dropped as noise.
  */
 export function sessionsFromDay(
   entry: FleetEntry,
@@ -87,7 +90,7 @@ export function sessionsFromDay(
     }
     const prev = session[session.length - 1]!;
     const gapMs = (p.ts - prev.ts) * 1000;
-    if (gapMs > SESSION_GAP_MS) {
+    if (!staysOneFlight(prev, p, gapMs)) {
       flush();
       session = [p];
     } else {
@@ -159,6 +162,8 @@ export async function getMostRecentFlightForTail(
     const sessions = sessionsFromDay({ tail, nickname } as FleetEntry, date, merged);
     const last = sessions[sessions.length - 1]!;
     const points = pointsForSession(merged, last);
+    // Flat 5 min on purpose: a tail in a longer receiver gap reads as
+    // landed until samples resume, then the flight grows (B29).
     const inProgress = Date.now() - last.end_ts < SESSION_GAP_MS;
     return { session: { ...last, date: utcDateKey(new Date(last.start_ts)) }, points, inProgress };
   }
@@ -184,7 +189,9 @@ function shiftUtcDay(dateKey: string, n: number): string {
  * dropping same-second repeats. sessionsFromDay over the result cuts
  * sessions the same way the rollup does after stitching across 00:00
  * UTC (lib/rollup-core.ts stitchSessions), so a flight page, the
- * logbook and /stats agree on start, end and duration.
+ * logbook and /stats agree on start, end and duration. Rollup docs built
+ * before B29 (2026-12-05) carry no `ends` and keep the old 5 min cut until
+ * they are rebuilt.
  */
 export function mergeDaySamples(days: ReadonlyArray<ReadonlyArray<TrackPoint>>): TrackPoint[] {
   return days

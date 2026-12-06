@@ -8,7 +8,7 @@
 
 import { SESSION_GAP_MS, flightIdFromTs } from "./flights";
 import { corridorRoad, flightDetailFromPoints, type CorridorTime } from "./flight-detail";
-import { distributeMinutes, stitchSessions, type RollupSession } from "./rollup-core";
+import { distributeMinutes, sessionEnds, stitchSessions, type RollupSession } from "./rollup-core";
 import { dedupeSessions, lastMonths, ptMonth } from "./rollup-sessions";
 import { DATA_SINCE_FALLBACK } from "./data-since-core";
 import type { TrackPoint } from "./tracks";
@@ -74,6 +74,7 @@ function trackToSession(f: TrackFlightInput): RollupSession {
     duration_s: f.session.duration_s,
     max_alt_ft: f.session.max_alt_ft,
     ...flightDetailFromPoints(f.points, f.inProgress),
+    ...sessionEnds(f.points),
   };
 }
 

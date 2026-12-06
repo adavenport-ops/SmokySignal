@@ -27,7 +27,13 @@ exclamation marks, none of the voice-gate words).
 
 ## This week
 
-_Nothing picked yet._
+### B29 · Flight split audit · 2026-12-05
+- **Why:** After the backfill, one tail showed 6 flights for a week where the live log had 30. Gaps were splitting flights. Measure and tune the session rules on complete data.
+- **Size:** S
+- **One weekly run:** yes
+- **Files:** `lib/flights.ts`, `lib/flight-gap.ts`, `lib/rollup-core.ts`, `scripts/flight-split-audit.ts`, tests
+- **Acceptance:** a script compares session counts from archive-complete days against the live-only period; gap and ground thresholds tuned so a fuel stop is two flights and a receiver gap is one; before and after counts in the PR.
+- **Blog line:** Flight counts are more honest now: a receiver gap no longer turns one flight into three.
 
 ## Roadmap
 
@@ -56,14 +62,6 @@ current month into full items here and ranks them.
 - **Files:** `lib/bots/telegram*`, `docs/bots.md`, a new section on `/help/iphone`
 - **Acceptance:** webhook registered, /start and /stop work on prod, a test alert arrives; help text explains turning on Announce Notifications for Telegram on iPhone and Android Auto; p14 claim for the bot status endpoint.
 - **Blog line:** Want alerts read into your helmet with the phone locked: the Telegram bot does that now.
-
-### B29 · Flight split audit
-- **Why:** After the backfill, one tail showed 6 flights for a week where the live log had 30. Gaps were splitting flights. Measure and tune the session rules on complete data.
-- **Size:** S
-- **One weekly run:** yes
-- **Files:** `lib/flights.ts`, `lib/history-core.ts`, `lib/rollup-core.ts`, tests
-- **Acceptance:** a script compares session counts from archive-complete days against the live-only period; gap and ground thresholds tuned so a fuel stop is two flights and a receiver gap is one; before and after counts in the PR.
-- **Blog line:** Flight counts are more honest now: a receiver gap no longer turns one flight into three.
 
 ### B34b · Feeds per region
 - **Size:** M

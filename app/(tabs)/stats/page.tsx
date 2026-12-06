@@ -1,4 +1,5 @@
 import { JsonLd } from "@/components/JsonLd";
+import { FLIGHT_RULE_COPY } from "@/lib/flight-gap";
 import { simplePageJsonLd } from "@/lib/seo/jsonld";
 import Link from "next/link";
 import { unstable_cache } from "next/cache";
@@ -192,9 +193,8 @@ function StatsBody({ stats, hour12, known }: { stats: StatsSummary; hour12: bool
           margin: 0,
         }}
       >
-        Counts every tail SmokySignal watches, not only WSP. A flight is a
-        run of position reports with no gap over 5 minutes, so a coverage
-        dropout can split one sortie in two. Times are Pacific.
+        Counts every tail SmokySignal watches, not only WSP. {FLIGHT_RULE_COPY}{" "}
+        Times are Pacific.
       </p>
     </>
   );

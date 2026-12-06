@@ -6,9 +6,11 @@
 // Why a rollup at all: tracks:* and activity:* carried a 35-day TTL when
 // this shipped (tracks are permanent since 2026-11-18). One small JSON doc per UTC day,
 // stored with no TTL, keeps "how the bird flew" forever without keeping
-// a single position point.
+// the track: only each session's first and last sample (`ends`, B29), so
+// the 00:00 UTC stitch can apply the same gap rule as sessionsFromDay.
 
-import { sessionsFromDay, SESSION_GAP_MS } from "./flights";
+import { sessionsFromDay } from "./flights";
+import { SESSION_GAP_MS, staysOneFlight, type GapEdge } from "./flight-gap";
 import { PT_TZ } from "./time";
 import type { TrackPoint } from "./tracks";
 import type { FleetEntry, FleetRole } from "./types";
@@ -36,6 +38,12 @@ export type RollupSession = {
   orbit_s?: number;
   /** Orbit seconds by corridor label. */
   corridors?: CorridorTime[];
+  /**
+   * First and last sample, so the 00:00 UTC stitch can apply the same gap
+   * rule as sessionsFromDay (lib/flight-gap.ts). Absent on docs built
+   * before B29; those stitch on time alone (gap up to 5 min).
+   */
+  ends?: { s: GapEdge; e: GapEdge };
 };
 
 /** True when every session in the doc carries the flight-detail fields. */
@@ -182,15 +190,15 @@ export function buildRollupDoc(
       if (s.max_alt_ft > maxAlt) maxAlt = s.max_alt_ft;
       const startSec = Math.floor(s.start_ts / 1000);
       const endSec = Math.ceil(s.end_ts / 1000);
-      const detail = flightDetailFromPoints(
-        samples.filter((p) => p.ts >= startSec && p.ts <= endSec),
-      );
+      const pts = samples.filter((p) => p.ts >= startSec && p.ts <= endSec);
+      const detail = flightDetailFromPoints(pts);
       out.push({
         start_ts: s.start_ts,
         end_ts: s.end_ts,
         duration_s: s.duration_s,
         max_alt_ft: s.max_alt_ft,
         ...detail,
+        ...sessionEnds(pts),
       });
       distributeMinutes(s.start_ts, s.end_ts, (pt, min) => {
         hourMinutes[pt.hour]! += min;
@@ -310,11 +318,36 @@ export type StatsSummary = {
   per_tail: TailStat[];
 };
 
+/** The compact sample a rollup session keeps at each end. */
+function gapEdge(p: TrackPoint): GapEdge {
+  return {
+    lat: Math.round(p.lat * 1e4) / 1e4,
+    lon: Math.round(p.lon * 1e4) / 1e4,
+    alt: p.alt,
+    ...(typeof p.spd === "number" ? { spd: p.spd } : {}),
+  };
+}
+
+/** `{ ends }` from a session's chronological points; empty when there are none. */
+export function sessionEnds(pts: ReadonlyArray<TrackPoint>): Pick<RollupSession, "ends"> {
+  const first = pts[0];
+  const last = pts[pts.length - 1];
+  return first && last ? { ends: { s: gapEdge(first), e: gapEdge(last) } } : {};
+}
+
+/** Whether rollup session `s` continues `prev`: the sessionsFromDay rule when both carry ends. */
+function continuesSession(prev: RollupSession, s: RollupSession): boolean {
+  const gapMs = s.start_ts - prev.end_ts;
+  if (prev.ends && s.ends) return staysOneFlight(prev.ends.e, s.ends.s, gapMs);
+  return gapMs <= SESSION_GAP_MS;
+}
+
 /**
  * sessionsFromDay cuts every flight at 00:00 UTC (16:00 or 17:00 PT, the
  * middle of the afternoon) because tracks are keyed per UTC day. Rejoin
- * a tail's consecutive sessions when the gap between them is no wider
- * than the gap that splits sessions in the first place.
+ * a tail's consecutive sessions when the gap between them would not have
+ * split them in the first place (lib/flight-gap.ts; time alone for docs
+ * built before B29).
  */
 export function stitchSessions(
   tail: string,
@@ -325,7 +358,11 @@ export function stitchSessions(
   const out: StitchedSession[] = [];
   for (const s of sorted) {
     const prev = out[out.length - 1];
-    if (prev && s.start_ts - prev.end_ts <= SESSION_GAP_MS) {
+    if (prev && continuesSession(prev, s)) {
+      if (s.end_ts >= prev.end_ts) {
+        if (prev.ends && s.ends) prev.ends = { s: prev.ends.s, e: s.ends.e };
+        else delete prev.ends;
+      }
       prev.end_ts = Math.max(prev.end_ts, s.end_ts);
       prev.duration_s = Math.round((prev.end_ts - prev.start_ts) / 1000);
       prev.max_alt_ft = Math.max(prev.max_alt_ft, s.max_alt_ft);
