@@ -39,7 +39,9 @@ import {
   type RegistryTail,
   type RiderBucketId,
 } from "@/lib/radar-filter";
-import type { PaletteId } from "@/lib/radar-palettes";
+import { getPalette, type PaletteId } from "@/lib/radar-palettes";
+import { COVERAGE_VISIBLE_KEY, readCoverageVisible, setCoverageVisible } from "@/lib/coverage-toggle";
+import { radarLegend, type LegendSwatch } from "@/lib/radar-legend";
 import { PaletteChips } from "./PaletteChips";
 import { displayNickname } from "@/lib/nickname-display";
 
@@ -158,6 +160,30 @@ export function FilterPanel({
         >
           LAYERS · FILTERS
         </span>
+        <span style={{ flex: 1 }} />
+        <button
+          type="button"
+          data-testid="radar-legend-jump"
+          onClick={() => {
+            const el = scrollRef.current?.querySelector('[data-testid="radar-legend"]');
+            el?.scrollIntoView({ block: "start", behavior: "smooth" });
+          }}
+          className="ss-mono"
+          style={{
+            minHeight: 44,
+            padding: "0 10px",
+            background: "transparent",
+            border: 0,
+            color: SS_TOKENS.fg1,
+            fontSize: 12,
+            letterSpacing: ".1em",
+            cursor: "pointer",
+            touchAction: "manipulation",
+            WebkitTapHighlightColor: "transparent",
+          }}
+        >
+          KEY ↓
+        </button>
         <button
           type="button"
           onClick={onClose}
@@ -216,6 +242,7 @@ export function FilterPanel({
                 Flight paths
               </Pill>
               <CamerasPill />
+              <CoveragePill />
             </Group>
 
             <Group label="Missions">
@@ -250,6 +277,8 @@ export function FilterPanel({
               onAdd={addTail}
               onRemove={removeTail}
             />
+
+            <LegendGroup palette={palette} />
           </div>
         </div>
         <div
@@ -424,6 +453,93 @@ function CamerasPill() {
       Cameras
     </Pill>
   );
+}
+
+function CoveragePill() {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    setOn(readCoverageVisible());
+    const onVis = (e: Event) => {
+      const d = (e as CustomEvent<{ key: string; enabled: boolean }>).detail;
+      if (d?.key === COVERAGE_VISIBLE_KEY) setOn(d.enabled);
+    };
+    window.addEventListener(LAYER_VISIBILITY_EVENT, onVis);
+    return () => window.removeEventListener(LAYER_VISIBILITY_EVENT, onVis);
+  }, []);
+  return (
+    <Pill active={on} onClick={() => setCoverageVisible(!on)}>
+      Coverage gaps
+    </Pill>
+  );
+}
+
+/** The radar key (B02, #75): every mark on the map, in the active palette. */
+function LegendGroup({ palette }: { palette?: PaletteId }) {
+  const entries = radarLegend(getPalette(palette));
+  return (
+    <div data-testid="radar-legend" style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+      <span
+        className="ss-mono"
+        style={{ fontSize: 12, color: SS_TOKENS.fg1, letterSpacing: ".1em" }}
+      >
+        Key
+      </span>
+      <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 8 }}>
+        {entries.map((e) => (
+          <li key={e.id} data-legend={e.id} style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
+            <span aria-hidden style={{ flex: "0 0 28px", height: 18, display: "inline-flex", alignItems: "center", justifyContent: "center" }}>
+              <Swatch s={e.swatch} />
+            </span>
+            <span style={{ fontSize: 13, lineHeight: 1.35 }}>
+              <span style={{ color: SS_TOKENS.fg0 }}>{e.label}</span>
+              <span style={{ color: SS_TOKENS.fg2 }}> · {e.detail}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function Swatch({ s }: { s: LegendSwatch }) {
+  switch (s.kind) {
+    case "glyph":
+      return (
+        <svg width="18" height="18" viewBox="0 0 24 24">
+          {s.stroke ? <circle cx="12" cy="12" r="10.5" fill="none" stroke={s.stroke} strokeWidth="1.5" /> : null}
+          <path d="M12 3 L14 10 L21 13 L14 14.5 L13.5 19 L16 20.5 L8 20.5 L10.5 19 L10 14.5 L3 13 L10 10 Z" fill={s.fill} />
+        </svg>
+      );
+    case "line":
+      return (
+        <svg width="26" height="8" viewBox="0 0 26 8">
+          <line x1="1" y1="4" x2="25" y2="4" stroke={s.color} strokeWidth="2.5" strokeLinecap="round" strokeDasharray={s.dashed ? "5 3" : undefined} />
+        </svg>
+      );
+    case "gradient":
+      return <span style={{ width: 26, height: 10, borderRadius: 3, background: s.css }} />;
+    case "dot":
+      return (
+        <svg width="18" height="18" viewBox="0 0 18 18">
+          {s.halo ? <circle cx="9" cy="9" r="8" fill={s.halo} fillOpacity="0.18" /> : null}
+          <circle cx="9" cy="9" r="4" fill={s.color} stroke="#FFFFFF" strokeWidth="1.5" />
+        </svg>
+      );
+    case "ring":
+      return (
+        <svg width="18" height="18" viewBox="0 0 18 18">
+          <circle cx="9" cy="9" r="7" fill={s.fill ?? "none"} fillOpacity={s.fill ? 0.18 : undefined} stroke={s.color} strokeWidth="1.5" strokeDasharray={s.dashed ? "3 2" : undefined} />
+        </svg>
+      );
+    case "dots":
+      return (
+        <svg width="26" height="10" viewBox="0 0 26 10">
+          {s.colors.map((c, i) => (
+            <circle key={c} cx={5 + i * 8} cy="5" r="3.5" fill={c} />
+          ))}
+        </svg>
+      );
+  }
 }
 
 function Group({
