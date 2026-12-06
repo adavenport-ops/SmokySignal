@@ -56,15 +56,6 @@ current month into full items here and ranks them.
 - **Acceptance:** STOP RIDE shows a card: ride length, birds up during it, closest approach per bird (distance and time, Pacific 24-hour), cameras passed; computed on the device from the ride's own samples, never sent or stored past the session; tests.
 - **Blog line:** End a ride and SmokySignal tells you what was up while you were out, and how close it came. None of it leaves your phone.
 
-### B52 · Quiet streak on road pages
-- **Route:** `/road/i-5`
-- **Why:** "Smokey has not worked SR-512 in 11 days" is the number a rider actually wants, and it costs one fold over data the road pages already read.
-- **Size:** S
-- **One weekly run:** yes
-- **Files:** `lib/road.ts`, `app/(tabs)/road/[id]/page.tsx`
-- **Acceptance:** each road page shows days since the last Smokey pass, and the longest quiet run in the last 90 days; honest wording when history is short; tests.
-- **Blog line:** Road pages now say how long since Smokey last worked them.
-
 ### B53 · Weekend outlook
 - **Why:** Friday evening is when riders plan. A short read on Saturday and Sunday from the last eight weekends sets expectations before the ride.
 - **Size:** M
@@ -93,6 +84,7 @@ current month into full items here and ranks them.
 ### B34b · Feeds per region
 - **Size:** M
 - **One weekly run:** yes
+- **Blocked:** Alex, 2026-12-05: leave alone for now (changes how every snapshot tick reads feeds).
 - **Acceptance:** each snapshot tick covers every enabled region within the B30 budget; the snapshot carries a region per aircraft; KV keys for non-WA regions go through regionPrefix; WA keys unchanged byte for byte; health reports per-region freshness.
 - **Blog line:** Behind the scenes: the feeds can now watch more than one state at a time.
 
@@ -303,6 +295,7 @@ current month into full items here and ranks them.
 ## Shipped
 
 <!-- The weekly job prepends one line per shipped item: - YYYY-MM-DD · B0x · Title · #PR -->
+- 2026-12-06 · B52 · Road pages say how long since Smokey last worked them · #238
 - 2026-12-06 · B51 · Oregon fixed cameras: 725 points, Portland included · #236
 - 2026-12-06 · B49 · Fixed cameras near each road, by stretch, on road pages · #235
 - 2026-12-06 · B48 · Camera direction cones on the radar, facing you or away in Ride mode · #234

@@ -4169,4 +4169,21 @@ test.describe("p14 live-prod audit · proximity tiers and camera direction", () 
     });
     expect(pass).toBe(true);
   });
+
+  test("111. /road/i-5 says how long since Smokey last worked it (B52)", async ({ page }) => {
+    const r = await page.goto("/road/i-5", { waitUntil: "load" });
+    const card = page.locator('[data-testid="road-quiet-streak"]');
+    const shown = (await card.count()) === 1;
+    const text = shown ? (await card.innerText()).replace(/\s+/g, " ") : "";
+    const screenshot = await shot(page, "111-road-quiet");
+    const pass = r?.status() === 200 && shown && /(Today|\d+\+? days?)/.test(text);
+    record({
+      claim: "road pages show days since the last Smokey pass",
+      category: pass ? "working_as_designed" : shown ? "unshipped" : "indeterminate",
+      pass,
+      evidence: `status=${r?.status()} shown=${shown} text=${JSON.stringify(text.slice(0, 120))}`,
+      screenshot,
+    });
+    expect(pass).toBe(true);
+  });
 });
