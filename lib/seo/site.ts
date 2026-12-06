@@ -153,7 +153,13 @@ export const ROBOTS_DISALLOW: readonly string[] = [
   "/qa-dashboard",
 ];
 
-/** AI crawlers the owner explicitly welcomes. */
+/**
+ * AI crawlers and answer-engine fetchers the owner explicitly welcomes:
+ * training, search index and user-initiated fetch tokens. The "*" group
+ * already allows them; naming them makes the policy unambiguous. Refreshed
+ * 2026-12-05 against Search Engine Journal's November 2026 list. Left out
+ * on purpose: Bytespider and other crawlers with no stated purpose.
+ */
 export const AI_CRAWLERS: readonly string[] = [
   "GPTBot",
   "OAI-SearchBot",
@@ -164,8 +170,19 @@ export const AI_CRAWLERS: readonly string[] = [
   "PerplexityBot",
   "Perplexity-User",
   "Google-Extended",
-  "CCBot",
+  "Applebot",
   "Applebot-Extended",
+  "meta-externalagent",
+  "meta-webindexer",
+  "meta-externalfetcher",
+  "Amazonbot",
+  "Amzn-SearchBot",
+  "Amzn-User",
+  "DuckAssistBot",
+  "MistralAI-Index",
+  "MistralAI-User",
+  "ExaSearchBot",
+  "CCBot",
 ];
 
 /** Root meta keywords: the phrases people actually search with. */

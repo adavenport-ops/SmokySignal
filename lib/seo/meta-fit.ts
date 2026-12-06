@@ -80,3 +80,36 @@ export function flightDescription(opts: {
   candidates.push(`Recorded track of ${tail} on ${when}: route, altitude and time aloft from public ADS-B.`);
   return firstThatFits(candidates, DESCRIPTION_LIMIT);
 }
+
+/** "U.S. Customs and Border Protection, Air and Marine Operations" -> the part before the comma. */
+function shortAgency(name: string): string {
+  return name.split(",")[0]!.trim();
+}
+
+/** /agency/[slug] title, as descriptive as the agency name leaves room for. */
+export function agencyTitle(name: string): string {
+  const short = shortAgency(name);
+  return firstThatFits(
+    [
+      `${name} aircraft: fleet and flights`,
+      `${name} aircraft and flights`,
+      `${name} aircraft`,
+      `${short} aircraft and flights`,
+      `${short} aircraft`,
+    ],
+    TITLE_BUDGET,
+  );
+}
+
+/** /agency/[slug] meta description, at most 160 characters. Opens with the question it answers. */
+export function agencyMetaDescription(name: string): string {
+  const short = shortAgency(name);
+  return firstThatFits(
+    [
+      `Does ${name} fly aircraft? The fleet we track, flights by month, where it flies, and whether it times speed from the air, with sources.`,
+      `Does ${name} fly aircraft? Its fleet, flights by month, where it flies and whether it times speed from the air.`,
+      `Does ${short} fly aircraft? Its fleet, flights by month, where it flies and whether it times speed from the air.`,
+    ],
+    DESCRIPTION_LIMIT,
+  );
+}
