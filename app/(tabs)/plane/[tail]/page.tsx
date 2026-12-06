@@ -31,7 +31,7 @@ import {
   roleBadgeStyle,
   roleBadgeText,
   roleTooltip,
-  sourceLabel,
+  sourceLabels,
 } from "@/lib/role-display";
 import type { FleetEntry } from "@/lib/types";
 import type { Metadata } from "next";
@@ -675,6 +675,7 @@ function fmtSessionDuration(seconds: number): string {
 // Mission, unit, confidence and sources for this tail. Sources come from
 // the registry research (FAA registry first, then agency or press pages).
 function ClassificationCard({ entry }: { entry: FleetEntry }) {
+  const labels = sourceLabels(entry.sources);
   const unit = policeUnitLabel(entry.policeUnit);
   const rows: Array<[string, string]> = [["MISSION", missionLabel(entry.role)]];
   if (unit) rows.push(["UNIT", unit]);
@@ -720,7 +721,7 @@ function ClassificationCard({ entry }: { entry: FleetEntry }) {
           </p>
         ) : (
           <ul style={{ listStyle: "none", padding: 0, margin: "4px 0 0", display: "flex", flexDirection: "column", gap: 2 }}>
-            {entry.sources.map((url) => (
+            {entry.sources.map((url, i) => (
               <li key={url}>
                 <a
                   href={url}
@@ -736,7 +737,7 @@ function ClassificationCard({ entry }: { entry: FleetEntry }) {
                     alignItems: "center",
                   }}
                 >
-                  {sourceLabel(url)}
+                  {labels[i]}
                 </a>
               </li>
             ))}
