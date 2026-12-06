@@ -7,7 +7,7 @@
 //   /glance            live
 //   /glance?mock=up    QA states, same as the rest of the app
 
-import { getSnapshot } from "@/lib/snapshot";
+import { getSnapshotForRender } from "@/lib/snapshot";
 import { applyMockState, parseMockState } from "@/lib/mock-state";
 import { getSpeedWarningEnabled } from "@/lib/flags";
 import type { Snapshot } from "@/lib/types";
@@ -34,7 +34,7 @@ export default async function GlancePage({ searchParams }: Props) {
   const mock = parseMockState(first(searchParams.mock));
   let snapshot: Snapshot | null = null;
   try {
-    snapshot = applyMockState(await getSnapshot(), mock);
+    snapshot = applyMockState(await getSnapshotForRender(), mock);
   } catch {
     snapshot = null; // renders NO READ until the first poll lands
   }

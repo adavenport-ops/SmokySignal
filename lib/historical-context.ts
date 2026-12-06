@@ -10,7 +10,8 @@
 //
 // Returning null hides the line entirely. No partial state.
 
-import { getForecastGrid } from "./predictor";
+import { getForecastGridCached } from "./forecast-grid";
+import type { ForecastGrid } from "./predictor";
 import { pacificNow } from "./time";
 
 export const MIN_EVENTS_FOR_CONTEXT = 30;
@@ -22,12 +23,14 @@ export type HistoricalContext = {
   copy: string;
 };
 
-export async function getHistoricalContext(
+/** Pure fold: the line for the current PT hour-of-week, or null. */
+export function historicalContextFrom(
+  grid: ForecastGrid,
   isCurrentlyUp: boolean,
-): Promise<HistoricalContext | null> {
-  const grid = await getForecastGrid();
+  now: { dow: number; hour: number } = pacificNow(),
+): HistoricalContext | null {
   if (grid.total_events < MIN_EVENTS_FOR_CONTEXT) return null;
-  const { dow, hour } = pacificNow();
+  const { dow, hour } = now;
   const cell = grid.cells.find((c) => c.dow === dow && c.hour === hour);
   if (!cell || cell.sample_count === 0) return null;
   return {
@@ -35,6 +38,12 @@ export async function getHistoricalContext(
     isCurrentlyUp,
     copy: phraseFor(isCurrentlyUp, cell.probability),
   };
+}
+
+export async function getHistoricalContext(
+  isCurrentlyUp: boolean,
+): Promise<HistoricalContext | null> {
+  return historicalContextFrom(await getForecastGridCached(), isCurrentlyUp);
 }
 
 function phraseFor(isCurrentlyUp: boolean, p: number): string {

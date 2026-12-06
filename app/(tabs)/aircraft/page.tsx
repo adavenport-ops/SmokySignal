@@ -4,7 +4,7 @@ import Link from "next/link";
 import { unstable_cache } from "next/cache";
 import { fleetHex } from "@/lib/seed";
 import { getRegistry } from "@/lib/registry";
-import { getSnapshot } from "@/lib/snapshot";
+import { getSnapshotForRender } from "@/lib/snapshot";
 import { SS_TOKENS, TYPE } from "@/lib/tokens";
 import { displayNickname } from "@/lib/nickname-display";
 import { BackLink } from "@/components/BackLink";
@@ -109,7 +109,7 @@ function agencyLinks(fleet: readonly FleetEntry[]): { href: string; name: string
 export default async function AircraftPage() {
   const [fleet, snap, activity] = await Promise.all([
     getRegistry(),
-    getSnapshot().catch(() => null),
+    getSnapshotForRender().catch(() => null),
     loadActivity().catch((e) => {
       console.warn("[aircraft] activity load failed:", e);
       return {} as Record<string, TailActivity>;

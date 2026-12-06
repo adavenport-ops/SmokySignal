@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import { pageMeta } from "@/lib/seo/site";
 import { DashShell } from "@/components/DashShell";
 import { ActivityFeed } from "@/components/ActivityFeed";
-import { getSnapshot } from "@/lib/snapshot";
+import { getSnapshotForRender } from "@/lib/snapshot";
 import { getRecentActivity } from "@/lib/activity";
 import { applyMockState, parseMockState } from "@/lib/mock-state";
 import { getSpeedWarningEnabled } from "@/lib/flags";
@@ -97,7 +97,7 @@ export default async function FlightsPage({ searchParams }: { searchParams: SP }
 
   const mock = typeof searchParams.mock === "string" ? searchParams.mock : undefined;
   const [real, speedWarningAvailable] = await Promise.all([
-    getSnapshot(),
+    getSnapshotForRender(),
     getSpeedWarningEnabled().catch(() => true),
   ]);
   const mockState = parseMockState(mock);

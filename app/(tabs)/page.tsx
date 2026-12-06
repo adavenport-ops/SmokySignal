@@ -1,10 +1,11 @@
 import { Glanceable } from "@/components/Glanceable";
-import { getSnapshot } from "@/lib/snapshot";
+import { getSnapshotForRender } from "@/lib/snapshot";
 import { applyMockState, parseMockState } from "@/lib/mock-state";
 import { getRecentActivity } from "@/lib/activity";
 import { getLearningState } from "@/lib/learning";
 import { getTimeFormatPref, isHour12 } from "@/lib/user-prefs";
-import { getHistoricalContext } from "@/lib/historical-context";
+import { historicalContextFrom } from "@/lib/historical-context";
+import { getForecastGridCached } from "@/lib/forecast-grid";
 import { getFreshness } from "@/lib/freshness";
 import { getWeatherLine } from "@/lib/weather";
 import { JsonLd } from "@/components/JsonLd";
@@ -34,13 +35,15 @@ export default async function Page({
 }: {
   searchParams: SP;
 }) {
-  const [real, activity, learning, freshness, fleet, weather] = await Promise.all([
-    getSnapshot(),
+  const [real, activity, learning, freshness, fleet, weather, grid] = await Promise.all([
+    getSnapshotForRender(),
     getRecentActivity(1),
     getLearningState(),
     getFreshness(),
     getRegistry(),
     getWeatherLine(),
+    // Was read after everything else: 500 activity events per render.
+    getForecastGridCached().catch(() => null),
   ]);
   const mockState = parseMockState(searchParams.mock);
   const mockOn = mockState !== null;
@@ -48,7 +51,7 @@ export default async function Page({
   const hour12 = isHour12(getTimeFormatPref());
   // Historical context line — null when learning, sparse, or no bucket data.
   const isCurrentlyUp = initial.aircraft.some((a) => a.airborne);
-  const context = await getHistoricalContext(isCurrentlyUp);
+  const context = grid ? historicalContextFrom(grid, isCurrentlyUp) : null;
   return (
     <>
       <JsonLd data={[websiteJsonLd(), organizationJsonLd()]} />
