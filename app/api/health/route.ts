@@ -8,6 +8,7 @@ import {
 import { cacheGet, cacheSet, hasKv } from "@/lib/cache";
 import { readFeedStatus, type FeedStatusRecord } from "@/lib/feed-runtime";
 import { FEED_ORDER } from "@/lib/feed-sources";
+import { getPasses } from "@/lib/wsdot";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -101,11 +102,13 @@ export async function GET() {
     adsbfi,
     snap,
     last_airborne_ts,
+    wsdotRead,
   ] = await Promise.all([
     pingKv(),
     pingUrl(adsbfiUrl),
     peekHealthSnapshot(),
     getLastAirborneTs(),
+    getPasses(),
   ]);
   let feedRecord: FeedStatusRecord | null = null;
   try {
@@ -158,6 +161,8 @@ export async function GET() {
       : null,
     last_refresh_age_s,
     feeds,
+    // WSDOT Traveler API (B65): ok, unauthorized, unset or error; cached 10 min.
+    wsdot: { status: wsdotRead.status, passes: wsdotRead.passes.length },
     feeds_checked_at: feedRecord ? new Date(feedRecord.at).toISOString() : null,
     tails: FLEET.length,
     source_last: getLastSource(),

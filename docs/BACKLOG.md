@@ -95,17 +95,6 @@ about current code were checked against main at f2e2f44. -->
 - **Acceptance:** a circling entry over a known corridor adds "usually N min here" from the median corridor orbit time in rollups (90 days, 3 or more orbits), else nothing.
 - **Blog line:** Circling pages now say how long the bird usually works that road.
 
-### B65 · Pass strip (field weather slice shipped)
-- **Status (2026-12-06):** slice 1 shipped (#281). Pass strip blocked on a WSDOT Traveler API access code (Alex registers; Vercel env WSDOT_ACCESS_CODE).
-- **Route:** `/weekend`
-- **Why:** "KBFI 1,200 OVC 3SM BR" means nothing to most riders. A VFR, MVFR, IFR or LIFR badge from the ceiling and visibility we already parse, a plain decode of the four fields, Stampede Pass weather, and pass status for the Cascade crossings are real pre-ride context. (AG, CC)
-- **Size:** S
-- **One weekly run:** yes
-- **Note:** pass status needs a free WSDOT Traveler API access code (Alex registers with an email, same code as B67); ship the weather parts first and add passes when the code is in Vercel.
-- **Files:** `lib/weather-core.ts`, `lib/weather.ts`, `app/api/weather/route.ts`, `app/(tabs)/weekend/page.tsx`, `app/(tabs)/road/[id]/page.tsx`
-- **Acceptance:** flight-category badge and a tap-to-decode line on home; KSMP added; with the code, open, closed and restrictions for Snoqualmie, Stevens, White, Chinook, Cayuse and the SR-20 passes on /weekend and the matching road pages; observation only, fails silent behind the existing cache.
-- **Blog line:** The weather line now says plainly whether the fields are clear or socked in, and which passes are open.
-
 ### B67 · Why it might be circling: WSDOT incidents nearby
 - **Route:** `/circling`
 - **Why:** A bird orbiting over a collision or a closure is not working traffic. WSDOT publishes highway alerts with locations; showing "near a reported collision on I-5 at milepost 110, per WSDOT" cuts false alarms and explains the sky. (CC)
@@ -308,6 +297,7 @@ One line each; expand into a full item before building. AG = Antigravity, CC = C
 ## Shipped
 
 <!-- The weekly job prepends one line per shipped item: - YYYY-MM-DD · B0x · Title · #PR -->
+- 2026-12-06 · B65 · Mountain pass status from WSDOT on /weekend and I-90 (slice 2) · #288
 - 2026-12-06 · B63 · Usual flight length, heading-home line, time aloft across cold starts · #286
 - 2026-12-06 · B66 · Position uncertainty ring for MLAT and late fixes · #283
 - 2026-12-06 · B60c · Traffic stops radar layer: Seattle and Everett city data, 90 days, daily cron · #280
