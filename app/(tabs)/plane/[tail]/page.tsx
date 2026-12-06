@@ -90,17 +90,20 @@ export default async function PlanePage({ params, searchParams }: Props) {
   const [fleet, real, since] = await Promise.all([getRegistry(), getSnapshot(), getDataSince()]);
   const entry = fleet.find((f) => f.tail === tail);
   if (!entry) notFound();
-  const recentFlight = await getMostRecentFlightForTail(tail, entry.nickname);
+  // Independent reads: run them together, not one after the other.
+  const [recentFlight, lb] = await Promise.all([
+    getMostRecentFlightForTail(tail, entry.nickname),
+    loadLogbook(entry.tail, entry.nickname).catch((e) => {
+      console.warn(`[dossier] ${tail} logbook load failed:`, e);
+      return null;
+    }),
+  ]);
   const snap = applyMockState(real, parseMockState(searchParams.mock));
 
   const live = snap.aircraft.find((a) => a.tail === tail);
   const up = Boolean(live?.airborne);
   const updatedSec = Math.max(0, Math.floor((Date.now() - snap.fetched_at) / 1000));
   const hour12 = isHour12(getTimeFormatPref());
-  const lb = await loadLogbook(entry.tail, entry.nickname).catch((e) => {
-    console.warn(`[dossier] ${tail} logbook load failed:`, e);
-    return null;
-  });
   const dossier = getDossierView(entry, lb);
 
   return (

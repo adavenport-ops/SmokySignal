@@ -1,6 +1,7 @@
 import { SS_TOKENS } from "@/lib/tokens";
 import { type ContrastMode } from "@/lib/user-prefs";
 import { setContrastAction } from "@/app/(tabs)/settings/alerts/actions";
+import { ContrastSync } from "@/components/ContrastSync";
 
 export function ContrastSetting({ current }: { current: ContrastMode }) {
   return (
@@ -48,6 +49,7 @@ export function ContrastSetting({ current }: { current: ContrastMode }) {
         <Choice value="normal" current={current} label="Normal" />
         <Choice value="high" current={current} label="High" />
       </form>
+      <ContrastSync mode={current} />
     </section>
   );
 }

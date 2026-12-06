@@ -5,7 +5,7 @@ import { HOME_DESCRIPTION, HOME_TITLE, SITE_KEYWORDS, SITE_URL } from "@/lib/seo
 import { SwRegistrar } from "@/components/SwRegistrar";
 import { TooltipProvider } from "@/components/Tooltip";
 import { SearchHost } from "@/components/SearchHost";
-import { getContrastPref } from "@/lib/user-prefs";
+import { CONTRAST_COOKIE } from "@/lib/user-prefs";
 import "./globals.css";
 import "./nav.css";
 
@@ -93,20 +93,24 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
+// Contrast pref (lib/user-prefs.ts) applied before first paint. Reading the
+// cookie here with cookies() made every route dynamic, so no page could be
+// static or ISR. components/ContrastSync.tsx re-applies it after a change.
+const CONTRAST_SCRIPT = `try{var m=document.cookie.match(/(?:^|; *)${CONTRAST_COOKIE}=([^;]*)/);document.body.setAttribute("data-contrast",m&&m[1]==="high"?"high":"normal")}catch(e){}`;
+
 export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const contrast = getContrastPref();
   return (
     // suppressHydrationWarning: the (tabs) layout sets data-ss-nav on
     // <html> before hydration (the collapsed-sidebar choice).
     <html lang="en" className={`${inter.variable} ${mono.variable}`} suppressHydrationWarning>
-      <body
-        className="ss-app bg-ss-bg0 text-ss-fg0"
-        data-contrast={contrast}
-      >
+      {/* suppressHydrationWarning: CONTRAST_SCRIPT sets data-contrast on
+          <body> before hydration. */}
+      <body className="ss-app bg-ss-bg0 text-ss-fg0" suppressHydrationWarning>
+        <script dangerouslySetInnerHTML={{ __html: CONTRAST_SCRIPT }} />
         <TooltipProvider>
           {children}
           <SwRegistrar />
