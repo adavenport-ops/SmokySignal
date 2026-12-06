@@ -349,6 +349,7 @@ One line each; expand into a full item before building. AG = Antigravity, CC = C
 ## Shipped
 
 <!-- The weekly job prepends one line per shipped item: - YYYY-MM-DD · B0x · Title · #PR -->
+- 2026-12-06 · B56 · Clock-face callouts and a heading-up pointer · #266
 - 2026-12-06 · B59 · All-clear push when the last bird lands · #265
 - 2026-12-06 · B57a · Ride mode says when the sky goes unknown in a dead zone, and when reads come back · #264
 - 2026-12-06 · B11 · Badge rides the shared aircraft poll · #260
