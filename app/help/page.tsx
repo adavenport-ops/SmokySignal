@@ -1,5 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
+import { unstable_cache } from "next/cache";
 import { SS_TOKENS } from "@/lib/tokens";
 import { getRegistry } from "@/lib/registry";
 import { HelpMarkdown } from "./HelpMarkdown";
@@ -18,11 +19,19 @@ export const metadata = pageMeta({
   path: "/help",
 });
 
+// Static, rebuilt hourly. The registry facts filled into the text (fleet
+// size, operators) move slowly; reading them through unstable_cache keeps
+// the Upstash fetch (no-store) from making the route dynamic again.
+export const revalidate = 3600;
+const loadRegistry = unstable_cache(() => getRegistry(), ["help-registry-v1"], {
+  revalidate: 3600,
+});
+
 export default async function HelpPage() {
   const [md, md3d, registry] = await Promise.all([
     fs.readFile(path.join(process.cwd(), "content", "help.md"), "utf8"),
     fs.readFile(path.join(process.cwd(), "content", "help-3d.md"), "utf8"),
-    getRegistry(),
+    loadRegistry(),
   ]);
   // The 3D flight view note lives in its own file and slots in at the end
   // of "Sharing flights" (appended if that heading ever moves).

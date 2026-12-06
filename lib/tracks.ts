@@ -11,11 +11,18 @@
 //
 // Daily keys are permanent (no TTL) since 2026-11-18: this is the flight history.
 
+import { unstable_cache } from "next/cache";
 import { getRedis } from "./cache";
 import { recordFirstSampleIfMissing } from "./learning";
 import { recordLastSample } from "./freshness";
-import { trackKey, trackScanPattern, trackScanAllPattern } from "./storage-keys";
+import { trackKey, trackScanAllPattern } from "./storage-keys";
 import { parseTrackPoint, type TrackPoint } from "./track-point";
+import {
+  buildTrackDateIndex,
+  mergeTrackDates,
+  probeDays,
+  type TrackDateIndex,
+} from "./track-index";
 import type { Snapshot } from "./types";
 
 export type { TrackPoint } from "./track-point";
@@ -82,24 +89,64 @@ export async function logTracks(snap: Snapshot): Promise<void> {
   await Promise.allSettled(writes);
 }
 
-/** Sorted list of YYYYMMDD dates that have tracks for this tail (newest first). */
+/** Seconds the keyspace scan behind listTrackKeys() is reused. */
+const TRACK_INDEX_REVALIDATE_S = 600;
+
+async function scanTrackDateIndex(): Promise<TrackDateIndex> {
+  const builtAt = Date.now();
+  return buildTrackDateIndex(await listAllTrackKeys(), builtAt);
+}
+
+const cachedTrackDateIndex = unstable_cache(scanTrackDateIndex, ["track-date-index-v1"], {
+  revalidate: TRACK_INDEX_REVALIDATE_S,
+});
+
+// Process memo in front of the data cache. Two reasons: unstable_cache
+// bypasses itself when called inside another unstable_cache callback (the
+// logbook, digests), and it throws outside a Next request (scripts,
+// node:test). Any age up to MAX_PROBE_DAYS is still correct because
+// listTrackKeys() probes every day since builtAt.
+const LOCAL_INDEX_TTL_MS = 5 * 60_000;
+let localIndex: { at: number; index: Promise<TrackDateIndex> } | null = null;
+
+function trackDateIndex(): Promise<TrackDateIndex> {
+  const now = Date.now();
+  if (localIndex && now - localIndex.at < LOCAL_INDEX_TTL_MS) return localIndex.index;
+  const index = cachedTrackDateIndex().catch(() => scanTrackDateIndex());
+  localIndex = { at: now, index };
+  index.catch(() => {
+    if (localIndex?.index === index) localIndex = null;
+  });
+  return index;
+}
+
+/**
+ * Sorted list of YYYYMMDD dates that have tracks for this tail (newest
+ * first). Reads a cached scan of every track key (lib/track-index.ts) and
+ * probes the days since that scan with EXISTS, so a flight that started
+ * minutes ago is listed without a fresh keyspace walk.
+ */
 export async function listTrackKeys(tail: string): Promise<string[]> {
   const redis = await getRedis();
   if (!redis) return [];
-  const dates = new Set<string>();
-  let cursor: string | number = 0;
-  do {
-    const result = (await redis.scan(cursor, {
-      match: trackScanPattern(tail),
-      count: 100,
-    })) as [string | number, string[]];
-    for (const k of result[1]) {
-      const d = k.split(":")[2];
-      if (d) dates.add(d);
-    }
-    cursor = result[0];
-  } while (String(cursor) !== "0");
-  return [...dates].sort().reverse();
+  let index = await trackDateIndex();
+  let days = probeDays(index.builtAt, Date.now());
+  if (!days) {
+    // The cached scan is over a week old (no traffic, stale-while-
+    // revalidate served it): take a fresh one for this request.
+    index = await scanTrackDateIndex();
+    localIndex = { at: Date.now(), index: Promise.resolve(index) };
+    days = probeDays(index.builtAt, Date.now()) ?? [];
+  }
+  const known = index.dates[tail] ?? [];
+  const toProbe = days.filter((d) => !known.includes(d));
+  const found = await Promise.all(
+    toProbe.map(async (d) => ((await redis.exists(trackKey(tail, d))) > 0 ? d : null)),
+  );
+  return mergeTrackDates(
+    known,
+    found.filter((d): d is string => d !== null),
+  );
 }
 
 /** All track points for a single UTC day, oldest → newest. */

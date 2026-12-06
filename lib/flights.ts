@@ -150,14 +150,23 @@ export async function getMostRecentFlightForTail(
   nickname: string | null,
 ): Promise<RecentFlightForTail | null> {
   const dates = await listTrackKeys(tail); // newest first
+  // Each day is read once; the day before is fetched alongside its
+  // successor so the common case is one round trip, not two.
+  const reads = new Map<string, Promise<TrackPoint[]>>();
+  const read = (d: string) => {
+    let p = reads.get(d);
+    if (!p) reads.set(d, (p = getTracksForDay(tail, d)));
+    return p;
+  };
   for (let i = 0; i < dates.length; i++) {
     const date = dates[i]!;
-    const samples = await getTracksForDay(tail, date);
-    if (sessionsFromDay({ tail, nickname } as FleetEntry, date, samples).length === 0) continue;
     // Read the day before too, so a flight that crossed 00:00 UTC is one
     // session with its real takeoff, the same one the logbook lists.
     const prev = utcDayBefore(date);
-    const prevSamples = dates.includes(prev) ? await getTracksForDay(tail, prev) : [];
+    const prevRead = dates.includes(prev) ? read(prev) : Promise.resolve([] as TrackPoint[]);
+    const samples = await read(date);
+    if (sessionsFromDay({ tail, nickname } as FleetEntry, date, samples).length === 0) continue;
+    const prevSamples = await prevRead;
     const merged = mergeDaySamples([prevSamples, samples]);
     const sessions = sessionsFromDay({ tail, nickname } as FleetEntry, date, merged);
     const last = sessions[sessions.length - 1]!;
