@@ -47,15 +47,6 @@ current month into full items here and ranks them.
 - **Acceptance:** current WSDOT work-zone camera locations shown on /cameras and the radar with source and date; Ride mode calls them out like speed cameras; stale data older than a week is hidden; tests.
 - **Blog line:** Highway work-zone speed cameras are on the map now, from WSDOT's own list.
 
-### B50 · Ride summary
-- **Route:** `/glance`
-- **Why:** After a ride, "what was up while I was out" closes the loop. It also shows riders the app was listening.
-- **Size:** M
-- **One weekly run:** yes
-- **Files:** `app/glance/GlanceView.tsx`, a new `lib/ride-summary.ts`
-- **Acceptance:** STOP RIDE shows a card: ride length, birds up during it, closest approach per bird (distance and time, Pacific 24-hour), cameras passed; computed on the device from the ride's own samples, never sent or stored past the session; tests.
-- **Blog line:** End a ride and SmokySignal tells you what was up while you were out, and how close it came. None of it leaves your phone.
-
 ### B53 · Weekend outlook
 - **Why:** Friday evening is when riders plan. A short read on Saturday and Sunday from the last eight weekends sets expectations before the ride.
 - **Size:** M
@@ -295,6 +286,7 @@ current month into full items here and ranks them.
 ## Shipped
 
 <!-- The weekly job prepends one line per shipped item: - YYYY-MM-DD · B0x · Title · #PR -->
+- 2026-12-06 · B50 · Ride summary at STOP: what was up, how close, cameras passed, on the phone only · #240
 - 2026-12-06 · B52 · Road pages say how long since Smokey last worked them · #238
 - 2026-12-06 · B51 · Oregon fixed cameras: 725 points, Portland included · #236
 - 2026-12-06 · B49 · Fixed cameras near each road, by stretch, on road pages · #235
