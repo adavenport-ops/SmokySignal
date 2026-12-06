@@ -138,7 +138,7 @@ export function camerasFromOverpass(elements: readonly OverpassElement[], state:
     seen.add(id);
     const t = e.tags ?? {};
     const c: Camera = { id, kind, lat: round6(lat), lon: round6(lon) };
-    const brand = clean(t.manufacturer ?? t.brand);
+    const brand = brandName(clean(t.manufacturer ?? t.brand));
     if (brand) c.brand = brand;
     const operator = clean(t.operator);
     if (operator) c.operator = operator;
@@ -356,9 +356,21 @@ out center tags;`;
 
 export const OVERPASS_QUERY = overpassQuery("WA");
 
-/** Plate readers whose maker tag names Flock Safety. */
+/**
+ * One spelling per maker. OSM mappers write "Flock", "flock" and "Flock
+ * Safety" for the same company, which split the maker list from the lede's
+ * Flock count. Applied when parsing Overpass and when loading the
+ * committed files (lib/cameras-data.ts), so old files fold too.
+ */
+export function brandName(raw: string | undefined): string | undefined {
+  if (!raw) return raw;
+  if (/^flock\b/i.test(raw.trim())) return "Flock Safety";
+  return raw;
+}
+
+/** Plate readers made by Flock Safety. */
 export function flockCount(cams: readonly Camera[]): number {
-  return cams.filter((c) => c.kind === "alpr" && /flock/i.test(c.brand ?? "")).length;
+  return cams.filter((c) => c.kind === "alpr" && brandName(c.brand) === "Flock Safety").length;
 }
 
 function plural(n: number, one: string): string {
