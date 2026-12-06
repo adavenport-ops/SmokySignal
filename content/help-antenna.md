@@ -26,7 +26,7 @@ Already run a receiver for another site? Add adsb.fi and adsb.lol as extra feeds
 
 - The adsb.im page shows each feed as connected.
 - Open the local map on the Pi. You should see traffic within a few minutes.
-- adsb.lol gives feeders an API key. If you build tools of your own, that is your key.
+- adsb.lol gives feeders an API key once the station has fed for a couple of weeks. If you build tools of your own, that is your key.
 
 ## Privacy
 
