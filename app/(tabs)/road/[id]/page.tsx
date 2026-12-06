@@ -11,6 +11,7 @@ import {
   Missions,
   RecentEvents,
   RecentPasses,
+  RoadCamerasCard,
   Stretches,
   Tile,
   fmtMinutes,
@@ -22,6 +23,8 @@ import { joinAnd } from "@/lib/seo/facts";
 import { pageMeta } from "@/lib/seo/site";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { RoadRelated } from "@/components/NavRelated";
+import { CAMERAS } from "@/lib/cameras-data";
+import { camerasNearRoad } from "@/lib/road-cameras";
 
 // Cookies (time-format pref) make the route dynamic; the 30-day digest
 // behind it is cached for 5 minutes (lib/history-digest.ts).
@@ -106,6 +109,7 @@ export default async function RoadPage({ params }: Props) {
           <Stretches summary={s} />
           <Missions summary={s} />
           <RecentEvents summary={s} hour12={hour12} />
+          <RoadCamerasCard roadName={c.name} cams={camerasNearRoad(CAMERAS.cameras, c)} />
           <section className={styles.card}>
             <h2 className={`ss-eyebrow ${styles.sectionTitle}`}>How this is counted</h2>
             <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.55, color: SS_TOKENS.fg1 }}>

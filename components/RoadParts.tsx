@@ -7,6 +7,9 @@ import { fmtDurationHuman, formatTs } from "@/lib/time";
 import { roleBadgeStyle, roleBadgeText } from "@/lib/role-display";
 import { passBadgeLabel, type RoadPass, type RoadSummary } from "@/lib/road";
 import { missionLabel } from "@/lib/role-display";
+import Link from "next/link";
+import { CAMERAS_PATH } from "@/lib/cameras";
+import { stretchCameraLine, type RoadCameras } from "@/lib/road-cameras";
 import styles from "./pattern-pages.module.css";
 
 export function fmtMinutes(min: number): string {
@@ -227,6 +230,46 @@ export function RecentEvents({ summary, hour12 }: { summary: RoadSummary; hour12
           </li>
         ))}
       </ul>
+    </section>
+  );
+}
+
+export function RoadCamerasCard({ roadName, cams }: { roadName: string; cams: RoadCameras }) {
+  return (
+    <section className={styles.card} data-testid="road-cameras">
+      <h2 className={`ss-eyebrow ${styles.sectionTitle}`}>Fixed cameras nearby</h2>
+      {cams.total === 0 ? (
+        <p style={{ margin: 0, fontSize: 13, color: SS_TOKENS.fg1 }}>
+          None mapped within a third of a mile of {roadName}. Crowd-mapped, so that is not a promise.
+        </p>
+      ) : (
+        <>
+          <p className="ss-mono" style={{ margin: "0 0 10px", fontSize: 13, color: SS_TOKENS.fg0 }} data-testid="road-cameras-counts">
+            {cams.counts.speed} speed · {cams.counts.red_light} red-light · {cams.counts.alpr} plate reader
+            {cams.counts.alpr === 1 ? "" : "s"}
+          </p>
+          {cams.enforcement.length > 0 ? (
+            <ul className={styles.list} style={{ gap: 4 }}>
+              {cams.enforcement.map((s) => (
+                <li key={s.place} style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize: 13 }}>
+                  <span style={{ color: SS_TOKENS.fg1 }}>{s.place}</span>
+                  <span className="ss-mono" style={{ color: SS_TOKENS.fg0 }}>
+                    {stretchCameraLine(s.counts)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          <p style={{ margin: "10px 0 0", fontSize: 13, lineHeight: 1.5, color: SS_TOKENS.fg2 }}>
+            Within about a third of a mile of the road line, so mostly on the streets beside it. Most Washington speed and
+            red-light cameras sit on city streets. Highway work-zone speed cameras move with the work and are not mapped.{" "}
+            <Link href={CAMERAS_PATH} style={{ color: SS_TOKENS.fg1, textDecoration: "underline" }}>
+              All cameras
+            </Link>
+            .
+          </p>
+        </>
+      )}
     </section>
   );
 }

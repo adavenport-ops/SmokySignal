@@ -4138,4 +4138,19 @@ test.describe("p14 live-prod audit · proximity tiers and camera direction", () 
     });
     expect(pass).toBe(true);
   });
+
+  test("109. /road/i-5 lists fixed cameras near the road (B49)", async ({ page }) => {
+    const r = await page.goto("/road/i-5", { waitUntil: "load" });
+    const counts = await page.locator('[data-testid="road-cameras-counts"]').innerText().catch(() => "");
+    const screenshot = await shot(page, "109-road-cameras");
+    const pass = r?.status() === 200 && /\d+ speed · \d+ red-light · \d+ plate reader/.test(counts);
+    record({
+      claim: "road pages list fixed cameras near the corridor",
+      category: pass ? "working_as_designed" : "unshipped",
+      pass,
+      evidence: `status=${r?.status()} counts=${JSON.stringify(counts)}`,
+      screenshot,
+    });
+    expect(pass).toBe(true);
+  });
 });
