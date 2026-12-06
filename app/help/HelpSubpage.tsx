@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { SS_TOKENS } from "@/lib/tokens";
-import { HelpMarkdown } from "./HelpView";
+import { HelpMarkdown } from "./HelpMarkdown";
 import { BackLink } from "@/components/BackLink";
 import { JsonLd } from "@/components/JsonLd";
 import { simplePageJsonLd } from "@/lib/seo/jsonld";
