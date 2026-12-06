@@ -6,15 +6,16 @@
 // Three shapes tell the alerts apart without words:
 //
 //   up    : two notes rising      (a bird just took off)
-//   near  : three quick notes, high (a bird inside your range)
+//   ahead : two even notes, mid  (heads-up: a bird in the area)
+//   near  : three quick notes, high (a bird close to you)
 //   clear : two notes falling     (nothing we track is up)
 //
 // Pure: no Web Audio here, so the shapes and timing are unit tested.
 // `lib/earcon.ts` plays a schedule with OscillatorNodes. No audio files.
 
-export type EarconKind = "up" | "near" | "clear";
+export type EarconKind = "up" | "ahead" | "near" | "clear";
 
-export const EARCON_KINDS: readonly EarconKind[] = ["up", "near", "clear"];
+export const EARCON_KINDS: readonly EarconKind[] = ["up", "ahead", "near", "clear"];
 
 /** One note: a sine at `hz` for `ms`, after `gapMs` of silence. */
 export type EarconNote = { hz: number; ms: number; gapMs: number };
@@ -25,6 +26,10 @@ export const EARCONS: Record<EarconKind, readonly EarconNote[]> = {
   up: [
     { hz: 660, ms: 150, gapMs: 0 },
     { hz: 880, ms: 190, gapMs: 50 },
+  ],
+  ahead: [
+    { hz: 988, ms: 130, gapMs: 0 },
+    { hz: 988, ms: 130, gapMs: 90 },
   ],
   near: [
     { hz: 1175, ms: 90, gapMs: 0 },
@@ -116,6 +121,7 @@ export function planSpokenAlert(args: {
 /** Labels for the settings preview row. */
 export const EARCON_LABELS: Record<EarconKind, string> = {
   up: "Bird up",
-  near: "Bird near",
+  ahead: "Bird in the area",
+  near: "Bird close",
   clear: "All clear",
 };

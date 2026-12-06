@@ -12,10 +12,10 @@ import {
   planSpokenAlert,
 } from "./earcon-core";
 
-test("three tones, each with a different shape", () => {
-  assert.deepEqual([...EARCON_KINDS], ["up", "near", "clear"]);
+test("four tones, each with a different shape", () => {
+  assert.deepEqual([...EARCON_KINDS], ["up", "ahead", "near", "clear"]);
   const shapes = EARCON_KINDS.map((k) => JSON.stringify(EARCONS[k].map((n) => [n.hz, n.ms])));
-  assert.equal(new Set(shapes).size, 3);
+  assert.equal(new Set(shapes).size, 4);
 });
 
 test("up rises, clear falls, near repeats one high note", () => {
@@ -27,6 +27,14 @@ test("up rises, clear falls, near repeats one high note", () => {
   assert.equal(near.length, 3);
   assert.equal(new Set(near).size, 1);
   assert.ok(near[0]! > Math.max(...up), "near sits above up");
+});
+
+test("ahead is two even notes, below near and slower", () => {
+  const ahead = EARCONS.ahead;
+  assert.equal(ahead.length, 2);
+  assert.equal(new Set(ahead.map((n) => n.hz)).size, 1);
+  assert.ok(ahead[0]!.hz < EARCONS.near[0]!.hz, "ahead sits below near");
+  assert.ok(ahead[0]!.ms > EARCONS.near[0]!.ms, "ahead notes are longer");
 });
 
 test("every note stays inside the Bluetooth hands-free band", () => {
