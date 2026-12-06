@@ -3,6 +3,7 @@ import { unstable_cache } from "next/cache";
 import { JsonLd } from "@/components/JsonLd";
 import { BackLink } from "@/components/BackLink";
 import { Related } from "@/components/Related";
+import { AnnouncedPatrols } from "@/components/AnnouncedPatrols";
 import { simplePageJsonLd } from "@/lib/seo/jsonld";
 import { pageMeta } from "@/lib/seo/site";
 import { SS_TOKENS, TYPE } from "@/lib/tokens";
@@ -89,6 +90,8 @@ export default async function WeekendPage() {
           <DayCard d={outlook.sun} />
         </div>
       ) : null}
+
+      <AnnouncedPatrols variant="page" />
 
       <p style={{ ...leadStyle, fontSize: 12 }}>
         Counts the last {WEEKEND_LOOKBACK} of each day that we have data for; a day the feeds missed is left out, not
