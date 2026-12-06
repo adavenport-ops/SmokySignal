@@ -397,7 +397,7 @@ export function GlanceView({
     );
     camState.current = plan.state;
     if (plan.say) {
-      speakAlert(plan.say, "near");
+      speakAlert(plan.say, "camera");
       callouts.current = noteSpoken(callouts.current, t);
     }
   }, [riding, camsOn, cams, rider, calloutTick]);

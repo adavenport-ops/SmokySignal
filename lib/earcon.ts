@@ -91,10 +91,27 @@ export function earconAudioReady(): boolean {
 }
 
 /** Schedule one earcon. Returns false when nothing could be scheduled. */
-export function playEarcon(kind: EarconKind): boolean {
+/** Gain of the wake-lead carrier: under hearing in a helmet, enough to hold the channel open. */
+const WAKE_GAIN = 0.004;
+
+export function playEarcon(kind: EarconKind, leadMs = 0): boolean {
   if (!ctx || ctx.state !== "running") return false;
   try {
-    const t0 = ctx.currentTime + 0.02;
+    const now = ctx.currentTime + 0.02;
+    const lead = Math.max(0, leadMs) / 1000;
+    if (lead > 0) {
+      // Wake lead (B61): a near-silent in-band carrier opens the Bluetooth
+      // audio path so a mesh intercom does not clip the tone.
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.frequency.setValueAtTime(440, now);
+      gain.gain.setValueAtTime(WAKE_GAIN, now);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + lead);
+    }
+    const t0 = now + lead;
     const ramp = EARCON_RAMP_MS / 1000;
     for (const n of earconSchedule(kind, t0)) {
       const osc = ctx.createOscillator();

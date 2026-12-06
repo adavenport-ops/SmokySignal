@@ -14,6 +14,8 @@
 
 import { planSpokenAlert, type EarconKind } from "./earcon-core";
 import { areEarconsEnabled, earconAudioReady, playEarcon } from "./earcon";
+import { pickVoice } from "./helmet-audio-core";
+import { getHelmetAudio } from "./helmet-audio";
 
 const ENABLED_KEY = "ss_voice_mode";
 
@@ -60,12 +62,16 @@ export function speakAlert(text: string, kind?: EarconKind): void {
   if (!isVoiceModeEnabled()) return;
   if (!isVoiceModeSupported()) return;
   cancelPendingSpeech();
+  const helmet = getHelmetAudio();
   const plan = planSpokenAlert({
     kind,
     tonesOn: areEarconsEnabled(),
     audioAvailable: kind != null && earconAudioReady(),
+    wakeLeadMs: helmet.wakeLeadMs,
+    tonesOnly: helmet.tonesOnly,
   });
-  const played = plan.tone != null && playEarcon(plan.tone);
+  const played = plan.tone != null && playEarcon(plan.tone, plan.leadMs);
+  if (!plan.speak) return;
   if (!played) {
     say(text);
     return;
@@ -82,11 +88,15 @@ export function speakAlert(text: string, kind?: EarconKind): void {
   }, plan.speakDelayMs);
 }
 
-function say(text: string): void {
+/** Speak now with the rider's helmet audio rate and voice (B61). Exported for the audio check. */
+export function say(text: string): void {
   try {
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
-    u.rate = 1.0;
+    const helmet = getHelmetAudio();
+    const voice = pickVoice(window.speechSynthesis.getVoices(), helmet.localVoicesOnly);
+    if (voice) u.voice = voice;
+    u.rate = helmet.rate;
     u.pitch = 1.0;
     u.volume = 1.0;
     window.speechSynthesis.speak(u);
