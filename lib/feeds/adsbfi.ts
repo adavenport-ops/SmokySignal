@@ -79,9 +79,60 @@ const defaultListDeps: FiListDeps = {
   now: () => Date.now(),
 };
 
+/** One pass of the hex list for `missing` (already normalized). A failure
+ *  is returned as `error`, never thrown, so the caller keeps its circle. */
+export async function fetchFiHexList(
+  missing: readonly string[],
+  budget?: AbortSignal,
+  depsIn: Partial<FiListDeps> = {},
+): Promise<FiListResult> {
+  const deps = { ...defaultListDeps, ...depsIn };
+  if (missing.length === 0) return { rows: [], asked: 0, found: 0 };
+  const rows: NormalizedAc[] = [];
+  try {
+    for (const url of hexListUrls("fi", missing)) {
+      const t = deps.now();
+      const body = await deps.fetchJson(url, feedSignal(ADSBFI_TIMEOUT_MS, budget));
+      rows.push(...normalizeAdsbFi(body, t));
+    }
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    console.warn("[adsbfi] hex list failed, keeping circle rows:", msg);
+    return { rows: [], asked: missing.length, found: 0, error: msg.slice(0, 120) };
+  }
+  const want = new Set(missing);
+  const extra = rows.filter((r) => want.has(r.hex.toLowerCase()));
+  return { rows: extra, asked: missing.length, found: extra.length };
+}
+
 /**
- * Circle, then (flag on) the list for whatever the circle missed. Returns
- * the merged rows; list stats ride along for the snapshot.
+ * Fold a hex-list result fetched on an earlier tick into this tick's
+ * circle. Only rows for tails the circle still misses are added, so a tail
+ * that has come back inside the circle is never doubled or held "away".
+ * `asked` is this tick's missing count; `found` counts what was added.
+ */
+export function mergeListRows(
+  circle: readonly NormalizedAc[],
+  missing: readonly string[],
+  earlier: FiListResult | null,
+): { rows: NormalizedAc[]; list: FiListResult } {
+  const want = new Set(missing);
+  const extra = (earlier?.rows ?? []).filter((r) => want.has(r.hex.toLowerCase()));
+  return {
+    rows: [...circle, ...extra],
+    list: {
+      rows: extra,
+      asked: missing.length,
+      found: extra.length,
+      ...(earlier?.error && missing.length > 0 ? { error: earlier.error } : {}),
+    },
+  };
+}
+
+/**
+ * Circle, then (flag on) the list for whatever the circle missed, inline:
+ * waits out the spacing, so it takes over a second. The snapshot uses the
+ * background path in lib/fi-list-cache.ts instead; scripts use this one.
  */
 export async function fetchAdsbFiWithList(
   region: Region,
@@ -98,19 +149,6 @@ export async function fetchAdsbFiWithList(
   if (missing.length === 0) return { rows: circle, list: { rows: [], asked: 0, found: 0 } };
   const wait = started + ADSBFI_LIST_SPACING_MS - deps.now();
   if (wait > 0) await deps.sleep(wait);
-  const rows: NormalizedAc[] = [];
-  try {
-    for (const url of hexListUrls("fi", missing)) {
-      const t = deps.now();
-      const body = await deps.fetchJson(url, feedSignal(ADSBFI_TIMEOUT_MS, budget));
-      rows.push(...normalizeAdsbFi(body, t));
-    }
-  } catch (e) {
-    const msg = e instanceof Error ? e.message : String(e);
-    console.warn("[adsbfi] hex list failed, keeping circle rows:", msg);
-    return { rows: circle, list: { rows: [], asked: missing.length, found: 0, error: msg.slice(0, 120) } };
-  }
-  const want = new Set(missing);
-  const extra = rows.filter((r) => want.has(r.hex.toLowerCase()));
-  return { rows: [...circle, ...extra], list: { rows: extra, asked: missing.length, found: extra.length } };
+  const list = await fetchFiHexList(missing, budget, deps);
+  return { rows: [...circle, ...list.rows], list };
 }
