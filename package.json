@@ -29,6 +29,7 @@
     "backfill:adsblol": "tsx scripts/backfill-adsblol.ts",
     "seo:indexnow": "tsx scripts/indexnow.ts",
     "towns:check": "tsx scripts/towns-check.ts",
+    "patrols:check": "tsx scripts/patrols-check.ts",
     "flights:audit": "tsx scripts/flight-split-audit.ts",
     "registry:state": "tsx scripts/registry-state.ts",
     "dossier": "tsx scripts/dossier.ts",

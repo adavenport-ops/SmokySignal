@@ -1,0 +1,29 @@
+{
+  "note": "Announced emphasis patrols (B60). Add only entries a public release states; one entry per date window. Validate with npm run patrols:check. Dates are Pacific, inclusive.",
+  "patrols": [
+    {
+      "id": "wsp-cvd-fatigue-i5-thurston-2026-12-02",
+      "agency": "WSP",
+      "title": "Fatigued-driving emphasis, commercial vehicles",
+      "start": "2026-12-02",
+      "end": "2026-12-02",
+      "roads": ["I-5 mileposts 100 to 111"],
+      "counties": ["Thurston"],
+      "aircraft": false,
+      "source": "https://wsp.wa.gov/wsp-commercial-vehicle-division-to-conduct-fatigued-driving-emphasis-patrols-in-thurston-county",
+      "published": "2026-10-01"
+    },
+    {
+      "id": "wsp-cvd-fatigue-i5-thurston-2026-12-15",
+      "agency": "WSP",
+      "title": "Fatigued-driving emphasis, commercial vehicles",
+      "start": "2026-12-15",
+      "end": "2026-12-15",
+      "roads": ["I-5 mileposts 100 to 111"],
+      "counties": ["Thurston"],
+      "aircraft": false,
+      "source": "https://wsp.wa.gov/wsp-commercial-vehicle-division-to-conduct-fatigued-driving-emphasis-patrols-in-thurston-county",
+      "published": "2026-10-01"
+    }
+  ]
+}

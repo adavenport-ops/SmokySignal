@@ -10,6 +10,7 @@ import { getWeatherLine } from "@/lib/weather";
 import { JsonLd } from "@/components/JsonLd";
 import { HomeAbout } from "@/components/HomeAbout";
 import { UasStrip } from "@/components/UasStrip";
+import { AnnouncedPatrols } from "@/components/AnnouncedPatrols";
 import { getRegistry } from "@/lib/registry";
 import { organizationJsonLd, websiteJsonLd } from "@/lib/seo/jsonld";
 import { HOME_DESCRIPTION, HOME_TITLE, pageMeta } from "@/lib/seo/site";
@@ -62,6 +63,7 @@ export default async function Page({
         lastSampleMs={freshness.lastSampleMs}
       />
       <UasStrip contacts={initial.uas} />
+      <AnnouncedPatrols variant="home" />
       <HomeAbout fleet={fleet} />
     </>
   );
