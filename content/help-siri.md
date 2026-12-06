@@ -28,6 +28,30 @@ Add `?region=` and an id to count only birds inside that area, for example:
 
 The ids are listed on the [widget page](/embed/help). Leave it off for the whole state.
 
+## Only your road
+
+Add `?road=` and a road id to count only birds within five miles of that road. The answer says how many more are up elsewhere:
+
+`https://smokysignal.app/api/status.say?road=sr-410`
+
+- **All clear on SR-410. One more up elsewhere.**
+- **Smokey's up near SR-410. One bird within five miles.**
+
+Road ids: `i-5`, `i-405`, `i-90`, `sr-167`, `sr-512`, `sr-16`, `sr-18`, `sr-410`, `us-2`, `us-101-hood-canal`. Only the road id leaves your phone, never your position.
+
+## When your coms connect
+
+Hear a short brief the moment the helmet pairs: status, any Smokey circling, and the field weather, in under ten seconds.
+
+1. In **Shortcuts**, tap **Automation** › **New Automation** › **Bluetooth**.
+2. Choose your coms unit (Cardo, Sena, whatever pairs), set **Is Connected**, and pick **Run Immediately**.
+3. Add **Get Contents of URL** with `https://smokysignal.app/api/brief.say`, then **Speak Text**.
+4. Tap **Done**.
+
+It reads something like: **All clear on I-5. Boeing Field: ceiling 1,200 overcast, wind 18 gusting 26.** Add `?road=` to the brief too.
+
+On Android, make a Routine with the starter **When a Bluetooth device connects** (or a Tasker profile on the coms' Bluetooth connection) and the same fetch-then-say step.
+
 ## Android and Google Assistant
 
 1. Open the **Google** app, tap your picture, then **Settings** › **Google Assistant** › **Routines** › **New**.

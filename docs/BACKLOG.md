@@ -78,15 +78,6 @@ about current code were checked against main at f2e2f44. -->
 - **Acceptance:** with CAMERAS ON, the speed and red-light camera list is kept on the phone, stamped with its OSM fetch date, and callouts keep working offline; the cache is replaced when the dataset date changes; aircraft JSON is never cached; tested with the network off in dev.
 - **Blog line:** Lose signal on a mountain road and the camera callouts keep working, while the sky is called unknown, not clear.
 
-### B58 · Helmet-on brief: road filter, brief.say and a Bluetooth trigger
-- **Route:** `/help/siri`
-- **Why:** `/api/status.say` gives a bare count. Riders want one line with the road and the field weather, spoken the moment the helmet coms pair, phone in the jacket. A road slug is all that leaves the phone. (AG, CC)
-- **Size:** S
-- **One weekly run:** yes
-- **Files:** `app/api/status.say/route.ts`, a new `app/api/brief.say/route.ts`, `lib/beacon.ts`, `lib/bots/spoken.ts`, `lib/corridor.ts`, `lib/weather.ts`, `content/help-siri.md`
-- **Acceptance:** `?road=<corridor id>` on status.say counts only birds within 5 nm of that corridor and adds "one more up elsewhere" when true; `/api/brief.say` returns status, any circling line and field weather in under 160 characters, same stale rule; /help/siri gains a "When your coms connect" automation (Shortcuts Bluetooth trigger, Run Immediately) and the Android routine equivalent; p14 claim for brief.say.
-- **Blog line:** Pair your helmet and your phone reads you the sky, your road and the field weather, without being asked.
-
 ### B60 · Announced emphasis patrols
 - **Route:** `/weekend`
 - **Why:** WSP and the Traffic Safety Commission announce emphasis patrols ahead of time, with dates, roads and sometimes the aviation unit, including a statewide motorcycle safety emphasis each July. It is public, sourced and aimed at riders, and nothing on the site shows it. (CC)
@@ -349,6 +340,7 @@ One line each; expand into a full item before building. AG = Antigravity, CC = C
 ## Shipped
 
 <!-- The weekly job prepends one line per shipped item: - YYYY-MM-DD · B0x · Title · #PR -->
+- 2026-12-06 · B58 · Helmet-on brief: per-road status, brief.say, coms automation · #268
 - 2026-12-06 · B56 · Clock-face callouts and a heading-up pointer · #266
 - 2026-12-06 · B59 · All-clear push when the last bird lands · #265
 - 2026-12-06 · B57a · Ride mode says when the sky goes unknown in a dead zone, and when reads come back · #264
