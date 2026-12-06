@@ -29,7 +29,7 @@ Structured data by route:
 | `/plane/[tail]` | WebPage about the airframe (Thing typed as aircraft) and the operating GovernmentOrganization, BreadcrumbList |
 | `/road/[id]` | WebPage about a Place with a GeoShape line, BreadcrumbList |
 | `/near` | BreadcrumbList |
-| `/agency/[slug]` | WebPage (the lede as description) about the GovernmentOrganization, which `owns` its aircraft `@id`s, BreadcrumbList |
+| `/agency/[slug]` | WebPage (the lede as description: count, fixed-wing or helicopters, models) about the GovernmentOrganization, which `owns` its aircraft `@id`s, BreadcrumbList. Share card: `lib/og/agency-card.tsx` |
 | `/cameras` | WebPage, BreadcrumbList, Dataset (the OpenStreetMap extract: OSM contributors as creator, ODbL 1.0, `/api/cameras` GeoJSON distribution, counts in the description) |
 | `/relay`, `/embed/help`, `/board`, `/settings/alerts`, `/legal`, `/help/iphone` and other plain pages | WebPage, BreadcrumbList (`simplePageJsonLd`) |
 | `/near/[town]` | Place with GeoCoordinates and its county, the page as `subjectOf`, BreadcrumbList |

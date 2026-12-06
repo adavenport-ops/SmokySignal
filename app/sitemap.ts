@@ -25,7 +25,14 @@ import { buildSitemap, type BlogPost, type SitemapSession } from "@/lib/seo/site
 
 export const revalidate = 3600;
 
-const BUILT_AT = new Date();
+// When this deployment was built (next.config.mjs env), so docs pages keep
+// one lastModified per deploy instead of one per serverless cold start.
+const BUILT_AT = builtAt(process.env.SS_BUILT_AT);
+
+function builtAt(raw: string | undefined): Date {
+  const d = raw ? new Date(raw) : new Date(NaN);
+  return Number.isNaN(d.getTime()) ? new Date() : d;
+}
 const DAY_MS = 86_400_000;
 
 async function recentSessions(): Promise<SitemapSession[]> {

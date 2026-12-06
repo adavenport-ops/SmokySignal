@@ -12,6 +12,7 @@ import { corridorsByRoad, peakWindow, type CorridorWorked } from "./logbook";
 import { distributeMinutes, stitchSessions, type DailyRollup, type RollupSession } from "./rollup-core";
 import { dedupeSessions, lastMonths, ptMonth } from "./rollup-sessions";
 import type { CorridorTime } from "./flight-detail";
+import { isRotorcraftModel } from "./mission";
 import type { FleetEntry } from "./types";
 
 export const AGENCY_MONTHS = 12;
@@ -138,9 +139,46 @@ export function agencySummary(input: {
 }
 
 /** Meta description, ≤160 characters in practice. */
+/**
+ * What the fleet is, in the words people search with: "all helicopters",
+ * "all fixed-wing", "5 fixed-wing, 2 helicopters". Empty for no aircraft.
+ */
+export function fleetKinds(models: readonly string[]): string {
+  if (models.length === 0) return "";
+  const rotor = models.filter((m) => isRotorcraftModel(m)).length;
+  const fixed = models.length - rotor;
+  if (rotor === 0) return models.length === 1 ? "a fixed-wing plane" : "all fixed-wing";
+  if (fixed === 0) return models.length === 1 ? "a helicopter" : "all helicopters";
+  return `${fixed} fixed-wing, ${rotor} helicopter${rotor === 1 ? "" : "s"}`;
+}
+
+/**
+ * Distinct models, most common first, the first three named. Registry
+ * notes in parentheses ("(FLIR)", "(Textron, 2015)") are dropped so the
+ * list can sit inside a parenthesis of its own.
+ */
+export function modelList(models: readonly string[], max = 3): string {
+  const counts = new Map<string, number>();
+  for (const raw of models) {
+    const m = raw.replace(/\s*\([^)]*\)/g, "").replace(/\s+/g, " ").trim();
+    if (m) counts.set(m, (counts.get(m) ?? 0) + 1);
+  }
+  const names = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([m]) => m);
+  if (names.length <= max) return names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : (names[0] ?? "");
+  return `${names.slice(0, max).join(", ")} and ${names.length - max} more`;
+}
+
+/**
+ * The agency lede and JSON-LD description, answer first: how many
+ * aircraft, what kind and which models, then flights on file and the
+ * speed-enforcement finding.
+ */
 export function agencyDescription(s: AgencySummary): string {
   const n = s.fleet.length;
-  const lead = `${s.name}: ${n} aircraft we track`;
+  const models = s.fleet.map((a) => a.model).filter(Boolean);
+  const kinds = fleetKinds(models);
+  const what = kinds ? ` (${kinds}: ${modelList(models)})` : "";
+  const lead = `${s.name}: ${n} aircraft we track${what}`;
   const act = s.totals.flights > 0 ? `, ${s.totals.flights} flights on file` : "";
   const speed = s.speed.status === "yes" ? ". Flies aerial speed enforcement" : "";
   return `${lead}${act}${speed}. Fleet, monthly activity and where it flies, with sources.`;
