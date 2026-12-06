@@ -279,6 +279,7 @@ One line each; expand into a full item before building. AG = Antigravity, CC = C
 ## Shipped
 
 <!-- The weekly job prepends one line per shipped item: - YYYY-MM-DD · B0x · Title · #PR -->
+- 2026-12-06 · B63b · Usual orbit length per road on circling pages · #290
 - 2026-12-06 · B67 · WSDOT highway alerts near a circling bird · #289
 - 2026-12-06 · B65 · Mountain pass status from WSDOT on /weekend and I-90 (slice 2) · #288
 - 2026-12-06 · B63 · Usual flight length, heading-home line, time aloft across cold starts · #286
