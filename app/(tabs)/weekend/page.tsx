@@ -41,13 +41,20 @@ const loadOutlook = unstable_cache(
     const docs = await getRollups(utcDaysForWeekend(nowMs).filter((d) => have.has(d)));
     return summarizeWeekend(docs, index, nowMs, tails ? new Set(tails) : null);
   },
-  ["weekend-outlook-v1"],
+  // v2: WeekendDayOutlook gained isTomorrow. The data cache survives
+  // deploys, so a changed shape needs a new key.
+  ["weekend-outlook-v2"],
   { revalidate: CACHE_SECONDS },
 );
 
 const DATE_FMT = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric" });
 function shortDate(iso: string): string {
   return DATE_FMT.format(new Date(`${iso}T12:00:00Z`));
+}
+const DAY_FMT = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "short", day: "numeric" });
+/** "Dec 6": the card already names the weekday. */
+function monthDay(iso: string): string {
+  return DAY_FMT.format(new Date(`${iso}T12:00:00Z`));
 }
 
 function fmtMin(m: number): string {
@@ -132,7 +139,7 @@ function DayCard({ d }: { d: WeekendDayOutlook }) {
       }}
     >
       <span className="ss-eyebrow">
-        {name} · {d.isToday ? "today" : `next ${shortDate(d.nextDate)}`}
+        {name} · {d.isToday ? "today" : d.isTomorrow ? `tomorrow, ${monthDay(d.nextDate)}` : monthDay(d.nextDate)}
       </span>
       <p className="ss-mono" style={{ margin: 0, fontSize: 22, fontWeight: 700, color: SS_TOKENS.fg0, letterSpacing: "-.02em" }}>
         {d.past.length ? `${d.flewDays} of ${d.past.length}` : "No data"}

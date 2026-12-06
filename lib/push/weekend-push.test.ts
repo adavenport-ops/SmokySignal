@@ -43,6 +43,7 @@ function day(kind: "sat" | "sun", flew: number, n: number, hour?: number): Weeke
     kind,
     nextDate: "2026-12-12",
     isToday: false,
+    isTomorrow: false,
     past: Array.from({ length: n }, (_, i) => ({ date: `2026-11-${10 + i}`, hasData: true, flew: i < flew, flights: 0, airborneMin: 0 })),
     flewDays: flew,
     avgMin: 0,
