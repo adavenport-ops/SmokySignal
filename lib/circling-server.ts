@@ -14,7 +14,8 @@ import {
 } from "./circling";
 import { missionLabel } from "./role-display";
 import { normalizeMission } from "./mission";
-
+import { getOpenAlerts } from "./wsdot";
+import { alertLine, nearestAlert } from "./wsdot-alerts-core";
 export type AlsoUp = { tail: string; name: string; missionLabel: string };
 
 export type CirclingResponse = {
@@ -80,6 +81,13 @@ export async function getCirclingNow(nowMs = Date.now()): Promise<CirclingRespon
         name: a.nickname?.trim() || a.tail,
         missionLabel: missionLabel(normalizeMission(a.role)),
       });
+  }
+  if (patterns.length > 0) {
+    const alerts = await getOpenAlerts(nowMs).catch(() => []);
+    for (const p of patterns) {
+      const near = nearestAlert({ lat: p.lat, lon: p.lon }, alerts);
+      if (near) p.nearAlert = alertLine(near);
+    }
   }
   return {
     fetched_at: snap.fetched_at,

@@ -95,16 +95,6 @@ about current code were checked against main at f2e2f44. -->
 - **Acceptance:** a circling entry over a known corridor adds "usually N min here" from the median corridor orbit time in rollups (90 days, 3 or more orbits), else nothing.
 - **Blog line:** Circling pages now say how long the bird usually works that road.
 
-### B67 · Why it might be circling: WSDOT incidents nearby
-- **Route:** `/circling`
-- **Why:** A bird orbiting over a collision or a closure is not working traffic. WSDOT publishes highway alerts with locations; showing "near a reported collision on I-5 at milepost 110, per WSDOT" cuts false alarms and explains the sky. (CC)
-- **Size:** M
-- **One weekly run:** yes
-- **Blocked:** needs a free WSDOT Traveler API access code in Vercel (`WSDOT_ACCESS_CODE`; Alex registers with an email)
-- **Files:** a new `lib/wsdot-alerts.ts`, `lib/circling.ts`, `lib/circling-server.ts`, `app/(tabs)/circling/page.tsx`
-- **Acceptance:** highway alerts cached 5 minutes, fail silent; a circling item within 1 nm of an open alert shows the alert line with WSDOT as the source; wording says near, never because; tests with recorded alert fixtures.
-- **Blog line:** When a bird circles near a reported crash or closure, the circling page says so, with WSDOT as the source.
-
 ### B34c · Region-scoped history, hot zones, forecast and alerts
 - **Size:** M
 - **One weekly run:** yes
@@ -297,6 +287,7 @@ One line each; expand into a full item before building. AG = Antigravity, CC = C
 ## Shipped
 
 <!-- The weekly job prepends one line per shipped item: - YYYY-MM-DD · B0x · Title · #PR -->
+- 2026-12-06 · B67 · WSDOT highway alerts near a circling bird · #289
 - 2026-12-06 · B65 · Mountain pass status from WSDOT on /weekend and I-90 (slice 2) · #288
 - 2026-12-06 · B63 · Usual flight length, heading-home line, time aloft across cold starts · #286
 - 2026-12-06 · B66 · Position uncertainty ring for MLAT and late fixes · #283
