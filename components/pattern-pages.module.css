@@ -85,6 +85,17 @@
   gap: 10px;
 }
 
+/* Phones fit two tiles a row. Three tiles (road, agency) left the third
+   alone on the left half of a row; an odd last tile takes the full row. */
+@media (max-width: 520px) {
+  .tiles {
+    grid-template-columns: 1fr 1fr;
+  }
+  .tiles > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
 .indexGrid {
   list-style: none;
   margin: 0;
