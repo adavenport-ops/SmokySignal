@@ -38,15 +38,6 @@ current month into full items here and ranks them.
 
 ## Ranked
 
-### B48 · Camera direction cones
-- **Route:** `/radar`
-- **Why:** A speed camera on the far side of a divided road does not see you. OSM often records which way a camera faces; using it cuts false callouts and shows riders what a camera covers.
-- **Size:** S
-- **One weekly run:** yes
-- **Files:** `lib/cameras.ts`, `scripts/cameras.ts`, `data/cameras/wa.json`, `components/CameraLayer.tsx`, `lib/camera-callouts.ts`
-- **Acceptance:** `direction` / `camera:direction` (degrees or compass points) parsed into `Camera.dir`; radar draws a short wedge for cameras with a direction; Ride mode skips a speed or red-light camera that faces away from the rider's travel; cameras without a direction behave as before; tests.
-- **Blog line:** Cameras on the radar show which way they face now, and Ride mode stops calling out the ones pointed at the other carriageway.
-
 ### B49 · Cameras along a road
 - **Route:** `/road/i-5`
 - **Why:** Riders plan by road. The road pages already show where the bird works; the fixed cameras on the same road belong beside it.
@@ -321,6 +312,7 @@ current month into full items here and ranks them.
 ## Shipped
 
 <!-- The weekly job prepends one line per shipped item: - YYYY-MM-DD · B0x · Title · #PR -->
+- 2026-12-06 · B48 · Camera direction cones on the radar, facing you or away in Ride mode · #234
 - 2026-12-06 · B38 · Proximity tiers: a heads-up in the area, a closer call when near · #233
 - 2026-12-05 · B34a · Home state picker: Washington is the default and the only state lit · #232
 - 2026-12-05 · B44 · Monthly data report: draft generator for who flew, how much and where · #231

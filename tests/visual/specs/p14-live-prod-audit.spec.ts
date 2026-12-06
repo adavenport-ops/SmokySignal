@@ -4103,3 +4103,39 @@ test.describe("p14 live-prod audit · home state", () => {
   });
 });
 
+test.describe("p14 live-prod audit · proximity tiers and camera direction", () => {
+  test("107. /settings/alerts: proximity has HEADS-UP and CLOSE distances (B38)", async ({ page }) => {
+    const r = await page.goto("/settings/alerts", { waitUntil: "load" });
+    const ahead = await page.locator('[data-testid="proximity-ahead-nm"]').count();
+    const close = await page.locator('[data-testid="proximity-close-nm"]').count();
+    const screenshot = await shot(page, "107-proximity-tiers");
+    const pass = r?.status() === 200 && ahead === 1 && close === 1;
+    record({
+      claim: "proximity alerts offer a heads-up and a close distance",
+      category: pass ? "working_as_designed" : "unshipped",
+      pass,
+      evidence: `status=${r?.status()} ahead=${ahead} close=${close}`,
+      screenshot,
+    });
+    expect(pass).toBe(true);
+  });
+
+  test("108. /cameras says how many have a mapped direction; /api/cameras carries dirs (B48)", async ({ page, request }) => {
+    const r = await page.goto("/cameras", { waitUntil: "load" });
+    const note = await page.locator('[data-testid="cameras-direction-note"]').innerText().catch(() => "");
+    const screenshot = await shot(page, "108-camera-direction");
+    const api = await (await request.get("/api/cameras")).json().catch(() => ({}));
+    const withDirs = Array.isArray(api?.features)
+      ? api.features.filter((f: { properties?: { dirs?: string } }) => typeof f?.properties?.dirs === "string").length
+      : 0;
+    const pass = r?.status() === 200 && /have the way they face mapped/.test(note) && withDirs > 0;
+    record({
+      claim: "camera direction is parsed and served for the radar wedges",
+      category: pass ? "working_as_designed" : "unshipped",
+      pass,
+      evidence: `status=${r?.status()} withDirs=${withDirs} note=${JSON.stringify(note.slice(0, 80))}`,
+      screenshot,
+    });
+    expect(pass).toBe(true);
+  });
+});

@@ -10,6 +10,7 @@ import {
   KIND_COLOR,
   KIND_LABEL,
   countByKind,
+  parseDirections,
   topValues,
   townCounts,
 } from "@/lib/cameras";
@@ -42,6 +43,7 @@ export default function CamerasPage() {
   const operators = topValues(cams, "operator", 12);
   const towns = townCounts(cams, TOWNS, TOWN_CAMERA_NM);
   const alprUntagged = cams.filter((c) => c.kind === "alpr" && !c.brand).length;
+  const withDirection = cams.filter((c) => parseDirections(c.direction).length > 0).length;
   return (
     <main className="ss-page">
       <JsonLd
@@ -149,6 +151,10 @@ export default function CamerasPage() {
         </h2>
         <ul style={{ margin: 0, paddingLeft: 18, display: "flex", flexDirection: "column", gap: 6, fontSize: 14, lineHeight: 1.5, color: SS_TOKENS.fg1 }}>
           <li>Crowd-mapped. A road with no dot may still have a camera, and a dot may be gone.</li>
+          <li data-testid="cameras-direction-note">
+            {withDirection.toLocaleString("en-US")} of {cams.length.toLocaleString("en-US")} have the way they face mapped. Zoom in on the
+            radar to see a short wedge for those; Ride mode says whether a speed camera is facing you.
+          </li>
           <li>
             Plate readers photograph plates that pass and do not measure speed. Speed and red-light cameras in Washington are
             run by cities and counties under state law (RCW 46.63.170), with signs posted.

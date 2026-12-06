@@ -221,9 +221,81 @@ export function camerasGeoJson(cams: readonly Camera[]): GeoJSON.FeatureCollecti
         kind: c.kind,
         ...(c.brand ? { brand: c.brand } : {}),
         ...(operatorName(c.operator) ? { operator: operatorName(c.operator) } : {}),
+        ...(parseDirections(c.direction).length ? { dirs: parseDirections(c.direction).join(";") } : {}),
       },
     })),
   };
+}
+
+const COMPASS_16 = [
+  "N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE",
+  "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW",
+] as const;
+
+/**
+ * Which way a camera faces, in degrees from north, from the OSM
+ * `direction` value: "90", "90;270", "NE", "SSW". OSM documents the tag
+ * on speed cameras and surveillance points as the way the camera faces.
+ * Relative values ("forward", "backward") need the road's way, which we
+ * do not fetch, so they read as unknown, and so does anything unparsed.
+ */
+export function parseDirections(raw: string | undefined): number[] {
+  if (!raw) return [];
+  const out: number[] = [];
+  for (const part of raw.split(";")) {
+    const v = part.trim().toUpperCase();
+    if (v === "") continue;
+    let deg: number | null = null;
+    if (/^-?\d+(\.\d+)?$/.test(v)) deg = Number(v);
+    else {
+      const i = (COMPASS_16 as readonly string[]).indexOf(v);
+      if (i >= 0) deg = i * 22.5;
+    }
+    if (deg == null || !Number.isFinite(deg)) return [];
+    out.push(((deg % 360) + 360) % 360);
+  }
+  return out;
+}
+
+/** Half-angle of a drawn cone, degrees. Most fixed cameras see 40 to 60 degrees across. */
+export const CONE_HALF_DEG = 25;
+/** Cone length on the map, metres. A sketch of which way it looks, not its range. */
+export const CONE_LENGTH_M = 70;
+
+/** A camera's view wedge as a GeoJSON ring: apex at the camera, arc in front. */
+export function conePolygon(
+  lat: number,
+  lon: number,
+  dirDeg: number,
+  lengthM = CONE_LENGTH_M,
+  halfDeg = CONE_HALF_DEG,
+  steps = 6,
+): GeoJSON.Polygon {
+  const mPerDegLat = 111_320;
+  const mPerDegLon = 111_320 * Math.cos((lat * Math.PI) / 180);
+  const ring: [number, number][] = [[lon, lat]];
+  for (let i = 0; i <= steps; i++) {
+    const b = ((dirDeg - halfDeg + (2 * halfDeg * i) / steps) * Math.PI) / 180;
+    ring.push([
+      round6(lon + (lengthM * Math.sin(b)) / mPerDegLon),
+      round6(lat + (lengthM * Math.cos(b)) / mPerDegLat),
+    ]);
+  }
+  ring.push([lon, lat]);
+  return { type: "Polygon", coordinates: [ring] };
+}
+
+/** View wedges for every camera with a parseable direction. */
+export function cameraConesGeoJson(
+  points: readonly { lat: number; lon: number; kind: CameraKind; dirs: readonly number[] }[],
+): GeoJSON.FeatureCollection<GeoJSON.Polygon> {
+  const features: GeoJSON.Feature<GeoJSON.Polygon>[] = [];
+  for (const p of points) {
+    for (const d of p.dirs) {
+      features.push({ type: "Feature", geometry: conePolygon(p.lat, p.lon, d), properties: { kind: p.kind } });
+    }
+  }
+  return { type: "FeatureCollection", features };
 }
 
 /** One tap-card line: "Plate reader · Flock Safety · City of Lakewood". */
