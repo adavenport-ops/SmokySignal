@@ -106,7 +106,6 @@ about current code were checked against main at f2e2f44. -->
 - **Acceptance:** flight-category badge and a tap-to-decode line on home; KSMP added; with the code, open, closed and restrictions for Snoqualmie, Stevens, White, Chinook, Cayuse and the SR-20 passes on /weekend and the matching road pages; observation only, fails silent behind the existing cache.
 - **Blog line:** The weather line now says plainly whether the fields are clear or socked in, and which passes are open.
 
-
 ### B67 · Why it might be circling: WSDOT incidents nearby
 - **Route:** `/circling`
 - **Why:** A bird orbiting over a collision or a closure is not working traffic. WSDOT publishes highway alerts with locations; showing "near a reported collision on I-5 at milepost 110, per WSDOT" cuts false alarms and explains the sky. (CC)
