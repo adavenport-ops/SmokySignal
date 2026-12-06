@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { BRIEF_MAX_CHARS, circlingSentence, corridorById, formatBrief, formatRoadSpeech, restrictSnapshotToCorridor, spokenWeather } from "./brief";
+import { BRIEF_MAX_CHARS, circlingSentence, corridorById, formatBrief, formatRoadSpeech, restrictSnapshotToCorridor, spokenVisibility, spokenWeather } from "./brief";
 import type { BeaconStatus } from "./beacon";
 import type { Metar } from "./weather-core";
 import type { Snapshot } from "./types";
@@ -51,4 +51,12 @@ test("formatBrief drops later parts to stay short", () => {
   assert.ok(out.startsWith(status));
   assert.equal(formatBrief("All clear. Nothing up.", null, "Olympia: no ceiling, wind calm."), "All clear. Nothing up. Olympia: no ceiling, wind calm.");
   assert.doesNotMatch(out, /police|cop\b|!/i);
+});
+
+test("visibility is spoken, not read as a date", () => {
+  assert.strictEqual(spokenVisibility("1/4", 0.25), "a quarter mile");
+  assert.strictEqual(spokenVisibility("<1/4", 0.2), "under a quarter mile");
+  assert.strictEqual(spokenVisibility("1 1/2", 1.5), "1 and a half miles");
+  assert.strictEqual(spokenVisibility("3", 3), "3 miles");
+  assert.strictEqual(spokenVisibility("1", 1), "1 mile");
 });

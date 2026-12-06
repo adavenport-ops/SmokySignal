@@ -54,6 +54,21 @@ const FIELD_NAMES: Record<string, string> = {
   KPAE: "Paine",
 };
 
+const FRACTIONS: Record<string, string> = { "1/16": "a sixteenth", "1/8": "an eighth", "1/4": "a quarter", "3/8": "three eighths", "1/2": "a half", "5/8": "five eighths", "3/4": "three quarters", "7/8": "seven eighths" };
+
+/** METAR visibility text as a TTS engine should say it: "<1/4" -> "under a quarter mile", "1 1/2" -> "1 and a half miles". */
+export function spokenVisibility(visText: string, visSm: number): string {
+  const under = visText.startsWith("<");
+  const t = visText.replace(/^</, "").trim();
+  const [whole, frac] = t.includes("/") ? (t.includes(" ") ? t.split(" ") : ["", t]) : [t, ""];
+  const fracWord = frac ? FRACTIONS[frac] ?? frac : "";
+  let words: string;
+  if (whole && fracWord) words = `${whole} and ${fracWord} miles`;
+  else if (fracWord) words = `${fracWord} mile`;
+  else words = `${whole} ${visSm === 1 ? "mile" : "miles"}`;
+  return under ? `under ${words}` : words;
+}
+
 /** "Boeing Field: ceiling 1,200 overcast, wind 18 gusting 26." */
 export function spokenWeather(m: Metar): string {
   const field = FIELD_NAMES[m.station] ?? m.station;
@@ -64,7 +79,7 @@ export function spokenWeather(m: Metar): string {
   } else {
     parts.push("no ceiling");
   }
-  if (m.visSm !== null && m.visSm < 6) parts.push(`visibility ${m.visText} miles`);
+  if (m.visSm !== null && m.visSm < 6 && m.visText) parts.push(`visibility ${spokenVisibility(m.visText, m.visSm)}`);
   if (m.windKt !== null) {
     parts.push(
       m.windKt === 0 && m.gustKt === null ? "wind calm" : `wind ${m.windKt}${m.gustKt !== null ? ` gusting ${m.gustKt}` : ""}`,
