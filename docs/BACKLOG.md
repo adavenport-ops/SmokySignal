@@ -106,14 +106,6 @@ about current code were checked against main at f2e2f44. -->
 - **Acceptance:** flight-category badge and a tap-to-decode line on home; KSMP added; with the code, open, closed and restrictions for Snoqualmie, Stevens, White, Chinook, Cayuse and the SR-20 passes on /weekend and the matching road pages; observation only, fails silent behind the existing cache.
 - **Blog line:** The weather line now says plainly whether the fields are clear or socked in, and which passes are open.
 
-### B66 · Position uncertainty ring for MLAT and late fixes
-- **Route:** `/radar`
-- **Why:** Some rotor tails show by multilateration, which can jump a mile or more. `lib/track-point.ts` already captures the MLAT flag, containment radius and fix age, and nothing uses them, so a jump can fire a false "close" ping. (AG)
-- **Size:** S
-- **One weekly run:** yes
-- **Files:** `lib/track-point.ts`, `lib/adsb.ts`, `components/RadarMap.tsx`, `lib/proximity-tiers.ts`
-- **Acceptance:** a dashed ring only when the fix is MLAT, the containment radius is 500 m or more, or the fix is 20 s old or more (MLAT with no radius draws 1 nm); the card says "est."; proximity tiers widen their hysteresis for those fixes; clean ADS-B targets unchanged.
-- **Blog line:** When a position is a rough estimate, the radar draws it as one, and the proximity ping waits for a better fix.
 
 ### B67 · Why it might be circling: WSDOT incidents nearby
 - **Route:** `/circling`
@@ -317,6 +309,7 @@ One line each; expand into a full item before building. AG = Antigravity, CC = C
 ## Shipped
 
 <!-- The weekly job prepends one line per shipped item: - YYYY-MM-DD · B0x · Title · #PR -->
+- 2026-12-06 · B66 · Position uncertainty ring for MLAT and late fixes · #283
 - 2026-12-06 · B60c · Traffic stops radar layer: Seattle and Everett city data, 90 days, daily cron · #280
 - 2026-12-06 · B65 · Field weather: flight category, tap-to-decode, Stampede Pass on /weekend and I-90 (slice 1; pass strip waits on a WSDOT access code) · #281
 - 2026-12-06 · B61 · Helmet audio check, wake lead and tones-only mode · #278
