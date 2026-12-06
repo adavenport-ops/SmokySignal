@@ -310,6 +310,12 @@ export default async function ProgramPage() {
           <ExtLink href={WSP_AVIATION_URL}>WSP, 2023</ExtLink> on FLIR
           tracking and handing off to ground units.
         </P>
+        <P>
+          State by state, with sources:{" "}
+          <Link href="/state/wa" style={{ color: SS_TOKENS.fg1, textDecoration: "underline" }}>Washington</Link>,{" "}
+          <Link href="/state/or" style={{ color: SS_TOKENS.fg1, textDecoration: "underline" }}>Oregon</Link> and{" "}
+          <Link href="/state/id" style={{ color: SS_TOKENS.fg1, textDecoration: "underline" }}>Idaho</Link>.
+        </P>
         <Unknowns />
       </Section>
 

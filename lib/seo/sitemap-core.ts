@@ -20,6 +20,8 @@ export type SitemapInput = {
   townSlugs?: readonly string[];
   /** /agency/[slug] pages (B42). */
   agencySlugs?: string[];
+  /** /state/[st] pages (B37). */
+  stateSlugs?: readonly string[];
   wrapYears: readonly number[];
   /** Posts from lib/blog.ts; null or empty leaves the blog out. */
   blog: readonly BlogPost[] | null;
@@ -61,6 +63,10 @@ export function buildSitemap(input: SitemapInput): MetadataRoute.Sitemap {
 
   for (const slug of input.agencySlugs ?? []) {
     out.push({ url: absUrl(`/agency/${slug}`), lastModified: liveStamp, changeFrequency: "weekly", priority: 0.6 });
+  }
+
+  for (const st of input.stateSlugs ?? []) {
+    out.push({ url: absUrl(`/state/${st}`), lastModified: input.builtAt, changeFrequency: "monthly", priority: 0.6 });
   }
 
   for (const slug of input.townSlugs ?? []) {

@@ -137,16 +137,6 @@ about current code were checked against main at f2e2f44. -->
 - **Acceptance:** OR and ID registries reviewed and loaded; both selectable; state landing pages with sourced facts; SEO and llms.txt updated; blog post.
 - **Blog line:** Oregon and Idaho are on the map now, with their own skies and alerts.
 
-### B37 · State landing pages and SEO
-- **Why:** Riders search "aircraft speed enforcement [state]". Each state should have a page that answers it with sourced facts.
-- **Route:** `/state/<st>`
-- **Size:** S each
-- **One weekly run:** yes
-- **Status (2026-12-06):** Unblocked. B34a shipped in #232. Build for WA, OR and ID only; the national push (B36) stays blocked.
-- **Files:** a new `app/(tabs)/state/[st]/page.tsx`, `lib/seo/*`, `app/sitemap.ts`
-- **Acceptance:** per state: status of aerial enforcement with sources, fleet table, where signs are posted when known, link to the live view; JSON-LD; in the sitemap; SEO audit with 0 P0.
-- **Blog line:** Every state we cover gets a plain page on how its patrol uses aircraft, with sources.
-
 ### B36 · Next state launches (one per run)
 - **Status (2026-12-06, Alex):** Blocked. Rollout stays WA, OR and ID for now; no national push.
 - **Why:** Ranked by the 2026-11 research: Colorado, Ohio, Missouri, Minnesota, Florida, then Pennsylvania, South Dakota and Nebraska. All run active aerial speed programs; the order is set by B32's numbers.
@@ -279,6 +269,7 @@ One line each; expand into a full item before building. AG = Antigravity, CC = C
 ## Shipped
 
 <!-- The weekly job prepends one line per shipped item: - YYYY-MM-DD · B0x · Title · #PR -->
+- 2026-12-06 · B37 · State pages for Washington, Oregon and Idaho · #PRNUM
 - 2026-12-06 · B63b · Usual orbit length per road on circling pages · #290
 - 2026-12-06 · B67 · WSDOT highway alerts near a circling bird · #289
 - 2026-12-06 · B65 · Mountain pass status from WSDOT on /weekend and I-90 (slice 2) · #288
