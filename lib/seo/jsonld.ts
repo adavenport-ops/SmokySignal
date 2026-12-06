@@ -29,6 +29,8 @@ export const WEBSITE_ID = `${SITE_URL}/#website`;
 export const ORG_ID = `${SITE_URL}/#organization`;
 export const ODBL_URL = "https://opendatacommons.org/licenses/odbl/1-0/";
 export const CSV_PATH = "/data/flight-hours.csv";
+/** Washington state bounding box, "south west north east". */
+const WA_BOX = "45.54 -124.85 49.00 -116.92";
 
 export const SITE_DESCRIPTION =
   "Live tracker for Washington State Patrol and county sheriff aircraft over Washington state, built from public ADS-B.";
@@ -115,7 +117,7 @@ export function datasetJsonLd(opts: { months?: readonly string[] } = {}): JsonLd
     spatialCoverage: {
       "@type": "Place",
       name: "Washington state, USA",
-      geo: { "@type": "GeoShape", box: "45.54 -124.85 49.00 -116.92" },
+      geo: { "@type": "GeoShape", box: WA_BOX },
     },
     keywords: [
       "Washington State Patrol aircraft",
@@ -265,6 +267,8 @@ export function agencyPageJsonLd(a: {
   area: string;
   fleet: { tail: string }[];
   speedSource?: string;
+  /** The page's lede sentence (lib/agency-page.ts agencyDescription). */
+  description?: string;
 }): JsonLdObject {
   const url = absUrl(`/agency/${a.slug}`);
   return {
@@ -273,6 +277,8 @@ export function agencyPageJsonLd(a: {
     "@id": url,
     url,
     name: `${a.name}: aircraft, activity and sources`,
+    ...(a.description ? { description: a.description } : {}),
+    inLanguage: "en-US",
     isPartOf: { "@id": WEBSITE_ID },
     about: {
       "@type": "GovernmentOrganization",
@@ -282,6 +288,70 @@ export function agencyPageJsonLd(a: {
       owns: a.fleet.map((f) => ({ "@id": `${absUrl(`/plane/${f.tail}`)}#aircraft`, name: f.tail })),
     },
     ...(a.speedSource ? { citation: [a.speedSource] } : {}),
+  };
+}
+
+/**
+ * /cameras: the OpenStreetMap extract as a Dataset. OSM contributors made
+ * it (ODbL 1.0, attribution required); SmokySignal publishes the
+ * derived GeoJSON at /api/cameras.
+ */
+export function camerasDatasetJsonLd(opts: {
+  /** States covered, each with a GeoShape box ("minLat minLon maxLat maxLon"). Empty means Washington. */
+  areas: readonly { name: string; box: string }[];
+  total: number;
+  alpr: number;
+  speed: number;
+  redLight: number;
+  /** Overpass osm_base: how fresh the OSM copy was (ISO). */
+  osmBase: string | null;
+  /** When the extract was pulled (ISO). */
+  fetched: string;
+}): JsonLdObject {
+  const day = (opts.osmBase ?? opts.fetched).slice(0, 10);
+  const areas = opts.areas.length > 0 ? opts.areas : [{ name: "Washington", box: WA_BOX }];
+  const area = areas.map((a) => a.name).join(" and ");
+  return {
+    "@context": CONTEXT,
+    "@type": "Dataset",
+    "@id": `${SITE_URL}/cameras#dataset`,
+    name: `Fixed cameras in ${area}, from OpenStreetMap`,
+    description: `${opts.total} fixed cameras mapped in ${area} on OpenStreetMap as of ${day}: ${opts.alpr} automated plate readers (Flock Safety and others), ${opts.speed} speed cameras and ${opts.redLight} red-light cameras. Crowd-mapped, so a missing camera is not proof there is none. Each point carries its OSM id, kind, and the maker, operator and facing direction where mapped.`,
+    url: absUrl("/cameras"),
+    license: ODBL_URL,
+    isAccessibleForFree: true,
+    isBasedOn: "https://www.openstreetmap.org/",
+    creator: { "@type": "Organization", name: "OpenStreetMap contributors", url: "https://www.openstreetmap.org/copyright" },
+    publisher: { "@id": ORG_ID },
+    dateModified: opts.fetched,
+    temporalCoverage: day,
+    spatialCoverage: areas.map((a) => ({
+      "@type": "Place",
+      name: `${a.name}, USA`,
+      geo: { "@type": "GeoShape", box: a.box },
+    })),
+    keywords: [
+      ...areas.map((a) => `Flock Safety cameras ${a.name}`),
+      "automated license plate readers",
+      "ALPR",
+      "speed cameras",
+      "red-light cameras",
+      "OpenStreetMap",
+    ],
+    variableMeasured: [
+      { "@type": "PropertyValue", name: "kind", description: "Plate reader, speed camera or red-light camera" },
+      { "@type": "PropertyValue", name: "brand", description: "Maker, as tagged in OSM (for example Flock Safety)" },
+      { "@type": "PropertyValue", name: "operator", description: "Who runs it, as tagged in OSM" },
+      { "@type": "PropertyValue", name: "direction", description: "Facing direction, degrees or cardinal, as tagged" },
+    ],
+    distribution: [
+      {
+        "@type": "DataDownload",
+        encodingFormat: "application/geo+json",
+        contentUrl: absUrl("/api/cameras"),
+        name: "cameras.geojson",
+      },
+    ],
   };
 }
 

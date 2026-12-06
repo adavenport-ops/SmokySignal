@@ -11,7 +11,7 @@
 import type { FleetEntry, Mission } from "../types";
 import type { Corridor } from "../corridor";
 import { MISSIONS, isRotorcraftModel, normalizeMission } from "../mission";
-import { agencyName } from "../agencies";
+import { agencyName, agencyPath } from "../agencies";
 import { missionLabel } from "../role-display";
 import { LOG_START_DATE } from "../rollup-sessions";
 import { CSV_COLUMNS } from "../ledger";
@@ -93,7 +93,9 @@ function agencyLines(fleet: readonly FleetEntry[]): string[] {
         rotor > 0 ? `${rotor} rotorcraft` : null,
       ].filter(Boolean);
       const nick = list.map((f) => f.nickname).filter((n): n is string => !!n);
-      return `- ${agencyName(op)} (${op}): ${list.length} aircraft, ${kinds.join(" and ")}. Mission: ${missions.join(", ")}.${nick.length ? ` Callsigns or nicknames: ${nick.join(", ")}.` : ""}`;
+      const page = agencyPath(op);
+      const label = page ? `[${agencyName(op)}](${SITE_URL}${page})` : agencyName(op);
+      return `- ${label} (${op}): ${list.length} aircraft, ${kinds.join(" and ")}. Mission: ${missions.join(", ")}.${nick.length ? ` Callsigns or nicknames: ${nick.join(", ")}.` : ""}`;
     });
 }
 
@@ -162,6 +164,7 @@ function header(fleet: readonly FleetEntry[], since: string = LOG_START_DATE): s
     `- [Aircraft pages](${SITE_URL}/plane/N305DK): one page per tail at /plane/{TAIL}, e.g. N305DK (WSP, Smokey 4) and N422CT (King County Sheriff, Guardian One).`,
     `- [Road pages](${SITE_URL}/road/i-5): one page per corridor at /road/{id}, e.g. i-5, i-405, sr-512.`,
     `- [Town pages](${SITE_URL}/near/puyallup): one page per town at /near/{town}, e.g. puyallup, fife, lakewood, spokane-valley.`,
+    `- [Agency pages](${SITE_URL}/agency/washington-state-patrol): one page per agency at /agency/{slug}, e.g. washington-state-patrol, king-county-sheriff, pierce-county-sheriff: the fleet, flights by month, departure fields, roads worked, whether it times speed from the air (with the source), and any drone program.`,
     "",
     "## Machine-readable endpoints",
     "",

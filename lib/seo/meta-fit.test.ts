@@ -5,6 +5,8 @@ import {
   TITLE_BUDGET,
   TITLE_LIMIT,
   TITLE_SUFFIX,
+  agencyMetaDescription,
+  agencyTitle,
   clip,
   flightDescription,
   flightTitle,
@@ -53,4 +55,26 @@ test("clip: word boundary plus ellipsis", () => {
   const c = clip("one two three four five six", 15);
   assert.ok(c.length <= 15);
   assert.ok(c.endsWith("…"));
+});
+
+test("agencyTitle and agencyMetaDescription fit every agency name", async () => {
+  const { AGENCY } = await import("../agencies");
+  const { agencyTitleName } = await import("../agency-page");
+  for (const code of Object.keys(AGENCY)) {
+    const name = agencyTitleName(code);
+    const t = agencyTitle(name);
+    const d = agencyMetaDescription(name);
+    assert.ok(t.length <= TITLE_BUDGET, `${code}: title ${t.length} > ${TITLE_BUDGET}: ${t}`);
+    assert.ok(!t.endsWith("…"), `${code}: title clipped: ${t}`);
+    assert.ok(d.length >= 70 && d.length <= DESCRIPTION_LIMIT, `${code}: description ${d.length}: ${d}`);
+    assert.ok(d.startsWith("Does "), `${code}: description should open with the question`);
+  }
+});
+
+test("agencyTitle keeps the long form when it fits, drops to the name before a comma when it must", () => {
+  assert.equal(agencyTitle("Washington State Patrol"), "Washington State Patrol aircraft: fleet and flights");
+  assert.equal(
+    agencyTitle("U.S. Customs and Border Protection, Air and Marine Operations"),
+    "U.S. Customs and Border Protection aircraft",
+  );
 });

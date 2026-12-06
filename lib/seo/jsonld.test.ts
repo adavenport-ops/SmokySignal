@@ -17,7 +17,9 @@ import { fillHelpPlaceholders } from "./facts";
 import {
   CSV_PATH,
   ODBL_URL,
+  agencyPageJsonLd,
   breadcrumbJsonLd,
+  camerasDatasetJsonLd,
   datasetJsonLd,
   faqPageJsonLd,
   flightPageJsonLd,
@@ -224,4 +226,54 @@ test("an Article whose mainEntityOfPage is a typed @id reference validates", () 
   };
   assert.deepEqual(validateJsonLd(article), []);
   assert.ok(validateJsonLd({ ...article, headline: "" }).some((e) => e.includes("headline")));
+});
+
+test("cameras Dataset: OSM contributors as creator, ODbL, GeoJSON distribution, counts in the description", () => {
+  const o = roundTrip(
+    camerasDatasetJsonLd({
+      areas: [
+        { name: "Washington", box: "45.4 -125 49.1 -116.8" },
+        { name: "Oregon", box: "41.9 -124.8 46.4 -116.4" },
+      ],
+      total: 2484,
+      alpr: 2309,
+      speed: 137,
+      redLight: 38,
+      osmBase: "2026-12-05T22:25:03Z",
+      fetched: "2026-12-05T22:26:15.130Z",
+    }),
+  );
+  assert.equal(o["@type"], "Dataset");
+  assert.equal(o.license, ODBL_URL);
+  assert.equal(o.creator.name, "OpenStreetMap contributors");
+  assert.equal(o.temporalCoverage, "2026-12-05");
+  assert.equal(o.distribution[0].encodingFormat, "application/geo+json");
+  assert.equal(o.distribution[0].contentUrl, `${SITE_URL}/api/cameras`);
+  assert.match(o.description, /^2484 fixed cameras mapped in Washington and Oregon/);
+  assert.equal(o.name, "Fixed cameras in Washington and Oregon, from OpenStreetMap");
+  assert.deepEqual(o.spatialCoverage.map((p: { name: string }) => p.name), ["Washington, USA", "Oregon, USA"]);
+  assert.match(o.description, /2309 automated plate readers/);
+  assertVoice(o, "cameras dataset");
+});
+
+test("cameras Dataset falls back to the pull date when osm_base is missing", () => {
+  const o = roundTrip(camerasDatasetJsonLd({ areas: [], total: 1, alpr: 1, speed: 0, redLight: 0, osmBase: null, fetched: "2026-12-01T00:00:00Z" }));
+  assert.equal(o.temporalCoverage, "2026-12-01");
+  assert.equal(o.spatialCoverage[0].name, "Washington, USA");
+});
+
+test("agency page: WebPage with the lede as description, the agency owning its tails", () => {
+  const o = roundTrip(
+    agencyPageJsonLd({
+      slug: "king-county-sheriff",
+      name: "King County Sheriff's Office",
+      area: "King County, out of Renton.",
+      fleet: [{ tail: "N422CT" }],
+      description: "King County Sheriff's Office flies 1 aircraft we track.",
+    }),
+  );
+  assert.equal(o.description, "King County Sheriff's Office flies 1 aircraft we track.");
+  assert.equal(o.about["@type"], "GovernmentOrganization");
+  assert.equal(o.about.owns[0]["@id"], `${SITE_URL}/plane/N422CT#aircraft`);
+  assertVoice(o, "agency page");
 });

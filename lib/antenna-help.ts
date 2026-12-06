@@ -8,7 +8,7 @@ export const ANTENNA_HELP_PATH = "/help/antenna";
 export const ANTENNA_HELP_TITLE = "Raise an antenna: fill the coverage gaps";
 
 export const ANTENNA_HELP_DESCRIPTION =
-  "Put up a small ADS-B receiver and feed adsb.fi and adsb.lol. Every new antenna near a road fills a gap where low flights drop off the map. About an evening and the price of a tank of gas.";
+  "Put up a small ADS-B receiver and feed adsb.fi and adsb.lol. Each antenna near a road fills a gap where low flights drop off the map. About an evening's work.";
 
 /** The networks SmokySignal reads (lib/feeds). The page tells feeders to send to both. */
 export const FEED_NETWORKS = ["adsb.fi", "adsb.lol"] as const;

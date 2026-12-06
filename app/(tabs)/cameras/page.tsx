@@ -9,6 +9,8 @@ import {
   KINDS,
   KIND_COLOR,
   KIND_LABEL,
+  cameraStateBox,
+  camerasLede,
   countByKind,
   countByState,
   parseDirections,
@@ -18,7 +20,7 @@ import {
 import styles from "@/components/pattern-pages.module.css";
 import { BackLink } from "@/components/BackLink";
 import { JsonLd } from "@/components/JsonLd";
-import { breadcrumbJsonLd } from "@/lib/seo/jsonld";
+import { camerasDatasetJsonLd, simplePageJsonLd } from "@/lib/seo/jsonld";
 import { pageMeta } from "@/lib/seo/site";
 
 // /cameras: fixed cameras in Washington from OpenStreetMap (lib/cameras.ts).
@@ -49,10 +51,23 @@ export default function CamerasPage() {
   return (
     <main className="ss-page">
       <JsonLd
-        data={breadcrumbJsonLd([
-          { name: "SmokySignal", path: "/" },
-          { name: "Cameras", path: CAMERAS_PATH },
-        ])}
+        data={[
+          ...simplePageJsonLd({
+            path: CAMERAS_PATH,
+            name: CAMERAS_TITLE,
+            description: CAMERAS_DESCRIPTION,
+            crumb: "Cameras",
+          }),
+          camerasDatasetJsonLd({
+            areas: byState.map((r) => ({ name: r.name, box: cameraStateBox(r.state) })),
+            total: cams.length,
+            alpr: counts.alpr,
+            speed: counts.speed,
+            redLight: counts.red_light,
+            osmBase: CAMERAS.osm_base,
+            fetched: CAMERAS.fetched,
+          }),
+        ]}
       />
       <BackLink />
       <span className="ss-eyebrow">SmokySignal · Cameras</span>
@@ -60,8 +75,7 @@ export default function CamerasPage() {
       <section style={{ display: "flex", flexDirection: "column", gap: 8 }}>
         <h1 className={styles.h1}>Fixed cameras</h1>
         <p className={styles.lede}>
-          Automated plate readers (Flock and others), speed cameras and red-light cameras across Washington and Oregon, as mapped on
-          OpenStreetMap. Turn on <strong>Cameras</strong> under LAYERS on the{" "}
+          {camerasLede(cams)} Turn on <strong>Cameras</strong> under LAYERS on the{" "}
           <Link href="/radar" style={{ color: SS_TOKENS.fg0, textDecoration: "underline" }}>
             radar
           </Link>{" "}
