@@ -94,7 +94,8 @@ about current code were checked against main at f2e2f44. -->
 - **Acceptance:** live cards show time aloft from the flight's first point today and the tail's median flight length with its sample count; a sustained descent (300 fpm or more) tracking within 25 degrees of its home field shows "heading home"; never an estimated landing time, never a status downgrade while airborne; circling pages add the usual orbit length for that road.
 - **Blog line:** Each bird now shows how long it has been up, what is usual for it, and when it turns for home.
 
-### B65 · Field weather decoded and a pass strip
+### B65 · Pass strip (field weather slice shipped)
+- **Status (2026-12-06):** slice 1 shipped (#281). Pass strip blocked on a WSDOT Traveler API access code (Alex registers; Vercel env WSDOT_ACCESS_CODE).
 - **Route:** `/weekend`
 - **Why:** "KBFI 1,200 OVC 3SM BR" means nothing to most riders. A VFR, MVFR, IFR or LIFR badge from the ceiling and visibility we already parse, a plain decode of the four fields, Stampede Pass weather, and pass status for the Cascade crossings are real pre-ride context. (AG, CC)
 - **Size:** S
@@ -315,6 +316,7 @@ One line each; expand into a full item before building. AG = Antigravity, CC = C
 ## Shipped
 
 <!-- The weekly job prepends one line per shipped item: - YYYY-MM-DD · B0x · Title · #PR -->
+- 2026-12-06 · B65 · Field weather: flight category, tap-to-decode, Stampede Pass on /weekend and I-90 (slice 1; pass strip waits on a WSDOT access code) · #281
 - 2026-12-06 · B61 · Helmet audio check, wake lead and tones-only mode · #278
 - 2026-12-06 · B60b · Announced patrols on agency pages, and /help/announced on what is read and what is not · #275
 - 2026-12-06 · B64 · Camera files for Garmin and other sat-navs · #273
