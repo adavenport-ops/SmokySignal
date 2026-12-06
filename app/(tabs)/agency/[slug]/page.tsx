@@ -20,6 +20,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { agencyPageJsonLd, breadcrumbJsonLd } from "@/lib/seo/jsonld";
 import { pageMeta } from "@/lib/seo/site";
+import { agencyMetaDescription, agencyTitle } from "@/lib/seo/meta-fit";
 import type { FleetEntry } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -50,10 +51,9 @@ export function generateMetadata({ params }: Props): Metadata {
   if (!code) return { title: "Agency not found", robots: { index: false, follow: false } };
   const name = agencyTitleName(code);
   return pageMeta({
-    title: `${name} aircraft: fleet, flights and where they fly`,
-    description: `Does ${name} fly aircraft? The fleet we track, flights by month, where it flies, and whether it times speed from the air, with sources.`,
+    title: agencyTitle(name),
+    description: agencyMetaDescription(name),
     path: `/agency/${params.slug}`,
-    inheritImage: true,
   });
 }
 
@@ -78,7 +78,14 @@ export default async function AgencyPage({ params }: Props) {
     <main className="ss-page" data-testid="agency-page" data-agency={s.slug}>
       <JsonLd
         data={[
-          agencyPageJsonLd({ slug: s.slug, name: s.name, area: s.area, fleet: s.fleet, speedSource: s.speed.source }),
+          agencyPageJsonLd({
+            slug: s.slug,
+            name: s.name,
+            area: s.area,
+            fleet: s.fleet,
+            speedSource: s.speed.source,
+            description: agencyDescription(s),
+          }),
           breadcrumbJsonLd([
             { name: "SmokySignal", path: "/" },
             { name: "The program", path: "/program" },

@@ -61,9 +61,11 @@ export type CameraFile = {
 };
 
 export const CAMERAS_PATH = "/cameras";
-export const CAMERAS_TITLE = "Fixed cameras: plate readers, speed and red-light cameras";
+// Title fits the audit's 65-character cap with the " · SmokySignal" suffix
+// and leads with the words people search ("flock cameras washington").
+export const CAMERAS_TITLE = "Flock and speed cameras in Washington and Oregon";
 export const CAMERAS_DESCRIPTION =
-  "Where Flock and other automated plate readers, speed cameras and red-light cameras sit in Washington and Oregon, from OpenStreetMap. Crowd-mapped, with counts by state, town and operator.";
+  "Where Flock and other plate readers, speed cameras and red-light cameras sit in Washington and Oregon, from OpenStreetMap. Counts by state, town and operator.";
 
 export const OSM_SOURCE = {
   name: "OpenStreetMap contributors",
@@ -353,3 +355,40 @@ out center tags;`;
 }
 
 export const OVERPASS_QUERY = overpassQuery("WA");
+
+/** Plate readers whose maker tag names Flock Safety. */
+export function flockCount(cams: readonly Camera[]): number {
+  return cams.filter((c) => c.kind === "alpr" && /flock/i.test(c.brand ?? "")).length;
+}
+
+function plural(n: number, one: string): string {
+  return `${n.toLocaleString("en-US")} ${one}${n === 1 ? "" : "s"}`;
+}
+
+/**
+ * The answer-first lines on /cameras: how many of each kind are mapped,
+ * then the split by state with the Flock share, so a reader (or an answer
+ * engine) gets the numbers before the map. Counts only; the page says
+ * separately that the map is crowd-sourced.
+ */
+export function camerasLede(cams: readonly Camera[]): string {
+  const n = countByKind(cams);
+  const flock = flockCount(cams);
+  const states = countByState(cams);
+  const area = states.map((s) => s.name).join(" and ") || "Washington";
+  const fmt = (x: number) => x.toLocaleString("en-US");
+  const alpr = `${plural(n.alpr, "automated plate reader")}${flock > 0 ? ` (${fmt(flock)} of them Flock Safety)` : ""}`;
+  const head = `OpenStreetMap shows ${fmt(cams.length)} fixed cameras in ${area}: ${alpr}, ${plural(n.speed, "speed camera")} and ${plural(n.red_light, "red-light camera")}.`;
+  if (states.length < 2) return head;
+  const split = states.map((s) => {
+    const f = flockCount(cams.filter((c) => (c.state ?? "WA") === s.state));
+    return `${s.name} has ${fmt(s.total)}${f > 0 ? ` (${fmt(f)} Flock)` : ""}`;
+  });
+  return `${head} ${split.join("; ")}.`;
+}
+
+/** A state's loose box as a schema.org GeoShape box: "minLat minLon maxLat maxLon". */
+export function cameraStateBox(state: CameraState): string {
+  const [minLat, maxLat, minLon, maxLon] = CAMERA_STATES[state].box;
+  return `${minLat} ${minLon} ${maxLat} ${maxLon}`;
+}

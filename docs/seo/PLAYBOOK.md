@@ -29,6 +29,8 @@ Structured data by route:
 | `/plane/[tail]` | WebPage about the airframe (Thing typed as aircraft) and the operating GovernmentOrganization, BreadcrumbList |
 | `/road/[id]` | WebPage about a Place with a GeoShape line, BreadcrumbList |
 | `/near` | BreadcrumbList |
+| `/agency/[slug]` | WebPage (the lede as description) about the GovernmentOrganization, which `owns` its aircraft `@id`s, BreadcrumbList |
+| `/cameras` | WebPage, BreadcrumbList, Dataset (the OpenStreetMap extract: OSM contributors as creator, ODbL 1.0, `/api/cameras` GeoJSON distribution, counts in the description) |
 | `/relay`, `/embed/help`, `/board`, `/settings/alerts`, `/legal`, `/help/iphone` and other plain pages | WebPage, BreadcrumbList (`simplePageJsonLd`) |
 | `/near/[town]` | Place with GeoCoordinates and its county, the page as `subjectOf`, BreadcrumbList |
 | `/flight/[tail]/[id]` | WebPage with dateCreated, about the airframe, BreadcrumbList |

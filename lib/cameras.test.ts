@@ -5,6 +5,8 @@ import {
   cameraKind,
   cameraLine,
   camerasFromOverpass,
+  camerasLede,
+  flockCount,
   camerasGeoJson,
   cameraConesGeoJson,
   conePolygon,
@@ -160,4 +162,31 @@ test("cone points the right way and closes", () => {
   assert.equal(fc.features.length, 2);
   const g = camerasGeoJson([{ id: "n1", kind: "speed", lat: 47, lon: -122, direction: "N;S" }]);
   assert.equal(g.features[0]?.properties?.dirs, "0;180");
+});
+
+test("camerasLede: totals first, Flock share of plate readers, singular forms", () => {
+  const mk = (kind: "alpr" | "speed" | "red_light", brand?: string, state: "WA" | "OR" = "WA") => ({
+    id: "n1",
+    kind,
+    lat: 47,
+    lon: -122,
+    state,
+    ...(brand ? { brand } : {}),
+  });
+  const cams = [mk("alpr", "Flock Safety"), mk("alpr", "Motorola"), mk("alpr"), mk("speed"), mk("red_light")];
+  assert.equal(flockCount(cams), 1);
+  assert.equal(
+    camerasLede(cams),
+    "OpenStreetMap shows 5 fixed cameras in Washington: 3 automated plate readers (1 of them Flock Safety), 1 speed camera and 1 red-light camera.",
+  );
+  assert.equal(
+    camerasLede([mk("speed"), mk("speed")]),
+    "OpenStreetMap shows 2 fixed cameras in Washington: 0 automated plate readers, 2 speed cameras and 0 red-light cameras.",
+  );
+  assert.equal(
+    camerasLede([mk("alpr", "Flock Safety"), mk("alpr", "Flock Safety", "OR"), mk("speed", undefined, "OR")]),
+    "OpenStreetMap shows 3 fixed cameras in Washington and Oregon: 2 automated plate readers (2 of them Flock Safety), 1 speed camera and 0 red-light cameras. Washington has 1 (1 Flock); Oregon has 2 (1 Flock).",
+  );
+  // The committed files read as a sentence with thousands separators.
+  assert.match(camerasLede(CAMERAS.cameras), /^OpenStreetMap shows [\d,]+ fixed cameras in Washington and Oregon: /);
 });
