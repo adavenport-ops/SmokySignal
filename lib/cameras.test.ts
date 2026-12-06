@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   OVERPASS_QUERY,
+  brandName,
   cameraKind,
   cameraLine,
   camerasFromOverpass,
@@ -189,4 +190,21 @@ test("camerasLede: totals first, Flock share of plate readers, singular forms", 
   );
   // The committed files read as a sentence with thousands separators.
   assert.match(camerasLede(CAMERAS.cameras), /^OpenStreetMap shows [\d,]+ fixed cameras in Washington and Oregon: /);
+});
+
+test("brandName folds every Flock spelling into one maker", () => {
+  assert.equal(brandName("Flock"), "Flock Safety");
+  assert.equal(brandName("flock"), "Flock Safety");
+  assert.equal(brandName(" Flock Safety "), "Flock Safety");
+  assert.equal(brandName("Flock Safety Inc."), "Flock Safety");
+  assert.equal(brandName("Flockton Systems"), "Flockton Systems");
+  assert.equal(brandName("Motorola"), "Motorola");
+  assert.equal(brandName(undefined), undefined);
+});
+
+test("committed camera data: the maker list and the Flock count agree", () => {
+  const cams = CAMERAS.cameras;
+  const fromMakers = topValues(cams.filter((c) => c.kind === "alpr"), "brand", 50).find((b) => b.name === "Flock Safety")?.count ?? 0;
+  assert.equal(flockCount(cams), fromMakers);
+  assert.ok(!cams.some((c) => c.brand && /^flock/i.test(c.brand) && c.brand !== "Flock Safety"));
 });

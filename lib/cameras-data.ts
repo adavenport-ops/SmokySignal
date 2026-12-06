@@ -5,7 +5,7 @@
 
 import wa from "../data/cameras/wa.json";
 import or from "../data/cameras/or.json";
-import type { Camera, CameraFile, CameraState } from "./cameras";
+import { brandName, type Camera, type CameraFile, type CameraState } from "./cameras";
 
 export const CAMERA_FILES: Record<CameraState, CameraFile> = {
   WA: wa as CameraFile,
@@ -27,7 +27,10 @@ function merge(files: Record<CameraState, CameraFile>): CameraFile {
     const f = files[st];
     fetched = oldest(fetched, f.fetched);
     osmBase = oldest(osmBase, f.osm_base);
-    for (const c of f.cameras) cameras.push({ ...c, state: st });
+    for (const c of f.cameras) {
+      const brand = brandName(c.brand);
+      cameras.push({ ...c, ...(brand ? { brand } : {}), state: st });
+    }
   }
   return {
     region: states.map((st) => files[st].region).join(","),
