@@ -4237,13 +4237,14 @@ test.describe("p14 live-prod audit · proximity tiers and camera direction", () 
     const shown = (await line.count()) === 1;
     const text = shown ? (await line.innerText()).replace(/\s+/g, " ") : "";
     const screenshot = await shot(page, "114-weather-line");
-    const shape = /^K[A-Z]{3} (CLR|[\d,]+ (FEW|SCT|BKN|OVC|VV))( · [^·]+)*( · \d{1,2}:\d{2}( ?[AP]M)?)$/.test(text);
-    const pass = r?.status() === 200 && api.status() === 200 && shown && shape && !/!/.test(text);
+    const shape = /^K[A-Z]{3} (CLR|[\d,]+ (FEW|SCT|BKN|OVC|VV)|(BKN|OVC|VV) \/\/\/)( · [^·]+)*( · \d{1,2}:\d{2}( ?[AP]M)?)$/.test(text);
+    const station = api.status() === 200 ? ((await api.json()) as { station?: string }).station ?? "" : "";
+    const pass = r?.status() === 200 && api.status() === 200 && shown && shape && !/!/.test(text) && text.startsWith(station);
     record({
       claim: "home shows the field weather line from /api/weather",
       category: pass ? "working_as_designed" : api.status() === 204 ? "indeterminate" : "unshipped",
       pass,
-      evidence: `status=${r?.status()} api=${api.status()} shown=${shown} text=${JSON.stringify(text.slice(0, 120))}`,
+      evidence: `status=${r?.status()} api=${api.status()} station=${station} shown=${shown} text=${JSON.stringify(text.slice(0, 120))}`,
       screenshot,
     });
     if (api.status() !== 204) expect(pass).toBe(true);

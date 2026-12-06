@@ -2,14 +2,17 @@
 // Puget Sound fields from aviationweather.gov (NOAA, public, no key) and
 // folds them with lib/weather-core.ts. The raw text is cached 10 min with
 // unstable_cache (the home page is force-dynamic, so the fetch cache alone
-// would not hold); a failed fetch throws, is not cached, and the line
-// hides itself.
+// would not hold); a failed fetch throws, is not cached, the line hides
+// itself, and this instance leaves the source alone for a minute.
 
 import { unstable_cache } from "next/cache";
 import { WEATHER_STATIONS, parseMetar, pickStation, weatherLine, type Metar } from "./weather-core";
 
 const SOURCE = "https://aviationweather.gov/api/data/metar";
-const TIMEOUT_MS = 1_500;
+const TIMEOUT_MS = 2_000;
+/** After a failed fetch this instance skips the source for a minute, so an outage costs a render nothing. */
+const FAIL_BACKOFF_MS = 60_000;
+let failedUntil = 0;
 
 export type WeatherRead = {
   line: string;
@@ -34,6 +37,7 @@ async function fetchRaw(): Promise<string> {
 const cachedRaw = unstable_cache(fetchRaw, ["weather-metar-v1"], { revalidate: 600 });
 
 export async function getWeatherLine(nowMs = Date.now()): Promise<WeatherRead | null> {
+  if (Date.now() < failedUntil) return null;
   try {
     const reports = (await cachedRaw())
       .split("\n")
@@ -43,6 +47,7 @@ export async function getWeatherLine(nowMs = Date.now()): Promise<WeatherRead | 
     if (!m) return null;
     return { line: weatherLine(m), station: m.station, obs_ms: m.obsMs, source: "aviationweather.gov" };
   } catch {
+    failedUntil = Date.now() + FAIL_BACKOFF_MS;
     return null;
   }
 }

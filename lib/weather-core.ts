@@ -11,7 +11,10 @@ export type Metar = {
   station: string;
   /** Observation time, unix ms. */
   obsMs: number;
-  /** Lowest broken, overcast or obscured layer, ft above ground; null when none. */
+  /**
+   * Lowest broken, overcast or obscured layer, ft above ground; null when
+   * none. 0 when the station reports the layer without a height (VV///).
+   */
   ceilingFt: number | null;
   /** Cover code of that layer: BKN, OVC or VV. */
   ceilingCover: "BKN" | "OVC" | "VV" | null;
@@ -92,10 +95,14 @@ export function parseMetar(raw: string, refMs: number): Metar | null {
       continue;
     }
 
-    const cloud = /^(FEW|SCT|BKN|OVC|VV)(\d{3})/.exec(t);
+    const cloud = /^(FEW|SCT|BKN|OVC|VV)(\d{3}|\/{3})/.exec(t);
     if (cloud) {
       const cover = cloud[1]!;
-      const ft = Number(cloud[2]) * 100;
+      // "///": the station saw the layer but not its height. Count it as
+      // on the ground for a ceiling; skip it as a scattered layer.
+      const unknown = cloud[2] === "///";
+      const ft = unknown ? 0 : Number(cloud[2]) * 100;
+      if (unknown && (cover === "FEW" || cover === "SCT")) continue;
       if ((cover === "BKN" || cover === "OVC" || cover === "VV") && (out.ceilingFt === null || ft < out.ceilingFt)) {
         out.ceilingFt = ft;
         out.ceilingCover = cover;
@@ -125,19 +132,29 @@ function obsTimeMs(day: number, hour: number, minute: number, refMs: number): nu
 }
 
 /**
- * The station worth the line: the lowest ceiling, then the lowest
- * visibility, then the strongest wind or gust, then WEATHER_STATIONS order.
- * Reports older than WEATHER_MAX_AGE_MS are skipped. Null when none is left.
+ * The station worth the line: the lowest ceiling (up to 5,000 ft), then the
+ * lowest visibility, then the strongest wind or gust, then WEATHER_STATIONS
+ * order. Only each station's newest report counts; reports older than
+ * WEATHER_MAX_AGE_MS are skipped. Null when none is left.
  */
 export function pickStation(reports: ReadonlyArray<Metar>, nowMs: number): Metar | null {
   const order = (s: string) => {
     const i = (WEATHER_STATIONS as readonly string[]).indexOf(s);
     return i < 0 ? WEATHER_STATIONS.length : i;
   };
-  const fresh = reports.filter((m) => nowMs - m.obsMs <= WEATHER_MAX_AGE_MS && m.obsMs - nowMs < 15 * 60_000);
+  // Newest report per station only.
+  const newest = new Map<string, Metar>();
+  for (const m of reports) {
+    if (nowMs - m.obsMs > WEATHER_MAX_AGE_MS || m.obsMs - nowMs >= 15 * 60_000) continue;
+    const seen = newest.get(m.station);
+    if (!seen || m.obsMs > seen.obsMs) newest.set(m.station, m);
+  }
+  const fresh = [...newest.values()];
+  // A high deck is no reason for a quiet sky: rank ceilings above 5,000 ft as none.
+  const rankCeiling = (m: Metar) => (m.ceilingFt !== null && m.ceilingFt <= 5_000 ? m.ceilingFt : Infinity);
   fresh.sort(
     (a, b) =>
-      (a.ceilingFt ?? Infinity) - (b.ceilingFt ?? Infinity) ||
+      rankCeiling(a) - rankCeiling(b) ||
       (a.visSm ?? Infinity) - (b.visSm ?? Infinity) ||
       Math.max(b.windKt ?? 0, b.gustKt ?? 0) - Math.max(a.windKt ?? 0, a.gustKt ?? 0) ||
       order(a.station) - order(b.station),
@@ -153,7 +170,9 @@ export function pickStation(reports: ReadonlyArray<Metar>, nowMs: number): Metar
 export function weatherLine(m: Metar): string {
   const parts: string[] = [];
   parts.push(
-    m.ceilingFt !== null
+    m.ceilingFt === 0 && m.ceilingCover
+      ? `${m.station} ${m.ceilingCover} ///`
+      : m.ceilingFt !== null
       ? `${m.station} ${m.ceilingFt.toLocaleString("en-US")} ${m.ceilingCover}`
       : `${m.station} ${m.lowestLayer ?? "CLR"}`,
   );

@@ -72,3 +72,20 @@ test("pickStation: lowest ceiling wins, stale reports drop, ties by station orde
   assert.equal(pickStation(clear, REF)!.station, "KPAE"); // stronger wind
   assert.equal(pickStation(raw, REF + WEATHER_MAX_AGE_MS + 3_600_000), null);
 });
+
+test("a layer with no height (VV///) is a ceiling on the ground, never CLR", () => {
+  const m = parseMetar("METAR KOLM 060507Z AUTO 00000KT 1/2SM FG VV/// 04/04 A3027", REF)!;
+  assert.equal(m.ceilingFt, 0);
+  assert.equal(weatherLine(m), "KOLM VV /// · 1/2SM FG · WIND CALM");
+  const clear = parseMetar("METAR KPAE 060453Z 10006KT 10SM CLR 06/04 A3028", REF)!;
+  assert.equal(pickStation([clear, m], REF)!.station, "KOLM");
+});
+
+test("pickStation: only the newest report per station counts; a high deck ranks as none", () => {
+  const old = parseMetar("METAR KBFI 060353Z 00000KT 2SM BR OVC004 06/05 A3029", REF)!;
+  const fresh = parseMetar("METAR KBFI 060453Z 00000KT 10SM CLR 06/05 A3029", REF)!;
+  const high = parseMetar("METAR KPAE 060453Z 00000KT 1/4SM FG BKN250 06/04 A3028", REF)!;
+  const fog = parseMetar("METAR KTIW 060453Z 00000KT 1/2SM FG 06/06 A3027", REF)!;
+  assert.equal(pickStation([old, fresh], REF)!.visSm, 10);
+  assert.equal(pickStation([high, fog], REF)!.station, "KPAE");
+});
