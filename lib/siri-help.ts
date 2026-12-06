@@ -4,12 +4,17 @@
 
 export const SIRI_HELP_PATH = "/help/siri";
 
+/** Helmet-on brief: status, circling, weather (B58). */
+export const SPOKEN_BRIEF_URL = "https://smokysignal.app/api/brief.say";
+
 /** What the Shortcut fetches. Speaks one sentence (lib/beacon.ts formatBeaconSpeech). */
 export const SPOKEN_STATUS_URL = "https://smokysignal.app/api/status.say";
 
 export const SIRI_HELP_ANCHORS = {
   build: "build-the-shortcut",
   region: "only-your-region",
+  road: "only-your-road",
+  coms: "when-your-coms-connect",
   android: "android-and-google-assistant",
 } as const;
 
