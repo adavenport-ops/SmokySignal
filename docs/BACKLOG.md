@@ -78,14 +78,13 @@ about current code were checked against main at f2e2f44. -->
 - **Acceptance:** with CAMERAS ON, the speed and red-light camera list is kept on the phone, stamped with its OSM fetch date, and callouts keep working offline; the cache is replaced when the dataset date changes; aircraft JSON is never cached; tested with the network off in dev.
 - **Blog line:** Lose signal on a mountain road and the camera callouts keep working, while the sky is called unknown, not clear.
 
-### B60 · Announced emphasis patrols
-- **Route:** `/weekend`
-- **Why:** WSP and the Traffic Safety Commission announce emphasis patrols ahead of time, with dates, roads and sometimes the aviation unit, including a statewide motorcycle safety emphasis each July. It is public, sourced and aimed at riders, and nothing on the site shows it. (CC)
-- **Size:** M
-- **One weekly run:** yes (slice 1: the data file and display; the fetch comes after)
-- **Files:** a new `data/announced-patrols.json`, a new `lib/announced-patrols.ts`, `lib/weekend-outlook.ts`, `app/(tabs)/weekend/page.tsx`, home hero area
-- **Acceptance:** each entry has agency, title, start and end dates, roads or counties, aircraft named yes or no, and the source URL; /weekend and home show any entry live in the next 7 days with its source; expired entries drop off; a check script validates the file; later slice: a helm job reads the WSP and WTSC press feeds (the container proxy blocks both) and drafts entries for a person to approve.
-- **Blog line:** When WSP announces an emphasis patrol, it shows on the weekend page with the dates and the release it came from.
+### B60b · Draft announced patrols from WSP and WTSC releases
+- **Route:** none (helm job)
+- **Why:** B60 shows announced emphasis patrols, but entries are added by hand. The press pages are proxy-blocked from the cloud container; helm reaches them.
+- **Size:** S
+- **One weekly run:** yes
+- **Files:** a new `scripts/patrols-draft.ts`, `data/announced-patrols.json`, a helm launchd job
+- **Acceptance:** a weekly helm job reads the WSP and WTSC news pages, drafts entries with the release URL into a PR for a person to approve; never merges on its own; `npm run patrols:check` passes on the draft.
 
 ### B61 · Helmet audio check and tones-only mode
 - **Route:** `/settings`
@@ -340,6 +339,7 @@ One line each; expand into a full item before building. AG = Antigravity, CC = C
 ## Shipped
 
 <!-- The weekly job prepends one line per shipped item: - YYYY-MM-DD · B0x · Title · #PR -->
+- 2026-12-06 · B60 · Announced emphasis patrols on /weekend and home (slice 1: data file and display) · #269
 - 2026-12-06 · B58 · Helmet-on brief: per-road status, brief.say, coms automation · #268
 - 2026-12-06 · B56 · Clock-face callouts and a heading-up pointer · #266
 - 2026-12-06 · B59 · All-clear push when the last bird lands · #265
