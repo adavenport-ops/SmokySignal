@@ -4,6 +4,7 @@
 // no auth, no DB, just a cookie.
 
 import { cookies } from "next/headers";
+import { HOME_STATE_COOKIE, parseHomeState, type StateCode } from "@/lib/states";
 import {
   PALETTE_COOKIE,
   parsePaletteCookie,
@@ -19,6 +20,17 @@ export const DEFAULT_TIME_FORMAT: TimeFormat = "24";
 export function getTimeFormatPref(): TimeFormat {
   const v = cookies().get(TIME_FORMAT_COOKIE)?.value;
   return v === "12" ? "12" : DEFAULT_TIME_FORMAT;
+}
+
+// Home state (lib/states.ts, B34a). Washington is the default and the
+// only populated state, so today this changes nothing a rider can see;
+// B34c reads it to scope the app to the rider's state. Same cookie
+// pattern as the time format.
+export { HOME_STATE_COOKIE } from "@/lib/states";
+
+/** The rider's home state. Server Components only. */
+export function getHomeStatePref(): StateCode {
+  return parseHomeState(cookies().get(HOME_STATE_COOKIE)?.value);
 }
 
 export function isHour12(pref: TimeFormat): boolean {

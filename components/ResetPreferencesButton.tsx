@@ -3,7 +3,7 @@
 // Wipes every rider-side preference back to defaults — both the
 // localStorage keys (region, voice, proximity, zones, hot-zone
 // filter, install-prompt dismiss flags, distance-rings visibility)
-// and the server-readable cookies (time format, contrast). Confirms
+// and the server-readable cookies (time format, contrast, palette, home state). Confirms
 // before firing because the wipe is irreversible.
 //
 // Server cookie clear runs via the imported server action; the

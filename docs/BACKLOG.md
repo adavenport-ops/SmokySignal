@@ -55,12 +55,6 @@ current month into full items here and ranks them.
 - **Acceptance:** a script compares session counts from archive-complete days against the live-only period; gap and ground thresholds tuned so a fuel stop is two flights and a receiver gap is one; before and after counts in the PR.
 - **Blog line:** Flight counts are more honest now: a receiver gap no longer turns one flight into three.
 
-### B34a · Home state picker
-- **Size:** S
-- **One weekly run:** yes
-- **Acceptance:** a home-state choice (cookie, like the time-format pref) with Washington as default and the only populated option; region config table (code, name, centre, bounds, feeds) in one file; no behaviour change for existing riders; tests.
-- **Blog line:** You can tell the app your home state now. Washington is the only one lit, for now.
-
 ### B34b · Feeds per region
 - **Size:** M
 - **One weekly run:** yes
@@ -282,6 +276,7 @@ current month into full items here and ranks them.
 ## Shipped
 
 <!-- The weekly job prepends one line per shipped item: - YYYY-MM-DD · B0x · Title · #PR -->
+- 2026-12-05 · B34a · Home state picker: Washington is the default and the only state lit · #232
 - 2026-12-05 · B44 · Monthly data report: draft generator for who flew, how much and where · #231
 - 2026-12-05 · B41 · Drone programs on agency pages, sourced, Atlas of Surveillance attributed · #227
 - 2026-12-05 · B42 · Agency pages: fleet, monthly activity, where it flies, speed status with source · #226

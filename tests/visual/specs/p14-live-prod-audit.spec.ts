@@ -4081,3 +4081,25 @@ test.describe("p14 live-prod audit · fixed cameras", () => {
     expect(pass).toBe(true);
   });
 });
+
+test.describe("p14 live-prod audit · home state", () => {
+  test("106. /settings: home state card with Washington selected and the other states not lit (B34a)", async ({ page }) => {
+    const r = await page.goto("/settings", { waitUntil: "load" });
+    const card = page.locator('[data-testid="home-state-setting"]');
+    const current = await card.getAttribute("data-current").catch(() => null);
+    const wa = await card.locator('[data-state="WA"]').getAttribute("aria-pressed").catch(() => null);
+    const co = await card.locator('[data-state="CO"]').isDisabled().catch(() => false);
+    const text = (await card.innerText().catch(() => "")).trim();
+    const screenshot = await shot(page, "106-home-state");
+    const pass = r?.status() === 200 && current === "WA" && wa === "true" && co && /Not lit yet/.test(text);
+    record({
+      claim: "home state picker defaults to Washington; unpopulated states cannot be picked",
+      category: pass ? "working_as_designed" : "unshipped",
+      pass,
+      evidence: `status=${r?.status()} current=${current} wa=${wa} co_disabled=${co}`,
+      screenshot,
+    });
+    expect(pass).toBe(true);
+  });
+});
+

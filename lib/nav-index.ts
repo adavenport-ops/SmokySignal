@@ -139,6 +139,14 @@ export const SETTING_ENTRIES: ReadonlyArray<SearchEntry> = [
     keywords: ["time format", "24-hour", "12-hour", "clock", "am pm", "military time"],
   },
   {
+    id: "setting:home-state",
+    kind: "setting",
+    title: "Home state",
+    subtitle: "Washington today; more states are coming",
+    href: DISPLAY_ANCHOR,
+    keywords: ["home state", "state", "washington", "colorado", "ohio", "missouri", "minnesota", "florida", "other states"],
+  },
+  {
     id: "setting:region",
     kind: "setting",
     title: "Default region",
