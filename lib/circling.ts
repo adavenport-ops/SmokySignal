@@ -67,6 +67,8 @@ export type CirclingItem = {
   sentence: string;
   /** Open WSDOT alert within 1 nm of the pattern centre (B67). Says near, never because. */
   nearAlert?: string;
+  /** "Usually works I-5 for 18 min, over 6 orbits." From rollups (B63b). */
+  usualHere?: string;
 };
 
 type EntryLike = Pick<

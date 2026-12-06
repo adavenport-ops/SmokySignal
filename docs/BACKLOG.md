@@ -87,14 +87,6 @@ about current code were checked against main at f2e2f44. -->
 - **Blog line:** When a Smokey starts taxiing, the home screen says so before it is in the air.
 - **Status (2026-12-06, CC):** Parked. The risk check came back poor: in public `/api/history` for 2026-11-22..12-05, 102 flights, only 5 start at null/0 ft and 35 start under 500 ft. The community feeders rarely hear a Smokey on the ramp at its base, so the note would almost never fire. Revisit if the home receiver or a feeder near KOLM starts seeing ground rows.
 
-### B63b · Usual orbit length on circling pages
-- **Why:** The first slice of B63 shipped (time aloft that survives a cold start, usual flight length, heading-home line). A circling page can also say how long that bird usually works that road, so "circling 14 min" has a yardstick. (AG, CC)
-- **Size:** S
-- **One weekly run:** yes
-- **Files:** `lib/circling.ts`, `lib/rollup-read.ts`, `app/(tabs)/circling/page.tsx`
-- **Acceptance:** a circling entry over a known corridor adds "usually N min here" from the median corridor orbit time in rollups (90 days, 3 or more orbits), else nothing.
-- **Blog line:** Circling pages now say how long the bird usually works that road.
-
 ### B34c · Region-scoped history, hot zones, forecast and alerts
 - **Size:** M
 - **One weekly run:** yes

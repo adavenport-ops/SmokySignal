@@ -12,6 +12,7 @@ import type { TailMeta } from "./rollup-sessions";
 import { summarizeWrap, type WrapSummary } from "./wrap";
 import { getDataSince } from "./data-since";
 import { USUAL_DAYS, usualFlights, type UsualFlights } from "./usual-flight";
+import { usualOrbits, type UsualOrbits } from "./usual-orbit";
 
 const CACHE_SECONDS = 600;
 /** Rollup days read for the ledger. Five years of daily docs. */
@@ -58,5 +59,16 @@ export const loadUsualFlights = unstable_cache(
     return usualFlights(docs);
   },
   ["usual-flights-v1"],
+  { revalidate: 3600 },
+);
+
+/** Median orbit stint per road, per tail and fleet-wide, last 90 days (B63b). */
+export const loadUsualOrbits = unstable_cache(
+  async (): Promise<UsualOrbits> => {
+    const index = await getRollupIndex();
+    const docs = await getRollups(index.slice(-USUAL_DAYS));
+    return usualOrbits(docs);
+  },
+  ["usual-orbits-v1"],
   { revalidate: 3600 },
 );
