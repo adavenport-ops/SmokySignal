@@ -190,6 +190,21 @@ export async function getCurrentSubscriptionId(): Promise<string | null> {
   }
 }
 
+/**
+ * The prefs the server holds for this browser's subscription, or null.
+ * The id is derived from the endpoint, so only this browser can ask.
+ */
+export async function fetchPushPrefs(id: string): Promise<AlertPrefs | null> {
+  try {
+    const r = await fetch(`/api/push/prefs?id=${encodeURIComponent(id)}`, { cache: "no-store" });
+    if (!r.ok) return null;
+    const j = (await r.json()) as { prefs?: AlertPrefs };
+    return j.prefs ?? null;
+  } catch {
+    return null;
+  }
+}
+
 export async function updatePushPrefs(
   id: string,
   prefs: Partial<AlertPrefs>,

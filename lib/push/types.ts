@@ -59,6 +59,8 @@ export type AlertPrefs = {
   quiet_end_h: number;
   /** IANA TZ name; rider browser supplies it via Intl.DateTimeFormat. */
   tz: string;
+  /** Opt-in Friday 18:00 PT weekend outlook push (B55). Off unless true. */
+  weekend?: boolean;
 };
 
 export const DEFAULT_PREFS: AlertPrefs = {

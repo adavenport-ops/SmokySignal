@@ -46,6 +46,11 @@ export type AnnouncePayload = {
 };
 
 export type ParsedRequest = AnnouncementInput & {
+  /**
+   * Narrow who receives it (e.g. the opt-in weekend push). Absent means
+   * every rider with alerts on. Never set from an HTTP body.
+   */
+  audience?: (s: StoredSubscription) => boolean;
   dry_run: boolean;
   resume: boolean;
   ignore_quiet_hours: boolean;
@@ -239,7 +244,7 @@ export async function runAnnouncement(
   let payload = buildPayload(req);
 
   if (req.dry_run) {
-    const subs = await deps.push.listSubscriptions();
+    const subs = (await deps.push.listSubscriptions()).filter(req.audience ?? (() => true));
     const delivered = new Set(existing ? await redis.smembers(sentKey) : []);
     const pending = subs.filter((s) => !delivered.has(s.id));
     const { eligible, quiet } = quietSplit(pending, req.ignore_quiet_hours, new Date(deps.now()));
@@ -285,7 +290,7 @@ export async function runAnnouncement(
     }
   }
 
-  const subs = await deps.push.listSubscriptions();
+  const subs = (await deps.push.listSubscriptions()).filter(req.audience ?? (() => true));
   const delivered = new Set(await redis.smembers(sentKey));
   const pending = subs.filter((s) => !delivered.has(s.id));
   const { eligible, quiet } = quietSplit(pending, req.ignore_quiet_hours, new Date(deps.now()));
