@@ -11,10 +11,19 @@ import { SS_TOKENS } from "@/lib/tokens";
 import { loadWrap } from "@/lib/rollup-read";
 import { missionLabel } from "@/lib/role-display";
 import { formatTs, fmtDurationHuman } from "@/lib/time";
-import { getTimeFormatPref, isHour12 } from "@/lib/user-prefs";
-import { isWrapYear, type WrapMonth, type WrapSummary } from "@/lib/wrap";
+import { Hour } from "@/components/Ts";
+import { FIRST_WRAP_YEAR, currentWrapYear, isWrapYear, type WrapMonth, type WrapSummary } from "@/lib/wrap";
 
-export const dynamic = "force-dynamic";
+// ISR, re-rendered at most every 10 minutes like loadWrap
+// (lib/rollup-read.ts), an unstable_cache read. The busiest hour renders in
+// both clocks (components/Ts.tsx), so no cookie is read.
+export const revalidate = 600;
+
+export function generateStaticParams() {
+  const years: { year: string }[] = [];
+  for (let y = FIRST_WRAP_YEAR; y <= currentWrapYear(Date.now()); y++) years.push({ year: String(y) });
+  return years;
+}
 
 type Props = { params: { year: string } };
 
@@ -46,7 +55,6 @@ function hours(s: number): string {
 export default async function WrapPage({ params }: Props) {
   const year = parseYear(params.year);
   if (!year) notFound();
-  const hour12 = isHour12(getTimeFormatPref());
   let w: WrapSummary | null = null;
   try {
     w = await loadWrap(year);
@@ -101,7 +109,7 @@ export default async function WrapPage({ params }: Props) {
           </p>
         </section>
       ) : (
-        <WrapBody w={w} hour12={hour12} />
+        <WrapBody w={w} />
       )}
 
       <p style={{ fontSize: 12, lineHeight: 1.55, color: SS_TOKENS.fg2, margin: 0 }}>
@@ -120,7 +128,7 @@ export default async function WrapPage({ params }: Props) {
   );
 }
 
-function WrapBody({ w, hour12 }: { w: WrapSummary; hour12: boolean }) {
+function WrapBody({ w }: { w: WrapSummary }) {
   const maxMonth = Math.max(1, ...w.months.map((m) => m.airborne_s));
   return (
     <>
@@ -139,7 +147,7 @@ function WrapBody({ w, hour12 }: { w: WrapSummary; hour12: boolean }) {
         />
         <Tile
           label="Busiest hour"
-          value={w.busiest_hour ? fmtHour(w.busiest_hour.hour, hour12) : "—"}
+          value={w.busiest_hour ? <Hour h={w.busiest_hour.hour} /> : "—"}
           sub={w.busiest_hour ? `${fmtStation(w.busiest_hour.minutes * 60)} aloft, PT` : "no flights logged"}
         />
         <Tile
@@ -226,7 +234,7 @@ function monthSub(m: WrapMonth): string {
   return `${perDay} h a day over ${m.days} day${m.days === 1 ? "" : "s"}${m.partial ? " (partial)" : ""} · ${m.sorties} flight${m.sorties === 1 ? "" : "s"}`;
 }
 
-function Tile({ label, value, sub }: { label: string; value: string; sub: string }) {
+function Tile({ label, value, sub }: { label: string; value: React.ReactNode; sub: React.ReactNode }) {
   return (
     <div
       style={{
@@ -272,14 +280,6 @@ function Th({ children, align }: { children: React.ReactNode; align: "left" | "r
       {children}
     </th>
   );
-}
-
-function fmtHour(h: number, hour12: boolean): string {
-  if (!hour12) return `${String(h).padStart(2, "0")}:00`;
-  if (h === 0) return "12 AM";
-  if (h < 12) return `${h} AM`;
-  if (h === 12) return "12 PM";
-  return `${h - 12} PM`;
 }
 
 /** "47 min" under two hours, "13.4 h" above. */

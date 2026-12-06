@@ -1,10 +1,12 @@
 // Server component — renders the 24h/12h toggle as a plain form. The
-// server action sets a cookie and revalidates so every rendered time
-// across the app picks up the new format on the next paint.
+// server action sets a cookie; TimeFormatSync flips html[data-hour12] so
+// times on this page switch at once, and the root layout's pre-paint
+// script applies it on every later page load.
 
 import { SS_TOKENS } from "@/lib/tokens";
 import { type TimeFormat } from "@/lib/user-prefs";
 import { setTimeFormatAction } from "@/app/(tabs)/settings/alerts/actions";
+import { TimeFormatSync } from "@/components/TimeFormatSync";
 
 export function TimeFormatSetting({ current }: { current: TimeFormat }) {
   return (
@@ -52,6 +54,7 @@ export function TimeFormatSetting({ current }: { current: TimeFormat }) {
         <FormatChoice value="24" current={current} label="24-hour" sample="15:42 PT" />
         <FormatChoice value="12" current={current} label="12-hour" sample="3:42 PM PT" />
       </form>
+      <TimeFormatSync format={current} />
     </section>
   );
 }

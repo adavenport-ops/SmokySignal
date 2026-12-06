@@ -3,12 +3,12 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { SS_TOKENS } from "@/lib/tokens";
 import { getHistoryDigest } from "@/lib/history-digest";
-import { getRegistry } from "@/lib/registry";
-import { peekSnapshot } from "@/lib/snapshot";
-import { getTimeFormatPref, isHour12 } from "@/lib/user-prefs";
+import { getRegistryCached } from "@/lib/registry";
 import { formatTs } from "@/lib/time";
+import { Ts } from "@/components/Ts";
 import { formatMilesOff } from "@/lib/units";
 import {
+  TOWNS,
   TOWN_RADIUS_MI,
   nearbyCorridors,
   nearbyTowns,
@@ -31,12 +31,17 @@ import { JsonLd } from "@/components/JsonLd";
 import { breadcrumbJsonLd, townPlaceJsonLd } from "@/lib/seo/jsonld";
 import { pageMeta } from "@/lib/seo/site";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
-import type { Snapshot } from "@/lib/types";
 
-// Cookies (time-format pref) make the route dynamic; the 30-day digest
-// behind it is cached for 5 minutes (lib/history-digest.ts), the same
-// read the road pages use.
-export const dynamic = "force-dynamic";
+// ISR: every town is built ahead and re-rendered at most every 5 minutes,
+// the same window as the 30-day digest behind it (lib/history-digest.ts).
+// Times render in both clocks (components/Ts.tsx), so no cookie is read.
+// The live "anything up" card renders its loading state here and fills in
+// from the client poll: a cached page must never show a stale all-clear.
+export const revalidate = 300;
+
+export function generateStaticParams() {
+  return TOWNS.map((t) => ({ town: t.slug }));
+}
 
 type Props = { params: { town: string } };
 
@@ -131,7 +136,7 @@ function Roads({ s, name }: { s: TownSummary; name: string }) {
   );
 }
 
-function Recent({ s, hour12 }: { s: TownSummary; hour12: boolean }) {
+function Recent({ s }: { s: TownSummary }) {
   return (
     <section className={styles.card} data-testid="town-recent">
       <h2 className={`ss-eyebrow ${styles.sectionTitle}`}>Recent passes</h2>
@@ -147,7 +152,7 @@ function Recent({ s, hour12 }: { s: TownSummary; hour12: boolean }) {
                   <RowBadge pass={p} />
                 </span>
                 <span className="ss-mono" style={{ fontSize: 12, color: SS_TOKENS.fg1 }}>
-                  {formatTs(p.startTs, "datetime", { hour12 })} · {fmtMinutes(p.minutes)} · {formatMilesOff(p.closestNm)}
+                  <Ts ts={p.startTs} style="datetime" /> · {fmtMinutes(p.minutes)} · {formatMilesOff(p.closestNm)}
                   {p.road ? ` · ${p.road}` : ""}
                   {p.pattern ? " · pattern" : ""}
                   {p.flight ? " · flight →" : ""}
@@ -161,7 +166,7 @@ function Recent({ s, hour12 }: { s: TownSummary; hour12: boolean }) {
                     href={p.flight.href}
                     prefetch={false}
                     style={{ display: "flex", flexDirection: "column", gap: 4, color: "inherit", textDecoration: "none", minHeight: 44 }}
-                    aria-label={`${p.name}, ${formatTs(p.startTs, "datetime", { hour12 })}: open the flight`}
+                    aria-label={`${p.name}, ${formatTs(p.startTs, "datetime")}: open the flight`}
                   >
                     {body}
                   </Link>
@@ -180,11 +185,9 @@ function Recent({ s, hour12 }: { s: TownSummary; hour12: boolean }) {
 export default async function TownPage({ params }: Props) {
   const t = townBySlug(params.town);
   if (!t) notFound();
-  const hour12 = isHour12(getTimeFormatPref());
-  const [digest, registry, snap] = await Promise.all([
+  const [digest, registry] = await Promise.all([
     getHistoryDigest(),
-    getRegistry().catch(() => []),
-    peekSnapshot().catch(() => null as Snapshot | null),
+    getRegistryCached().catch(() => []),
   ]);
   const s = digest.towns?.[t.slug] ?? emptyTownSummary(t);
   const fleetByOperator = new Map<string, number>();
@@ -236,7 +239,7 @@ export default async function TownPage({ params }: Props) {
         <CoverageNote area={coverageArea} />
       </section>
 
-      <TownLive name={t.name} lat={t.lat} lon={t.lon} initial={snap} hour12={hour12} />
+      <TownLive name={t.name} lat={t.lat} lon={t.lon} />
 
       <section className={styles.card} data-testid="town-seen-cta" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <h2 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: SS_TOKENS.fg0 }}>Was that the plane I saw?</h2>
@@ -305,7 +308,7 @@ export default async function TownPage({ params }: Props) {
 
           <HourHistogram hours={s.hourMinutes} subject={`near ${t.name}`} testId="town-hours" />
           <WeekdayStrip s={s} />
-          <Recent s={s} hour12={hour12} />
+          <Recent s={s} />
         </div>
 
         <aside className={styles.col} aria-label={`${t.name} breakdown`}>
