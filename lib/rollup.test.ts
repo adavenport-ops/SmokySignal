@@ -93,13 +93,14 @@ test("buildRollupDoc: per-tail counts, airborne seconds, max alt, takeoff stamps
   assert.equal(t.max_alt_ft, 2500);
   assert.equal(t.first_takeoff_ts, a1);
   assert.equal(t.last_takeoff_ts, a2);
-  // Summary fields only, never points.
+  // Summary fields plus the two end samples the stitch needs (B29), never the track.
   assert.deepEqual(Object.keys(t.sessions[0]!).sort(), [
     "arr",
     "corridors",
     "dep",
     "duration_s",
     "end_ts",
+    "ends",
     "max_alt_ft",
     "orbit_s",
     "start_ts",

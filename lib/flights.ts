@@ -12,13 +12,14 @@ import { getRegistry } from "./registry";
 import { cacheGet, cacheSet } from "./cache";
 import { flightsRecentCacheKey } from "./storage-keys";
 import type { FleetEntry } from "./types";
+import { SESSION_GAP_MS, staysOneFlight } from "./flight-gap";
+
+export { SESSION_GAP_MS };
 
 const CACHE_KEY = flightsRecentCacheKey();
 const CACHE_TTL_SECONDS = 30;
 
 const LOOKBACK_DAYS = 7;
-// Two samples more than 5 minutes apart belong to different flights.
-export const SESSION_GAP_MS = 5 * 60 * 1000;
 // Filter out sessions with fewer than this many samples (noise / scratches).
 const MIN_SAMPLES = 3;
 
@@ -44,8 +45,10 @@ function utcDateKey(d: Date): string {
 
 /**
  * Walk a day's chronological samples and emit one FlightSession per
- * uninterrupted run (gap > 5 min splits sessions). Sessions shorter than
- * MIN_SAMPLES samples are dropped as noise.
+ * flight. A gap over 5 min splits the flight unless it looks like a
+ * receiver gap (lib/flight-gap.ts staysOneFlight: up to 30 min, aircraft
+ * still up or still moving). Sessions shorter than MIN_SAMPLES samples are
+ * dropped as noise.
  */
 export function sessionsFromDay(
   entry: FleetEntry,
@@ -87,7 +90,7 @@ export function sessionsFromDay(
     }
     const prev = session[session.length - 1]!;
     const gapMs = (p.ts - prev.ts) * 1000;
-    if (gapMs > SESSION_GAP_MS) {
+    if (!staysOneFlight(prev, p, gapMs)) {
       flush();
       session = [p];
     } else {
