@@ -103,6 +103,9 @@ export default async function PlanePage({ params, searchParams }: Props) {
   const live = snap.aircraft.find((a) => a.tail === tail);
   const up = Boolean(live?.airborne);
   const updatedSec = Math.max(0, Math.floor((Date.now() - snap.fetched_at) / 1000));
+  // Both feeds down: the snapshot is the last good read (or a placeholder),
+  // so the pill must not call this tail airborne or grounded.
+  const feedQuiet = snap.degraded === true;
   const hour12 = isHour12(getTimeFormatPref());
   const dossier = getDossierView(entry, lb);
 
@@ -207,9 +210,11 @@ export default async function PlanePage({ params, searchParams }: Props) {
         )}
         <div style={{ marginTop: 12, display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
           <StatusPill
-            kind={up && isAlertMission(entry.role) ? "alert" : "clear"}
+            kind={feedQuiet ? "feed_down" : up && isAlertMission(entry.role) ? "alert" : "clear"}
             label={
-              up
+              feedQuiet
+                ? "FEED QUIET"
+                : up
                 ? isAlertMission(entry.role)
                   ? "AIRBORNE · WATCHING"
                   : "AIRBORNE"
@@ -218,7 +223,11 @@ export default async function PlanePage({ params, searchParams }: Props) {
                   : "GROUNDED"
             }
             sub={
-              up
+              feedQuiet
+                ? snap.source !== "none"
+                  ? `Last good read ${fmtAgoTs(snap.fetched_at)}`
+                  : "No good read from either feed yet"
+                : up
                 ? fmtAloft(live?.time_aloft_min)
                 : live?.away && !live.away.on_ground
                   ? `Flying outside our Washington coverage${typeof live.away.altitude_ft === "number" ? ` at ${live.away.altitude_ft.toLocaleString("en-US")} ft` : ""}`
@@ -230,7 +239,9 @@ export default async function PlanePage({ params, searchParams }: Props) {
             }
             big
             tooltip={
-              up
+              feedQuiet
+                ? "Both feeds are quiet, so this tail's state right now is unknown."
+                : up
                 ? "Live state from latest ADS-B observation."
                 : "Some helicopters fly with intermittent transponder coverage; 'last contact' (most recent ADS-B trace) isn't always 'last flew' (most recent completed flight session)."
             }
@@ -322,7 +333,7 @@ export default async function PlanePage({ params, searchParams }: Props) {
         {up && live ? (
           <LiveDataBlock live={live} updatedSec={updatedSec} />
         ) : (
-          <GroundedNote live={live} />
+          <GroundedNote live={live} feedQuiet={feedQuiet} />
         )}
       </section>
 
@@ -405,7 +416,7 @@ function LiveDataBlock({
   );
 }
 
-function GroundedNote({ live }: { live: Aircraft | undefined }) {
+function GroundedNote({ live, feedQuiet = false }: { live: Aircraft | undefined; feedQuiet?: boolean }) {
   const lastSeen = live?.last_seen_min;
   return (
     <Card>
@@ -413,7 +424,9 @@ function GroundedNote({ live }: { live: Aircraft | undefined }) {
         Currently
       </div>
       <div style={{ fontSize: 14, color: SS_TOKENS.fg1 }}>
-        {lastSeen != null ? (
+        {feedQuiet ? (
+          "No live read. Both feeds are quiet, so where it is right now is unknown."
+        ) : lastSeen != null ? (
           <>
             On the ground. Last position broadcast{" "}
             <span className="ss-mono" style={{ color: SS_TOKENS.fg0 }}>

@@ -8,7 +8,7 @@ import Link from "next/link";
 import type { Map as MaplibreMap } from "maplibre-gl";
 import { useAircraft } from "@/lib/hooks/useAircraft";
 import { SS_TOKENS } from "@/lib/tokens";
-import { computeStatus } from "@/lib/status";
+import { computeStatus, feedDownStatus } from "@/lib/status";
 import { StatusPill } from "./StatusPill";
 import { SpottedButton } from "./SpottedButton";
 import { HotZoneLayer, RADAR_DATA_EXTENT_EVENT } from "./HotZoneLayer";
@@ -128,7 +128,16 @@ export function RadarShell({
     () => new Map<string, FleetEntry>(snap.aircraft.map((a) => [a.tail, a])),
     [snap.aircraft],
   );
-  const status = useMemo(() => computeStatus(snap, fleetMap), [snap, fleetMap]);
+  // A degraded snapshot (both feeds down) is neither up nor clear: the
+  // pill reads FEED QUIET, as on home and the sidebar, instead of
+  // judging stale positions.
+  const status = useMemo(
+    () =>
+      snap.degraded
+        ? feedDownStatus(snap.source !== "none" ? snap.fetched_at : null)
+        : computeStatus(snap, fleetMap),
+    [snap, fleetMap],
+  );
   // Mirror the heatmap chevron's filter so aircraft markers stay in sync —
   // tapping "Smokey only" should hide non-smokey markers as well as
   // non-smokey heat. Read once on mount and subscribe to the shared
@@ -157,7 +166,9 @@ export function RadarShell({
   const total = snap.aircraft.length;
   const pillKind = status.kind;
   const pillTooltip =
-    status.kind === "alert"
+    status.kind === "feed_down"
+      ? "Both feeds are quiet. Planes on the map are from the last good read."
+      : status.kind === "alert"
       ? `${status.alertCount} Smokey up. Only Smokey-class tails turn the status orange.`
       : status.lead
         ? `Nothing alerting. ${displayNickname(status.lead.entry.nickname) ?? status.lead.aircraft.tail} is up, classed ${missionLabel(status.lead.entry.role)}.`
