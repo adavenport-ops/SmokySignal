@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
 import { getDataSince } from "@/lib/data-since";
-import nextDynamic from "next/dynamic";
 import { fleetHex } from "@/lib/seed";
 import { getRegistry } from "@/lib/registry";
 import { getSnapshot } from "@/lib/snapshot";
@@ -21,6 +20,7 @@ import { ShareLinkButton } from "@/components/ShareLinkButton";
 import { FlightIntel } from "@/components/FlightIntel";
 import { Logbook, loadLogbook } from "@/components/Logbook";
 import { Dossier, getDossierView } from "@/components/Dossier";
+import { PerPlaneHeatLayer, PlaneHistory, PlaneTrackMap } from "@/components/PlaneMaps";
 import { Tooltip } from "@/components/Tooltip";
 import {
   confidenceBadgeStyle,
@@ -41,35 +41,6 @@ import { breadcrumbJsonLd, planePageJsonLd } from "@/lib/seo/jsonld";
 import { pageMeta } from "@/lib/seo/site";
 
 export const dynamic = "force-dynamic";
-
-const PlaneTrackMap = nextDynamic(() => import("@/components/PlaneTrackMap"), {
-  ssr: false,
-  loading: () => (
-    <div
-      style={{
-        height: 280,
-        background: SS_TOKENS.bg0,
-        borderRadius: 12,
-      }}
-    />
-  ),
-});
-
-const PerPlaneHeatLayer = nextDynamic(
-  () => import("@/components/PerPlaneHeatLayer"),
-  {
-    ssr: false,
-    loading: () => (
-      <div style={{ height: 220, background: SS_TOKENS.bg0 }} />
-    ),
-  },
-);
-
-// Flight history (period presets + custom range) on a 2D map.
-const PlaneHistory = nextDynamic(() => import("@/components/PlaneHistory"), {
-  ssr: false,
-  loading: () => <div style={{ height: 440, background: SS_TOKENS.bg0 }} />,
-});
 
 type Props = {
   params: { tail: string };
