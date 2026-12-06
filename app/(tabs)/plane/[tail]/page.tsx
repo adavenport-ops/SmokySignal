@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { getDataSince } from "@/lib/data-since";
 import { fleetHex } from "@/lib/seed";
 import { getRegistry } from "@/lib/registry";
-import { getSnapshot } from "@/lib/snapshot";
+import { getSnapshotForRender } from "@/lib/snapshot";
 import { applyMockState, parseMockState } from "@/lib/mock-state";
 import { getMostRecentFlightForTail, flightIdFromTs } from "@/lib/flights";
 import { SS_TOKENS } from "@/lib/tokens";
@@ -87,7 +87,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 export default async function PlanePage({ params, searchParams }: Props) {
   const tail = params.tail.toUpperCase();
 
-  const [fleet, real, since] = await Promise.all([getRegistry(), getSnapshot(), getDataSince()]);
+  const [fleet, real, since] = await Promise.all([getRegistry(), getSnapshotForRender(), getDataSince()]);
   const entry = fleet.find((f) => f.tail === tail);
   if (!entry) notFound();
   // Independent reads: run them together, not one after the other.

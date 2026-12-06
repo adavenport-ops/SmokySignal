@@ -7,14 +7,14 @@ import { ptDateOf } from "@/lib/data-since-core";
 import { BASE_URL } from "@/lib/config";
 import { unstable_cache } from "next/cache";
 import { SS_TOKENS, TYPE } from "@/lib/tokens";
-import { getForecastGrid } from "@/lib/predictor";
+import { getForecastGridCached } from "@/lib/forecast-grid";
 import { ForecastGridView } from "@/components/ForecastGridView";
 import { LearningPanel } from "@/components/LearningPanel";
 import { MonthGrid } from "@/components/MonthGrid";
 import { MonthSelect } from "@/components/MonthSelect";
 import { getLearningState } from "@/lib/learning";
 import { getTimeFormatPref, isHour12 } from "@/lib/user-prefs";
-import { getSnapshot } from "@/lib/snapshot";
+import { getSnapshotForRender } from "@/lib/snapshot";
 import { getRegistryCached } from "@/lib/registry";
 import { MISSIONS, normalizeMission, resolveAllowedTails } from "@/lib/mission";
 import { missionLabel } from "@/lib/role-display";
@@ -69,14 +69,6 @@ const loadMonth = unstable_cache(
   { revalidate: CACHE_SECONDS },
 );
 
-// The hour-by-weekday grid is an aggregate of the last 500 activity
-// events; it read and parsed the whole list on every request.
-const loadGrid = unstable_cache(
-  async (tails: string[] | null) => getForecastGrid({ tails: tails ? new Set(tails) : null }),
-  ["forecast-grid-v1"],
-  { revalidate: CACHE_SECONDS },
-);
-
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
 
 type SP = { mock?: string; month?: string; mission?: string; missions?: string };
@@ -108,9 +100,10 @@ export default async function ForecastPage({
   const missionOptions = MISSIONS.filter((m) => present.has(m));
   const missionName = mission === "all" ? "Everything" : missionLabel(mission);
   const [realGrid, realLearning, realSnap] = await Promise.all([
-    loadGrid(allowedTails ? [...allowedTails].sort() : null),
+    // Shared with the home context line (lib/forecast-grid.ts).
+    getForecastGridCached(allowedTails),
     getLearningState(),
-    getSnapshot(),
+    getSnapshotForRender(),
   ]);
   let monthSummary: MonthSummary | null = null;
   if (period !== LAST_30) {

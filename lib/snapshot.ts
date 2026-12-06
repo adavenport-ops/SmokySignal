@@ -99,12 +99,63 @@ function deferSideChannels(snap: Snapshot): void {
 // upstream fetch so 100 riders = 1 call per feed.
 let inflight: Promise<Snapshot> | null = null;
 
-export async function getSnapshot(): Promise<Snapshot> {
+async function readHot(): Promise<Snapshot | null> {
   const cached = await cacheGet<Snapshot>(KEY);
-  if (cached) {
-    if (!cached.degraded) lastSource = cached.source;
-    return cached;
+  if (cached && !cached.degraded) lastSource = cached.source;
+  return cached;
+}
+
+/** Fresh snapshot: the hot cache, or a regen the caller waits on. */
+export async function getSnapshot(): Promise<Snapshot> {
+  return (await readHot()) ?? regenerate();
+}
+
+/**
+ * Oldest last-good snapshot a page render may show instead of waiting on
+ * a regen. The helm pinger regenerates every 30 s, so the mirror is
+ * normally under ~31 s old; past this bound the render waits as before.
+ */
+export const RENDER_STALE_MAX_MS = 45_000;
+
+/** True when a page render may show `snap` while a regen runs behind it. */
+export function usableForRender(snap: Snapshot | null, nowMs: number): snap is Snapshot {
+  if (!snap || snap.degraded) return false;
+  const age = nowMs - snap.fetched_at;
+  return age >= 0 && age <= RENDER_STALE_MAX_MS;
+}
+
+/**
+ * Snapshot for a server-rendered page. On a hot-cache miss a regen costs
+ * the upstream feeds (about a second cold on prod) before the first byte,
+ * so a page shows the last good snapshot instead when it is at most
+ * RENDER_STALE_MAX_MS old, with its own fetched_at (every "updated" label
+ * stays honest), and the regen runs after the response. Only for pages
+ * whose client polls /api/aircraft on mount (home, radar, flights,
+ * glance), that print the snapshot age (plane), or that use it for a
+ * secondary live hint (aircraft UP badges, the forecast live pill). APIs,
+ * the beacon, bots, MCP, /board and share images keep getSnapshot().
+ */
+export async function getSnapshotForRender(): Promise<Snapshot> {
+  const hot = await readHot();
+  if (hot) return hot;
+  let lastGood: Snapshot | null = null;
+  try {
+    lastGood = await cacheGet<Snapshot>(HEALTH_KEY);
+  } catch (e) {
+    console.warn("[snapshot] health-mirror read failed:", e);
   }
+  if (usableForRender(lastGood, Date.now())) {
+    waitUntil(
+      regenerate().catch((e) => {
+        console.warn("[snapshot] background regen failed:", e);
+      }),
+    );
+    return lastGood;
+  }
+  return regenerate();
+}
+
+function regenerate(): Promise<Snapshot> {
   if (inflight) return inflight;
 
   inflight = (async () => {

@@ -3,7 +3,7 @@ import { simplePageJsonLd } from "@/lib/seo/jsonld";
 import type { Metadata } from "next";
 import { RadarShell } from "@/components/RadarShell";
 import { VisuallyHidden } from "@/components/VisuallyHidden";
-import { getSnapshot } from "@/lib/snapshot";
+import { getSnapshotForRender } from "@/lib/snapshot";
 import { applyMockState, parseMockState } from "@/lib/mock-state";
 import { getLearningState } from "@/lib/learning";
 import { getFreshness } from "@/lib/freshness";
@@ -33,7 +33,7 @@ export default async function RadarPage({
   searchParams: SearchParams;
 }) {
   const [real, learning, freshness] = await Promise.all([
-    getSnapshot(),
+    getSnapshotForRender(),
     getLearningState(),
     getFreshness(),
   ]);
