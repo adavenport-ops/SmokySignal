@@ -18,6 +18,7 @@
     "env:pull": "vercel env pull .env.local --environment=development --yes",
     "verify-prod": "./scripts/verify-prod.zsh",
     "feeds:check": "tsx scripts/feeds-live-check.ts",
+    "feeds:hexlist": "tsx scripts/feeds-hexlist-compare.ts",
     "blog:weekly": "tsx scripts/blog-weekly.ts",
     "blog:monthly": "tsx scripts/blog-monthly.ts",
     "seo:audit": "tsx scripts/seo-audit.ts",

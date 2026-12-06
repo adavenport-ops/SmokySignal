@@ -16,6 +16,7 @@ import type { NormalizedAc } from "../types";
 import { feedSignal, fetchFeedJson } from "./http";
 import { normalizeReadsb } from "./readsb";
 import { radiusSegment, type Region } from "./region";
+import { hexListUrls, normalizeHexes } from "./hex-list";
 
 export const ADSBFI_TIMEOUT_MS = 4000;
 
@@ -38,4 +39,77 @@ export async function fetchAdsbFi(
     feedSignal(ADSBFI_TIMEOUT_MS, budget),
   );
   return normalizeAdsbFi(body, t);
+}
+
+// ─── Registry hex list (B34b) ────────────────────────────────────────────
+//
+// The circle only sees what is within 250 nm of central Washington. A
+// registry tail working Oregon, Montana or a ferry flight is invisible to
+// it. Behind SS_FEED_HEXLIST=1, the adsb.fi leg also asks for the registry
+// tails the circle did not return, as one comma list (ADR
+// docs/adr/ADR-multi-state-tracking.md). adsb.fi allows 1 request per
+// second, so the list waits until ADSBFI_LIST_SPACING_MS after the circle
+// went out. A list failure never fails the circle: the tick keeps the
+// circle rows and the list is retried next tick.
+
+export const ADSBFI_LIST_SPACING_MS = 1100;
+
+export function hexListEnabled(env: Record<string, string | undefined> = process.env): boolean {
+  return env.SS_FEED_HEXLIST === "1";
+}
+
+/** Registry hexes the circle did not return, normalized. */
+export function missingHexes(fleetHexes: readonly string[], circleRows: readonly NormalizedAc[]): string[] {
+  const have = new Set(circleRows.map((r) => r.hex.toLowerCase()));
+  return normalizeHexes(fleetHexes).filter((h) => !have.has(h));
+}
+
+export type FiListResult = { rows: NormalizedAc[]; asked: number; found: number; error?: string };
+
+export type FiListDeps = {
+  fetchJson: (url: string, signal: AbortSignal) => Promise<unknown>;
+  sleep: (ms: number) => Promise<void>;
+  now: () => number;
+};
+
+const defaultListDeps: FiListDeps = {
+  fetchJson: (url, signal) => fetchFeedJson("fi", url, signal),
+  sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
+  now: () => Date.now(),
+};
+
+/**
+ * Circle, then (flag on) the list for whatever the circle missed. Returns
+ * the merged rows; list stats ride along for the snapshot.
+ */
+export async function fetchAdsbFiWithList(
+  region: Region,
+  fleetHexes: readonly string[],
+  budget?: AbortSignal,
+  opts: { enabled?: boolean; deps?: Partial<FiListDeps> } = {},
+): Promise<{ rows: NormalizedAc[]; list: FiListResult | null }> {
+  const deps = { ...defaultListDeps, ...opts.deps };
+  const started = deps.now();
+  const circle = await fetchAdsbFi(region, budget);
+  const enabled = opts.enabled ?? hexListEnabled();
+  if (!enabled) return { rows: circle, list: null };
+  const missing = missingHexes(fleetHexes, circle);
+  if (missing.length === 0) return { rows: circle, list: { rows: [], asked: 0, found: 0 } };
+  const wait = started + ADSBFI_LIST_SPACING_MS - deps.now();
+  if (wait > 0) await deps.sleep(wait);
+  const rows: NormalizedAc[] = [];
+  try {
+    for (const url of hexListUrls("fi", missing)) {
+      const t = deps.now();
+      const body = await deps.fetchJson(url, feedSignal(ADSBFI_TIMEOUT_MS, budget));
+      rows.push(...normalizeAdsbFi(body, t));
+    }
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    console.warn("[adsbfi] hex list failed, keeping circle rows:", msg);
+    return { rows: circle, list: { rows: [], asked: missing.length, found: 0, error: msg.slice(0, 120) } };
+  }
+  const want = new Set(missing);
+  const extra = rows.filter((r) => want.has(r.hex.toLowerCase()));
+  return { rows: [...circle, ...extra], list: { rows: extra, asked: missing.length, found: extra.length } };
 }

@@ -205,11 +205,21 @@ export default async function PlanePage({ params, searchParams }: Props) {
         <div style={{ marginTop: 12, display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
           <StatusPill
             kind={up && isAlertMission(entry.role) ? "alert" : "clear"}
-            label={up ? (isAlertMission(entry.role) ? "AIRBORNE · WATCHING" : "AIRBORNE") : "GROUNDED"}
+            label={
+              up
+                ? isAlertMission(entry.role)
+                  ? "AIRBORNE · WATCHING"
+                  : "AIRBORNE"
+                : live?.away && !live.away.on_ground
+                  ? "AWAY · OUT OF STATE"
+                  : "GROUNDED"
+            }
             sub={
               up
                 ? fmtAloft(live?.time_aloft_min)
-                : recentFlight
+                : live?.away && !live.away.on_ground
+                  ? `Flying outside our Washington coverage${typeof live.away.altitude_ft === "number" ? ` at ${live.away.altitude_ft.toLocaleString("en-US")} ft` : ""}`
+                  : recentFlight
                   ? `Last flew ${fmtAgoTs(recentFlight.session.end_ts)}`
                   : live?.last_seen_min != null
                     ? `Last contact ${fmtAgo(live.last_seen_min)}`

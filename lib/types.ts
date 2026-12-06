@@ -120,6 +120,13 @@ export type AircraftLive = {
    * (lib/track-point.ts). Compact, all optional; absent when grounded.
    */
   obs?: TrackCapture;
+  /**
+   * Seen this tick only by the adsb.fi registry hex list (B34b), i.e.
+   * outside the Washington circle. Such a tail stays airborne:false so it
+   * never moves the status, fires a push or writes a track; this is where
+   * it was, for display only.
+   */
+  away?: { lat: number; lon: number; altitude_ft?: number; ground_speed_kt?: number; on_ground: boolean };
 };
 
 export type Aircraft = FleetEntry & AircraftLive;
@@ -243,6 +250,12 @@ export type Snapshot = {
    * none. See lib/uas.ts for what this cannot see.
    */
   uas?: UasContact[];
+  /**
+   * Registry hex list on adsb.fi this tick (B34b, SS_FEED_HEXLIST=1): how
+   * many registry tails the circle missed and were asked for, and which
+   * the list found (tails outside the Washington circle). Omitted when off.
+   */
+  hexlist?: { asked: number; found: number; tails: string[]; error?: string };
 };
 
 /** One ADS-B row with emitter category B6. No agency: the feed has none. */

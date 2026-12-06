@@ -150,6 +150,8 @@ export async function GET() {
     adsbfi,
     airborne_count,
     live_seen_count,
+    // B34b: registry tails found outside the circle by the adsb.fi hex list.
+    ...(snap?.hexlist ? { hexlist: snap.hexlist } : {}),
     snapshot_age_s,
     last_airborne_ts: last_airborne_ts
       ? new Date(last_airborne_ts).toISOString()
