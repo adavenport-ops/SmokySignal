@@ -300,14 +300,6 @@ about current code were checked against main at f2e2f44. -->
 - **Acceptance:** at ≥ 1280 px home shows a fleet roster with uptime sparklines, the live map, a mono event ticker and a 24 h timeline strip; phones unchanged.
 - **Blog line:** On a big screen, home is an ops console now: roster, map and a running radio log.
 
-### B11 · Shared aircraft poller and CDN caching
-- **Why:** Every open tab polls on its own. One shared poller and proper `s-maxage` cut load and keep a busy Saturday fast.
-- **Size:** M
-- **One weekly run:** no
-- **Files:** a new `lib/hooks/useAircraft.ts`, `components/DashShell.tsx`, `components/RadarShell.tsx`, `app/api/aircraft/route.ts`, `app/api/activity/route.ts`
-- **Acceptance:** one poll per tab, paused when hidden; healthy aircraft and activity responses carry `s-maxage`; degraded stays `no-store`; p14 #22 still passes.
-- **Blog line:** The app asks the server for aircraft once per tab now, and pauses when you look away.
-
 ### B13 · Rotorcraft debounce tuning
 - **Why:** Rotor tails working low over hills drop in and out more than fixed-wing. A per-class debounce stops the odd split flight.
 - **Size:** S
@@ -374,6 +366,7 @@ One line each; expand into a full item before building. AG = Antigravity, CC = C
 ## Shipped
 
 <!-- The weekly job prepends one line per shipped item: - YYYY-MM-DD · B0x · Title · #PR -->
+- 2026-12-06 · B11 · Badge rides the shared aircraft poll · #260
 - 2026-12-06 · B12 · Key indexes replace the Redis SCANs · #254
 - 2026-12-06 · B02 · Radar key and coverage gaps layer · #252
 - 2026-12-05 · B03 · Weather line: one-line field ceiling, visibility and wind under the hero · #251
