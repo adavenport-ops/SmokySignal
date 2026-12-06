@@ -104,3 +104,19 @@ export function patrolWhere(p: AnnouncedPatrol): string {
   if (p.statewide) return where ? `Statewide · ${where}` : "Statewide";
   return where;
 }
+
+/**
+ * One agency's entries that ended within the last `days` or are still ahead,
+ * latest start first. For /agency/[slug]; `code` is the registry code ("WSP").
+ */
+export function agencyPatrols(
+  code: string,
+  todayPt: string,
+  list: readonly AnnouncedPatrol[] = ANNOUNCED_PATROLS,
+  days = 365,
+): AnnouncedPatrol[] {
+  const since = addDays(todayPt, -days);
+  return list
+    .filter((p) => p.agency === code && p.end >= since)
+    .sort((a, b) => b.start.localeCompare(a.start) || a.id.localeCompare(b.id));
+}

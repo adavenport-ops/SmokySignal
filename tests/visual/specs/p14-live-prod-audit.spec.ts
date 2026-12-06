@@ -4277,4 +4277,38 @@ test.describe("p14 live-prod audit · sat-nav camera files", () => {
     });
     expect(pass).toBe(true);
   });
+  test("116. /weekend announced list or none-said, every entry sourced; /api/announced, /help/announced and the WSP agency list live (B60b)", async ({ page, request }) => {
+    const api = await request.get("/api/announced");
+    const body = (api.status() === 200 ? await api.json() : {}) as { items?: { agency?: string }[]; sources?: unknown[]; not_watched?: unknown[] };
+    const r = await page.goto("/weekend", { waitUntil: "load" });
+    const section = page.locator('[data-testid="announced-patrols"]');
+    const text = (await section.innerText().catch(() => "")).replace(/\s+/g, " ");
+    const items = await section.locator('[data-testid="announced-patrol"]').count();
+    const links = await section.locator('[data-testid="announced-patrol"] a').evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).href));
+    const helpLink = await section.locator('a[href="/help/announced"]').count();
+    const screenshot = await shot(page, "116-weekend-announced");
+    const help = await request.get("/help/announced");
+    const agency = await request.get("/agency/washington-state-patrol");
+    const agencyHtml = agency.status() === 200 ? await agency.text() : "";
+    const pass =
+      r?.status() === 200 &&
+      api.status() === 200 &&
+      Array.isArray(body.items) &&
+      Array.isArray(body.sources) &&
+      Array.isArray(body.not_watched) &&
+      help.status() === 200 &&
+      helpLink === 1 &&
+      agency.status() === 200 &&
+      (items > 0 ? links.length === items && links.every((u) => u.startsWith("https://")) : /Nothing announced/.test(text)) &&
+      (!body.items.some((i) => i.agency === "WSP") || agencyHtml.includes('data-testid="agency-announced"')) &&
+      !/!/.test(text);
+    record({
+      claim: "announced patrols on /weekend carry a source each; the API, the explainer and the agency list are live",
+      category: pass ? "working_as_designed" : "unshipped",
+      pass,
+      evidence: `status=${r?.status()} api=${api.status()} api_items=${body.items?.length ?? -1} shown=${items} help=${help.status()} help_link=${helpLink} agency=${agency.status()}`,
+      screenshot,
+    });
+    expect(pass).toBe(true);
+  });
 });

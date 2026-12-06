@@ -15,6 +15,8 @@ import { missionLabel, sourceLabel } from "@/lib/role-display";
 import { formatTs } from "@/lib/time";
 import { Tile } from "@/components/RoadParts";
 import { DroneProgramCard } from "@/components/DronePrograms";
+import { AgencyAnnouncedPatrols } from "@/components/AnnouncedPatrols";
+import { getAnnouncedPatrols } from "@/lib/agency-watch/read";
 import styles from "@/components/pattern-pages.module.css";
 import { JsonLd } from "@/components/JsonLd";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -80,6 +82,7 @@ export default async function AgencyPage({ params }: Props) {
   if (!code || !AGENCY[code]) notFound();
   const s = await loadSummary(code);
   if (!s || s.fleet.length === 0) notFound();
+  const announced = await getAnnouncedPatrols();
   const maxHours = Math.max(1, ...s.months.map((m) => m.hours));
   const lastMonth = s.months[s.months.length - 1]!;
 
@@ -143,6 +146,8 @@ export default async function AgencyPage({ params }: Props) {
               ) : null}
             </p>
           </section>
+
+          <AgencyAnnouncedPatrols code={s.code} all={announced} className={styles.card} titleClass={styles.sectionTitle} />
 
           <DroneProgramCard code={s.code} className={styles.card} titleClass={styles.sectionTitle} />
 

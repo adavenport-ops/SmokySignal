@@ -31,10 +31,11 @@ feed entries and leaves the hand-filled ones.
 | wsp.wa.gov WordPress REST, 30 newest posts | WSP | `wp-json` |
 | wtsc.wa.gov WordPress REST, 20 newest posts | Traffic Safety Commission | `wp-json` |
 | Pierce, Snohomish, Spokane County news flash | county sheriffs | CivicPlus RSS |
-| Kootenai County news flash (empty when checked) | Kootenai RAS | CivicPlus RSS |
 
 Every other registry agency is in `NOT_WATCHED` with the reason (no feed,
-FlashAlert email only, no traffic duty). A test fails when a new registry
+FlashAlert email only, no traffic duty). Kootenai was read at first and
+dropped on 2026-12-06: its county news feed was empty on the first prod run
+and has no sheriff category. A test fails when a new registry
 agency is in neither list.
 
 Not used, on purpose:

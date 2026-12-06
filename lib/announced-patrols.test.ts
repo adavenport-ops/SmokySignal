@@ -7,6 +7,7 @@ import { test } from "node:test";
 import assert from "node:assert";
 import raw from "../data/announced-patrols.json";
 import {
+  agencyPatrols,
   patrolWhen,
   patrolWhere,
   upcomingPatrols,
@@ -65,4 +66,15 @@ test("wording", () => {
   assert.strictEqual(patrolWhen(base, "2026-12-20"), "Now to Fri, Jan 1");
   assert.strictEqual(patrolWhere({ ...base, roads: ["I-5 mileposts 100 to 111"], counties: ["Thurston"] }), "I-5 mileposts 100 to 111 · Thurston County");
   assert.strictEqual(patrolWhere({ ...base, roads: [], counties: ["Spokane", "Whitman"] }), "Spokane, Whitman counties");
+});
+
+test("agency list: this agency only, last year and ahead, latest first", () => {
+  const list = [
+    { ...base, id: "old", start: "2025-11-01", end: "2025-11-30" },
+    { ...base, id: "spring", start: "2026-04-06", end: "2026-04-13" },
+    { ...base, id: "ahead", start: "2026-12-15", end: "2026-12-15" },
+    { ...base, id: "other", agency: "Pierce SO", start: "2026-12-12", end: "2026-12-12" },
+  ];
+  assert.deepStrictEqual(agencyPatrols("WSP", "2026-12-06", list).map((p) => p.id), ["ahead", "spring"]);
+  assert.deepStrictEqual(agencyPatrols("Pierce SO", "2026-12-06", list).map((p) => p.id), ["other"]);
 });
