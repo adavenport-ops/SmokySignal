@@ -34,6 +34,7 @@ export const KEY_PAGES: readonly Link[] = [
   { path: "/road", title: "Road history", note: "Thirty days of tracked flights over I-5, I-405, SR-167, SR-512 and other corridors." },
   { path: "/near", title: "Towns", note: "One page per town (Puyallup, Fife, Tacoma, Kent, Everett, Spokane and more): a live check and thirty days of tracked flights within about 9 miles." },
   { path: "/forecast", title: "Forecast", note: "Hour-by-weekday odds of a takeoff, from the flight log." },
+  { path: "/weekend", title: "Weekend outlook", note: "How often the WSP plane flew on each of the last eight Saturdays and Sundays, the busiest hours and roads worked." },
   { path: "/stats", title: "Stats", note: "Daily flight hours for every tracked tail." },
   { path: "/data", title: "Data and CSV", note: "Open monthly flight-hours dataset, ODbL 1.0." },
   { path: "/help", title: "Help", note: "How to read each screen, alerts, and where the data comes from." },

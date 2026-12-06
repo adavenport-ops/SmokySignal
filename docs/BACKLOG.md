@@ -42,18 +42,19 @@ current month into full items here and ranks them.
 - **Route:** `/cameras`
 - **Why:** WSDOT has run work-zone speed cameras on highways since April 2025 (first on I-5 near JBLM), and they move with the work. OSM cannot keep up; WSDOT publishes where they are.
 - **Size:** S
-- **One weekly run:** no (needs a check that WSDOT's location list is machine-readable and allowed to reuse)
+- **One weekly run:** no
+- **Blocked:** checked 2026-12-06: WSDOT publishes no location list, map or feed for work-zone cameras (program page, news releases, annual report); trailers move between job sites and enforce only with crews present. Unblocks if WSDOT or 511 starts publishing locations.
 - **Files:** a new `lib/work-zone-cameras.ts`, `/cameras`, `components/CameraLayer.tsx`, `lib/camera-callouts.ts`
 - **Acceptance:** current WSDOT work-zone camera locations shown on /cameras and the radar with source and date; Ride mode calls them out like speed cameras; stale data older than a week is hidden; tests.
 - **Blog line:** Highway work-zone speed cameras are on the map now, from WSDOT's own list.
 
-### B53 · Weekend outlook
-- **Why:** Friday evening is when riders plan. A short read on Saturday and Sunday from the last eight weekends sets expectations before the ride.
-- **Size:** M
-- **One weekly run:** no (push schedule and copy need a decision)
-- **Files:** `lib/forecast-*.ts`, a new `app/(tabs)/weekend/page.tsx`, `lib/push/*`
-- **Acceptance:** /weekend shows, per weekend day, how often Smokey flew in the last eight, busiest hours and roads; an opt-in Friday 18:00 push links to it; tests.
-- **Blog line:** A weekend outlook every Friday: how the last eight Saturdays and Sundays went.
+### B55 · Friday weekend push
+- **Why:** /weekend (B53) answers the Friday question; an opt-in push at Friday 18:00 PT would bring riders to it.
+- **Size:** S
+- **One weekly run:** no (push schedule and copy need Alex's decision)
+- **Files:** `lib/push/*`, `components/AlertsSettings.tsx`, `/api/cron/*`
+- **Acceptance:** opt-in toggle, off by default; one push Friday 18:00 PT with the Saturday and Sunday headlines, linking to /weekend; quiet hours respected; tests.
+- **Blog line:** Friday evening, one push: how the last eight weekends went.
 
 ### B27 · Telegram go-live and locked-phone audio guide
 - **Why:** The only path that speaks with the phone locked is a messaging app the phone reads aloud (iPhone Announce Notifications, CarPlay, Android Auto). The Telegram bot is built and waits for a token.

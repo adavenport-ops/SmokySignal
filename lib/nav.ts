@@ -149,6 +149,14 @@ export function navSections(nowMs: number = Date.now()): NavSection[] {
           keywords: ["predict", "prediction", "usually", "odds", "when", "schedule", "busy hours"],
         },
         {
+          id: "weekend",
+          label: "Weekend outlook",
+          blurb: "How the last eight weekends went",
+          href: "/weekend",
+          icon: "calendar",
+          keywords: ["weekend", "saturday", "sunday", "friday", "ride plan", "this weekend"],
+        },
+        {
           id: "stats",
           label: "Stats",
           blurb: "How the bird flew, week by week",
@@ -450,6 +458,7 @@ const DAY_MS = 86_400_000;
  * purpose: add a row when a feature ships, and it ages out on its own.
  */
 export const SHIPPED: ReadonlyArray<{ id: string; date: string; pr: number }> = [
+  { id: "weekend", date: "2026-12-06", pr: 0 },
   { id: "cameras", date: "2026-12-05", pr: 229 },
   { id: "drones", date: "2026-12-04", pr: 228 },
   { id: "antenna", date: "2026-12-04", pr: 218 },
