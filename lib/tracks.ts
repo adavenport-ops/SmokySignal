@@ -16,6 +16,7 @@ import { getRedis } from "./cache";
 import { recordFirstSampleIfMissing } from "./learning";
 import { recordLastSample } from "./freshness";
 import { trackKey, trackScanAllPattern } from "./storage-keys";
+import { indexesReady, noteTrackDay, scanByPattern, trackKeysFromIndex } from "./kv-indexes";
 import { parseTrackPoint, type TrackPoint } from "./track-point";
 import {
   buildTrackDateIndex,
@@ -81,6 +82,8 @@ export async function logTracks(snap: Snapshot): Promise<void> {
       // No TTL: tracks are the permanent flight history (owner decision
       // 2026-11-18). ~5 MB/month at a 30s cadence.
       await redis.rpush(key, JSON.stringify(point));
+      // Key index so readers never SCAN (lib/kv-indexes.ts). Best-effort.
+      await noteTrackDay(redis, a.tail, date).catch((e) => console.warn(`[tracks] index failed for ${a.tail}:`, e));
     } catch (e) {
       console.warn(`[tracks] rpush failed for ${a.tail}:`, e);
     }
@@ -302,44 +305,13 @@ export async function getTracksForPairs(
 }
 
 /**
- * One-time-and-idempotent: strip the legacy 35-day TTL from every stored
- * track day so history is kept forever. Called by the daily rollup cron.
- * Returns how many keys were made permanent.
+ * Every stored tracks:{tail}:{YYYYMMDD} key, unsorted. Empty without KV.
+ * Reads the key index (lib/kv-indexes.ts); scans only before the
+ * one-time index build has run.
  */
-export async function persistTrackHistory(): Promise<number> {
-  const redis = await getRedis();
-  if (!redis) return 0;
-  let cursor: string | number = 0;
-  let persisted = 0;
-  do {
-    const [next, keys] = (await redis.scan(cursor, {
-      match: trackScanAllPattern(),
-      count: 500,
-    })) as [string | number, string[]];
-    cursor = next;
-    for (const k of keys) {
-      if ((await redis.ttl(k)) > 0) {
-        await redis.persist(k);
-        persisted++;
-      }
-    }
-  } while (String(cursor) !== "0");
-  return persisted;
-}
-
-/** Every stored tracks:{tail}:{YYYYMMDD} key, unsorted. Empty without KV. */
 export async function listAllTrackKeys(): Promise<string[]> {
   const redis = await getRedis();
   if (!redis) return [];
-  const out = new Set<string>();
-  let cursor: string | number = 0;
-  do {
-    const [next, keys] = (await redis.scan(cursor, {
-      match: trackScanAllPattern(),
-      count: 1000,
-    })) as [string | number, string[]];
-    cursor = next;
-    for (const k of keys) out.add(k);
-  } while (String(cursor) !== "0");
-  return [...out];
+  if (await indexesReady(redis)) return trackKeysFromIndex(redis);
+  return scanByPattern(redis, trackScanAllPattern());
 }

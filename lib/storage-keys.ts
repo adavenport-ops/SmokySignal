@@ -201,3 +201,24 @@ export function bskyDailyKey(ptDate: string): string {
 export function indexnowSubmittedKey(): string {
   return "seo:indexnow:submitted";
 }
+
+// ─── write-time key indexes (B12) ───────────────────────────────────
+// Sets kept alongside the data so readers never SCAN. Names sit outside
+// the tracks:* / spots:* / registry:tails:backup:* patterns on purpose,
+// so the one-time build scan in lib/kv-indexes.ts never matches them.
+/** Set once lib/kv-indexes.ts has built every index from a scan. */
+export const KV_INDEX_MARKER = "kvidx:v1";
+/** Set of tails with at least one tracks:{tail}:{date} key. */
+export function trackTailsIndexKey(region?: Region): string {
+  return `${regionPrefix(region)}trackidx:tails`;
+}
+/** Set of YYYYMMDD days with a tracks:{tail}:{date} key. */
+export function trackDaysIndexKey(tail: string, region?: Region): string {
+  return `${regionPrefix(region)}trackidx:days:${tail}`;
+}
+/** Set of spot ids logged on one UTC day; same TTL as the spots. */
+export function spotDayIndexKey(date: string, region?: Region): string {
+  return `${regionPrefix(region)}spotidx:${date}`;
+}
+/** Set of registry backup keys (registry:tails:backup:{iso}). */
+export const REGISTRY_BACKUPS_INDEX_KEY = "registryidx:backups";
