@@ -188,14 +188,6 @@ current month into full items here and ranks them.
 - **Acceptance:** at ≥ 1280 px home shows a fleet roster with uptime sparklines, the live map, a mono event ticker and a 24 h timeline strip; phones unchanged.
 - **Blog line:** On a big screen, home is an ops console now: roster, map and a running radio log.
 
-### B11 · Shared aircraft poller and CDN caching
-- **Why:** Every open tab polls on its own. One shared poller and proper `s-maxage` cut load and keep a busy Saturday fast.
-- **Size:** M
-- **One weekly run:** no
-- **Files:** a new `lib/hooks/useAircraft.ts`, `components/DashShell.tsx`, `components/RadarShell.tsx`, `app/api/aircraft/route.ts`, `app/api/activity/route.ts`
-- **Acceptance:** one poll per tab, paused when hidden; healthy aircraft and activity responses carry `s-maxage`; degraded stays `no-store`; p14 #22 still passes.
-- **Blog line:** The app asks the server for aircraft once per tab now, and pauses when you look away.
-
 ### B13 · Rotorcraft debounce tuning
 - **Why:** Rotor tails working low over hills drop in and out more than fixed-wing. A per-class debounce stops the odd split flight.
 - **Size:** S
