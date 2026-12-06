@@ -129,11 +129,16 @@ export default function CamerasPage() {
             {towns.map((t) => (
               <li key={t.slug} className={styles.card} style={{ padding: "4px 16px" }}>
                 <Link href={townHref(t)} className={styles.linkRow}>
-                  <span style={{ fontSize: 15, fontWeight: 700, color: SS_TOKENS.fg0, padding: "8px 0" }}>{t.name}</span>
-                  <span className="ss-mono" style={{ fontSize: 12, color: SS_TOKENS.fg1, textAlign: "right", whiteSpace: "nowrap" }}>
-                    {KINDS.filter((k) => t.counts[k] > 0)
-                      .map((k) => `${t.counts[k]} ${k === "alpr" ? "plate" : k === "speed" ? "speed" : "red-light"}`)
-                      .join(" · ")}
+                  <span style={{ fontSize: 15, fontWeight: 700, color: SS_TOKENS.fg0, padding: "8px 0", whiteSpace: "nowrap", flexShrink: 0 }}>{t.name}</span>
+                  <span className="ss-mono" style={{ fontSize: 12, color: SS_TOKENS.fg1, textAlign: "right", minWidth: 0 }}>
+                    {KINDS.filter((k) => t.counts[k] > 0).map((k, i) => (
+                      <span key={k}>
+                        {i > 0 ? " · " : ""}
+                        <span style={{ whiteSpace: "nowrap" }}>
+                          {t.counts[k]} {k === "alpr" ? "plate" : k === "speed" ? "speed" : "red-light"}
+                        </span>
+                      </span>
+                    ))}
                   </span>
                 </Link>
               </li>
