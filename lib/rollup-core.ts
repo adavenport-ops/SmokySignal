@@ -10,6 +10,7 @@
 // the 00:00 UTC stitch can apply the same gap rule as sessionsFromDay.
 
 import { sessionsFromDay } from "./flights";
+import { SUSPECT_PEAK_FT } from "./altitude-filter";
 import { SESSION_GAP_MS, staysOneFlight, type GapEdge } from "./flight-gap";
 import { PT_TZ } from "./time";
 import type { TrackPoint } from "./tracks";
@@ -48,7 +49,20 @@ export type RollupSession = {
 
 /** True when every session in the doc carries the flight-detail fields. */
 export function rollupHasDetail(doc: DailyRollup): boolean {
-  return doc.tails.every((t) => t.sessions.every((s) => typeof s.orbit_s === "number"));
+  return (
+    doc.tails.every((t) => t.sessions.every((s) => typeof s.orbit_s === "number")) &&
+    !rollupMayHoldAltSpike(doc)
+  );
+}
+
+/**
+ * Built before the altitude filter (lib/altitude-filter.ts) with a peak
+ * high enough to be a bad fix. Docs built since carry `alt: 1` and are
+ * never rebuilt for this, so a real high flight does not loop.
+ */
+export function rollupMayHoldAltSpike(doc: DailyRollup): boolean {
+  if (doc.alt === 1) return false;
+  return doc.tails.some((t) => t.max_alt_ft > SUSPECT_PEAK_FT);
 }
 
 export type RollupTail = {
@@ -68,6 +82,8 @@ export type RollupTail = {
 
 export type DailyRollup = {
   v: typeof ROLLUP_VERSION;
+  /** 1 when built with the altitude filter (lib/altitude-filter.ts). */
+  alt?: 1;
   /** UTC day, YYYYMMDD. Matches the tracks:{tail}:{YYYYMMDD} key it was built from. */
   date: string;
   built_at: number; // ms
@@ -222,6 +238,7 @@ export function buildRollupDoc(
 
   return {
     v: ROLLUP_VERSION,
+    alt: 1,
     date: dateKey,
     built_at: builtAt,
     registry_size: inputs.length,

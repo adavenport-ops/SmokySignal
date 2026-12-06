@@ -3,6 +3,7 @@
 // expected initial state — the page populates as planes fly with our
 // snapshot regen running in the background.
 
+import { peakAltitudeFt } from "./altitude-filter";
 import {
   listTrackKeys,
   getTracksForDay,
@@ -65,10 +66,7 @@ export function sessionsFromDay(
     const last = session[session.length - 1]!;
     const startMs = first.ts * 1000;
     const endMs = last.ts * 1000;
-    let maxAlt = 0;
-    for (const p of session) {
-      if (typeof p.alt === "number" && p.alt > maxAlt) maxAlt = p.alt;
-    }
+    const maxAlt = peakAltitudeFt(session);
     out.push({
       tail: entry.tail,
       nickname: entry.nickname,

@@ -171,7 +171,7 @@ about current code were checked against main at f2e2f44. -->
 - **Route:** `/state/<st>`
 - **Size:** S each
 - **One weekly run:** yes
-- **Blocked:** needs B34a
+- **Status (2026-12-06):** Unblocked. B34a shipped in #232. Build for WA, OR and ID only; the national push (B36) stays blocked.
 - **Files:** a new `app/(tabs)/state/[st]/page.tsx`, `lib/seo/*`, `app/sitemap.ts`
 - **Acceptance:** per state: status of aerial enforcement with sources, fleet table, where signs are posted when known, link to the live view; JSON-LD; in the sitemap; SEO audit with 0 P0.
 - **Blog line:** Every state we cover gets a plain page on how its patrol uses aircraft, with sources.
