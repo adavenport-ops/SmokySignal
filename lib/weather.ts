@@ -36,18 +36,23 @@ async function fetchRaw(): Promise<string> {
 
 const cachedRaw = unstable_cache(fetchRaw, ["weather-metar-v1"], { revalidate: 600 });
 
-export async function getWeatherLine(nowMs = Date.now()): Promise<WeatherRead | null> {
+/** Latest usable METAR for the line's station pick, or null on any failure. */
+export async function getWeatherMetar(nowMs = Date.now()): Promise<Metar | null> {
   if (Date.now() < failedUntil) return null;
   try {
     const reports = (await cachedRaw())
       .split("\n")
       .map((l) => parseMetar(l, nowMs))
       .filter((m): m is Metar => m !== null);
-    const m = pickStation(reports, nowMs);
-    if (!m) return null;
-    return { line: weatherLine(m), station: m.station, obs_ms: m.obsMs, source: "aviationweather.gov" };
+    return pickStation(reports, nowMs);
   } catch {
     failedUntil = Date.now() + FAIL_BACKOFF_MS;
     return null;
   }
+}
+
+export async function getWeatherLine(nowMs = Date.now()): Promise<WeatherRead | null> {
+  const m = await getWeatherMetar(nowMs);
+  if (!m) return null;
+  return { line: weatherLine(m), station: m.station, obs_ms: m.obsMs, source: "aviationweather.gov" };
 }

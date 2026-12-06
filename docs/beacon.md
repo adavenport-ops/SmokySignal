@@ -49,6 +49,14 @@ Smokey's up. One bird in the air.
 `All clear. Nothing up.` on down, `No fresh read. Status unknown.` on
 stale. Same caching, `ETag` and `?region=` as the other two.
 
+`?road=<corridor id>` (ids in `lib/corridor.ts`) counts only birds within
+5 nm of that road: `All clear on SR-410. One more up elsewhere.`
+
+`GET /api/brief.say` (B58) is the helmet-on brief: the same status line
+(road-aware), any Smokey circling, then field weather from the home weather
+line's METAR, trimmed to 160 characters (`lib/brief.ts`). Same stale rule;
+never answers `304` because circling and weather are not in the tag.
+
 ### Caching and polling
 
 - Healthy reads carry `Cache-Control: public, s-maxage=15, stale-while-revalidate=15`
