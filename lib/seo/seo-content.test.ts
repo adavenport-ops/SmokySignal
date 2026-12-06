@@ -49,6 +49,18 @@ test("key facts follow the registry, not literals", () => {
   assert.ok(!keyFacts(smaller)[1]!.includes("King"));
 });
 
+test("key facts read right at small counts", () => {
+  const wspOnly = FLEET.filter((f) => f.policeUnit === "wsp" && f.scope !== "mutual_aid").slice(0, 3);
+  const f = keyFacts(wspOnly);
+  assert.ok(f[0]!.includes("flown by 1 agency over"), f[0]);
+  assert.equal(f[1], "3 of them are Smokey-class patrol aircraft: 3 from the Washington State Patrol.");
+  const one = keyFacts(wspOnly.slice(0, 1));
+  assert.ok(one[1]!.startsWith("1 of them is a Smokey-class patrol aircraft"), one[1]);
+  for (const line of [...f, ...one]) {
+    assert.ok(!/\(\)|\bzero\b|\b0 from\b/.test(line), line);
+  }
+});
+
 test("joinAnd", () => {
   assert.equal(joinAnd([]), "");
   assert.equal(joinAnd(["a"]), "a");

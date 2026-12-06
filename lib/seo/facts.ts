@@ -83,6 +83,11 @@ export function numberWord(n: number): string {
   return NUMBER_WORDS[n] ?? String(n);
 }
 
+/** "1 agency", "17 agencies". */
+export function plural(n: number, one: string, many: string): string {
+  return `${n} ${n === 1 ? one : many}`;
+}
+
 /** "a, b and c". */
 export function joinAnd(items: readonly string[]): string {
   if (items.length <= 1) return items.join("");
@@ -106,10 +111,23 @@ export function keyFacts(fleet: readonly FleetEntry[], since: string = LOG_START
   const facts: string[] = [];
 
   facts.push(
-    `SmokySignal tracks ${s.total} aircraft flown by ${s.agencies} agencies over Washington state, from public ADS-B broadcasts.`,
+    `SmokySignal tracks ${s.total} aircraft flown by ${plural(s.agencies, "agency", "agencies")} over Washington state, from public ADS-B broadcasts.`,
   );
+  // Only the groups that have aircraft, so a smaller registry never reads
+  // "0 from zero Washington county sheriffs ()".
+  const smokeyParts: string[] = [];
+  if (s.wsp > 0) smokeyParts.push(`${s.wsp} from the Washington State Patrol`);
+  if (s.waSheriffTails > 0) {
+    const offices = s.waSheriffOffices.length;
+    smokeyParts.push(
+      `${s.waSheriffTails} from ${numberWord(offices)} Washington county ${offices === 1 ? "sheriff" : "sheriffs"} (${counties})`,
+    );
+  }
+  if (s.mutualAid > 0) smokeyParts.push(`${s.mutualAid} ${states} mutual-aid ${s.mutualAid === 1 ? "unit" : "units"}`);
   facts.push(
-    `${s.smokey} of them are Smokey-class patrol aircraft: ${s.wsp} from the Washington State Patrol, ${s.waSheriffTails} from ${numberWord(s.waSheriffOffices.length)} Washington county sheriffs (${counties}), and ${s.mutualAid} ${states} mutual-aid units.`,
+    smokeyParts.length > 0
+      ? `${s.smokey} of them ${s.smokey === 1 ? "is a Smokey-class patrol aircraft" : "are Smokey-class patrol aircraft"}: ${joinAnd(smokeyParts)}.`
+      : `${s.smokey} of them are Smokey-class patrol aircraft.`,
   );
   if (s.wspModels.length > 0) {
     const models = joinAnd(s.wspModels.map((m) => `${m.count} ${m.model}`));
