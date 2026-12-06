@@ -181,11 +181,12 @@ export async function recordActivity(curr: Snapshot): Promise<void> {
     // the snapshot pipeline. Fire all in parallel since the dispatcher
     // already de-duplicates per (tail, minute).
     const takeoffs = events.filter((e) => e.kind === "takeoff");
+    const landings = events.filter((e) => e.kind === "landing");
     // Club relays (Discord / webhooks) take takeoffs and landings.
     const relayEvents = events.filter(
       (e) => e.kind === "takeoff" || e.kind === "landing",
     );
-    if (takeoffs.length > 0 || relayEvents.length > 0) {
+    if (takeoffs.length > 0 || relayEvents.length > 0 || landings.length > 0) {
       try {
         const { dispatchTakeoff } = await import("./push/dispatcher");
         // Don't block the snapshot request on push fan-out. waitUntil keeps
@@ -199,6 +200,30 @@ export async function recordActivity(curr: Snapshot): Promise<void> {
             console.warn("[activity] dispatchBots failed:", err);
             return null;
           }),
+          // All-clear pushes (B59): opt-in, only when nothing a rider
+          // follows is still up and the landing looks real.
+          ...landings.map((e) =>
+            import("./push/all-clear")
+              .then((m) => {
+                const a = curr.aircraft.find((x) => x.tail === e.tail);
+                return m.dispatchAllClear(
+                  {
+                    tail: e.tail,
+                    role: a?.role ?? e.role,
+                    scope: a?.scope,
+                    nickname: a?.nickname ?? null,
+                    lat: e.lat ?? null,
+                    lon: e.lon ?? null,
+                    ts: e.ts,
+                  },
+                  curr,
+                );
+              })
+              .catch((err) => {
+                console.warn("[activity] dispatchAllClear failed:", err);
+                return null;
+              }),
+          ),
           ...takeoffs.map((e) =>
             dispatchTakeoff({
               tail: e.tail,

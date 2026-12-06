@@ -96,14 +96,6 @@ about current code were checked against main at f2e2f44. -->
 - **Acceptance:** `?road=<corridor id>` on status.say counts only birds within 5 nm of that corridor and adds "one more up elsewhere" when true; `/api/brief.say` returns status, any circling line and field weather in under 160 characters, same stale rule; /help/siri gains a "When your coms connect" automation (Shortcuts Bluetooth trigger, Run Immediately) and the Android routine equivalent; p14 claim for brief.say.
 - **Blog line:** Pair your helmet and your phone reads you the sky, your road and the field weather, without being asked.
 
-### B59 · All-clear push when the last bird lands
-- **Why:** Takeoffs push; landings do not, so a rider waiting one out keeps unlocking the phone. The landing diff exists (`lib/activity-diff.ts`) and the clear earcon already maps landed titles (`lib/earcon-core.ts`); `lib/push/dispatcher.ts` only sends takeoffs. (AG)
-- **Size:** S
-- **One weekly run:** yes
-- **Files:** `lib/push/dispatcher.ts`, `lib/push/alert-copy.ts`, `lib/push/types.ts`, `lib/airports.ts`, `components/AlertsSettings.tsx`
-- **Acceptance:** opt-in toggle on /settings/alerts; fires once when the last matching bird lands, only when the last fix was descending or within 3 nm of a field (`inferArrival`), otherwise stays silent; replaces the takeoff notification by tag; legacy prefs unchanged; node:test for the landing rule.
-- **Blog line:** Opt in and you get one more ping when the last bird is down, so you can leave the phone in your pocket.
-
 ### B60 · Announced emphasis patrols
 - **Route:** `/weekend`
 - **Why:** WSP and the Traffic Safety Commission announce emphasis patrols ahead of time, with dates, roads and sometimes the aviation unit, including a statewide motorcycle safety emphasis each July. It is public, sourced and aimed at riders, and nothing on the site shows it. (CC)
@@ -366,6 +358,7 @@ One line each; expand into a full item before building. AG = Antigravity, CC = C
 ## Shipped
 
 <!-- The weekly job prepends one line per shipped item: - YYYY-MM-DD · B0x · Title · #PR -->
+- 2026-12-06 · B59 · All-clear push when the last bird lands · #265
 - 2026-12-06 · B57a · Ride mode says when the sky goes unknown in a dead zone, and when reads come back · #264
 - 2026-12-06 · B11 · Badge rides the shared aircraft poll · #260
 - 2026-12-06 · B12 · Key indexes replace the Redis SCANs · #254

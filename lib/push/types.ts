@@ -61,6 +61,8 @@ export type AlertPrefs = {
   tz: string;
   /** Opt-in Friday 18:00 PT weekend outlook push (B55). Off unless true. */
   weekend?: boolean;
+  /** Opt-in all-clear push when the last followed bird lands (B59). Off unless true. */
+  allClear?: boolean;
 };
 
 export const DEFAULT_PREFS: AlertPrefs = {
