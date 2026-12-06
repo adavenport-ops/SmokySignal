@@ -8,8 +8,8 @@ import { unstable_cache } from "next/cache";
 import type { Metadata } from "next";
 import { SS_TOKENS } from "@/lib/tokens";
 import { AGENCY, agencyCodeBySlug } from "@/lib/agencies";
-import { agencyDescription, agencySummary, agencyTitleName, type AgencySummary } from "@/lib/agency-page";
-import { getRegistry } from "@/lib/registry";
+import { agencyDescription, agencySlugs, agencySummary, agencyTitleName, type AgencySummary } from "@/lib/agency-page";
+import { getRegistry, getRegistryCached } from "@/lib/registry";
 import { getRollupIndex, getRollups } from "@/lib/rollup";
 import { missionLabel, sourceLabel } from "@/lib/role-display";
 import { formatTs } from "@/lib/time";
@@ -23,7 +23,14 @@ import { pageMeta } from "@/lib/seo/site";
 import { agencyMetaDescription, agencyTitle } from "@/lib/seo/meta-fit";
 import type { FleetEntry } from "@/lib/types";
 
-export const dynamic = "force-dynamic";
+// Static per agency, rebuilt every 10 minutes; every KV read goes through
+// the data cache.
+export const revalidate = 600;
+
+/** Every agency page is built at deploy time; unknown slugs 404. */
+export function generateStaticParams(): { slug: string }[] {
+  return agencySlugs().map(({ slug }) => ({ slug }));
+}
 
 /** Rollup days read. A year and a bit, like the logbook. */
 const MAX_ROLLUP_DAYS = 400;
@@ -41,7 +48,7 @@ async function loadSummary(code: string): Promise<AgencySummary | null> {
     return await unstable_cache(() => readSummary(code), ["agency-v1", code], { revalidate: 600 })();
   } catch (e) {
     console.warn(`[agency] ${code} rollup read failed:`, e);
-    const fleet: FleetEntry[] = await getRegistry().catch(() => []);
+    const fleet: FleetEntry[] = await getRegistryCached().catch(() => []);
     return agencySummary({ code, fleet, docs: [], nowMs: Date.now() });
   }
 }

@@ -186,6 +186,7 @@ and claim 62 asserts the gate itself.
   intentionally empty — `vercel env pull` cannot decrypt sensitive
   vars from production. Generate fresh values manually if you need
   push to work in preview deploys.
+- Static and ISR pages that read KV: the Upstash client uses `cache: "no-cache"` (`lib/cache.ts`), because Next 14 throws on any `no-store` fetch during static generation, even inside `unstable_cache`, and try/catch fallbacks then cached the fallback (ISR /help showed the seed registry). In a static or ISR page every KV read must go through `unstable_cache` (`getRegistryCached()`, `loadLedgerRows()`, `getDataSince()`); a direct read marks the route dynamic at build, and during ISR regeneration can break it. /about, /program, /agency/[slug] (all slugs prebuilt), /weekend, /data are ISR (10 min, 5 min while the registry cache is the shorter); /help hourly.
 - KV key construction: route through `lib/storage-keys.ts` (`trackKey()`,
   `spotKey()`, `hotzonesCurrentKey()`, etc.) instead of inlining
   string literals like `\`tracks:\${tail}:\${date}\``. The default-region

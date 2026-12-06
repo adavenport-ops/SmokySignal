@@ -10,6 +10,7 @@
 // 5-second in-memory cache fronts every read so /api/aircraft (called
 // every 10s) doesn't hammer KV.
 
+import { revalidateTag, unstable_cache } from "next/cache";
 import { getRedis } from "./cache";
 import { backupVerified } from "./registry-backup";
 import { FLEET as SEED, REMOVED_TAILS } from "./seed";
@@ -73,8 +74,27 @@ export async function getRegistry(): Promise<FleetEntry[]> {
   return value;
 }
 
+/** Data-cache tag on getRegistryCached(); saveRegistry() revalidates it. */
+export const REGISTRY_TAG = "registry";
+
+/**
+ * getRegistry() through the data cache, for static and ISR pages: a KV read
+ * there must sit inside unstable_cache, or it marks the route dynamic (and
+ * a fetch outside it during ISR regeneration breaks the page). Five minutes,
+ * and saveRegistry() drops it at once.
+ */
+export const getRegistryCached = unstable_cache(() => getRegistry(), ["registry-v1"], {
+  revalidate: 300,
+  tags: [REGISTRY_TAG],
+});
+
 export function invalidateRegistryCache(): void {
   memCache = null;
+  try {
+    revalidateTag(REGISTRY_TAG);
+  } catch {
+    // Outside a Next request (scripts): no data cache to drop.
+  }
 }
 
 /**

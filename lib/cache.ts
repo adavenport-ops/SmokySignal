@@ -24,6 +24,14 @@ export async function getRedis(): Promise<Redis | null> {
   _redis = new Redis({
     url: process.env.KV_REST_API_URL!,
     token: process.env.KV_REST_API_TOKEN!,
+    // "no-cache", not the client default "no-store". Next 14 throws a
+    // DynamicServerError for any `cache: "no-store"` fetch during static
+    // generation, even inside unstable_cache, so a static or ISR page could
+    // never read KV: try/catch fallbacks swallowed the error and cached the
+    // fallback instead (ISR /help served the seed registry). "no-cache" is
+    // still never stored in the data cache (revalidate 0), and outside
+    // unstable_cache it still marks the route dynamic; it just doesn't throw.
+    cache: "no-cache",
   });
   return _redis;
 }
