@@ -95,6 +95,7 @@ function mergePrefs(partial?: Partial<AlertPrefs>): AlertPrefs {
   const tails = sanitizeTails(partial.tails);
   if (tails !== undefined) merged.tails = tails;
   if (partial.weekend === true) merged.weekend = true;
+  if (partial.allClear === true) merged.allClear = true;
   return merged;
 }
 
