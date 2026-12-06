@@ -4345,4 +4345,39 @@ test.describe("p14 live-prod audit · sat-nav camera files", () => {
     });
     expect(pass).toBe(true);
   });
+
+  test("118. /story: four plates and sourced chapters; the 404 mark orbits and is visible; /about links the story", async ({ page }) => {
+    await page.goto("/story", { waitUntil: "networkidle" });
+    const plates = await page.locator('[data-testid^="story-plate-"] svg[role="img"]').count();
+    const chapters = await page.locator('[data-testid^="story-"] h2').count();
+    const sources = await page.locator('a[href*="wsp.wa.gov"], a[href*="knkx.org"]').count();
+    const faq = await page.locator('script[type="application/ld+json"]').evaluateAll((els) =>
+      els.some((e) => (e.textContent ?? "").includes('"FAQPage"')),
+    );
+    const storyShot = await shot(page, "118-story");
+    await page.goto("/this-page-does-not-exist-118", { waitUntil: "networkidle" });
+    const orbit = await page.locator("svg[data-orbit-mark]").count();
+    const motion = await page.locator("svg[data-orbit-mark] animateMotion").count();
+    // The mark used to render #000 on the near-black page; its colour must be light enough to see.
+    const hatColor = await page
+      .locator("svg[data-orbit-mark]")
+      .first()
+      .evaluate((el) => getComputedStyle(el).color)
+      .catch(() => "");
+    const lum = (() => {
+      const m = /rgb\((\d+), (\d+), (\d+)\)/.exec(hatColor);
+      return m ? (Number(m[1]) + Number(m[2]) + Number(m[3])) / 3 : 0;
+    })();
+    await page.goto("/about", { waitUntil: "networkidle" });
+    const aboutLink = await page.locator('[data-testid="about-story-link"][href="/story"]').count();
+    const pass = plates === 4 && chapters >= 4 && sources >= 2 && faq && orbit === 1 && motion === 1 && lum > 60 && aboutLink === 1;
+    record({
+      claim: "/story shows four line-art plates with sourced chapters and FAQ data; the 404 orbit mark is drawn in a visible colour; /about links the story",
+      category: pass ? "working_as_designed" : plates === 0 ? "unshipped" : "confirmed_bug",
+      pass,
+      evidence: `plates=${plates} chapters=${chapters} sources=${sources} faq=${faq} orbit=${orbit} motion=${motion} color=${hatColor} lum=${lum.toFixed(0)} aboutLink=${aboutLink}`,
+      screenshot: storyShot,
+    });
+    expect(pass).toBe(true);
+  });
 });

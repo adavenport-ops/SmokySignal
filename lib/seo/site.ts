@@ -130,6 +130,7 @@ export const STATIC_ROUTES: readonly StaticRoute[] = [
   { path: "/stats", changeFrequency: "daily", priority: 0.6 },
   { path: "/data", changeFrequency: "daily", priority: 0.7 },
   { path: "/about", changeFrequency: "monthly", priority: 0.6 },
+  { path: "/story", changeFrequency: "monthly", priority: 0.5 },
   { path: "/help", changeFrequency: "monthly", priority: 0.6 },
   { path: "/help/iphone", changeFrequency: "monthly", priority: 0.6 },
   { path: "/help/siri", changeFrequency: "monthly", priority: 0.5 },

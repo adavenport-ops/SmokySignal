@@ -5,12 +5,7 @@
 // lib/brand/glyph.ts. The icon files in public/icons/ are generated
 // from that same source — keep these in lockstep.
 
-import {
-  COLORS,
-  markPaths,
-  markPathsCompact,
-  mono as monoSvg,
-} from "@/lib/brand/glyph";
+import { COLORS, markPaths, markPathsCompact } from "@/lib/brand/glyph";
 import { SS_TOKENS } from "@/lib/tokens";
 
 type LogoProps = {
@@ -42,18 +37,10 @@ export function Logo({
   const paths = compact ? markPathsCompact(accent) : markPaths(accent);
 
   if (!wordmark) {
-    if (mono) {
-      const inner = monoSvg(size, compact);
-      return (
-        <span
-          className={className}
-          aria-label="SmokySignal"
-          role="img"
-          dangerouslySetInnerHTML={{ __html: inner }}
-          style={{ display: "inline-flex", lineHeight: 0 }}
-        />
-      );
-    }
+    // mono draws in currentColor through the same path as the colour mark.
+    // It used glyph.mono(), which hard-codes #000 (made for pinned-tab
+    // icons) and left the 404 and offline marks black on the near-black
+    // page.
     return (
       <svg
         xmlns="http://www.w3.org/2000/svg"

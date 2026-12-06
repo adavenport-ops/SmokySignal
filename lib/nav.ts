@@ -317,6 +317,14 @@ export function navSections(nowMs: number = Date.now()): NavSection[] {
           keywords: ["about", "program", "flir", "how it works", "agencies", "wsp", "ads-b"],
         },
         {
+          id: "story",
+          label: "Why Smokey",
+          blurb: "The hat, the CB word and the plane",
+          href: "/story",
+          icon: "program",
+          keywords: ["why smokey", "name", "story", "origin", "campaign hat", "cb", "channel 19", "bear in the air", "smokey bear", "smokey and the bandit"],
+        },
+        {
           id: "blog",
           label: "Blog",
           blurb: "What shipped, and when the bird flew each week",

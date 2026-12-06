@@ -136,22 +136,17 @@ body {
   }
 }
 
-@keyframes ss-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+/* OrbitMark (lib/brand/orbit.ts): SMIL ignores reduced motion, so the SVG
+   carries the moving blip and the still mark, and exactly one shows. */
+.ss-orbit-still {
+  display: none;
 }
-
-.ss-spin {
-  animation: ss-spin 14s linear infinite;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .ss-spin {
-    animation: none;
+  .ss-orbit-live {
+    display: none;
+  }
+  .ss-orbit-still {
+    display: inline;
   }
 }
 
