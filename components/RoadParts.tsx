@@ -3,7 +3,8 @@
 // purpose: orange is reserved for "Smokey is up".
 
 import { SS_TOKENS } from "@/lib/tokens";
-import { fmtDurationHuman, formatTs } from "@/lib/time";
+import { fmtDurationHuman } from "@/lib/time";
+import { Ts } from "./Ts";
 import { roleBadgeStyle, roleBadgeText } from "@/lib/role-display";
 import { passBadgeLabel, type RoadPass, type RoadSummary } from "@/lib/road";
 import { missionLabel } from "@/lib/role-display";
@@ -185,7 +186,7 @@ export function Missions({
   );
 }
 
-export function RecentPasses({ passes, hour12 }: { passes: RoadPass[]; hour12: boolean }) {
+export function RecentPasses({ passes }: { passes: RoadPass[] }) {
   return (
     <section className={styles.card} data-testid="road-recent">
       <h2 className={`ss-eyebrow ${styles.sectionTitle}`}>Recent passes</h2>
@@ -202,7 +203,7 @@ export function RecentPasses({ passes, hour12 }: { passes: RoadPass[]; hour12: b
                 <RowBadge pass={p} />
               </div>
               <span className="ss-mono" style={{ fontSize: 12, color: SS_TOKENS.fg1 }}>
-                {formatTs(p.startTs, "datetime", { hour12 })} · {fmtMinutes(p.minutes)}
+                <Ts ts={p.startTs} style="datetime" /> · {fmtMinutes(p.minutes)}
                 {p.place ? ` · ${p.place}` : ""}
                 {p.pattern ? " · pattern" : ""}
               </span>
@@ -214,7 +215,7 @@ export function RecentPasses({ passes, hour12 }: { passes: RoadPass[]; hour12: b
   );
 }
 
-export function RecentEvents({ summary, hour12 }: { summary: RoadSummary; hour12: boolean }) {
+export function RecentEvents({ summary }: { summary: RoadSummary }) {
   if (summary.events.length === 0) return null;
   return (
     <section className={styles.card} data-testid="road-events">
@@ -224,7 +225,7 @@ export function RecentEvents({ summary, hour12 }: { summary: RoadSummary; hour12
           <li key={`${e.tail}-${e.ts}-${e.kind}`} className={styles.row}>
             <span style={{ fontSize: 13, color: SS_TOKENS.fg0 }}>{e.description}</span>
             <span className="ss-mono" style={{ fontSize: 12, color: SS_TOKENS.fg1 }}>
-              {formatTs(e.ts, "datetime", { hour12 })}
+              <Ts ts={e.ts} style="datetime" />
               {e.place ? ` · ${e.place}` : ""}
             </span>
           </li>

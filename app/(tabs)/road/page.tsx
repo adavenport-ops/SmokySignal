@@ -10,9 +10,9 @@ import styles from "@/components/pattern-pages.module.css";
 import { BackLink } from "@/components/BackLink";
 import { pageMeta } from "@/lib/seo/site";
 
-// The 30-day digest behind this page is cached for 5 minutes
-// (lib/history-digest.ts); the route itself renders per request.
-export const dynamic = "force-dynamic";
+// ISR, re-rendered at most every 5 minutes like the 30-day digest behind
+// it (lib/history-digest.ts).
+export const revalidate = 300;
 
 export const metadata = pageMeta({
   title: "Road history: flights over I-5, I-405 and SR-512",

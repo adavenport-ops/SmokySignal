@@ -3,8 +3,8 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { SS_TOKENS } from "@/lib/tokens";
 import { corridorById, emptyRoadSummary, roadCardHeadline } from "@/lib/road";
+import { CORRIDORS } from "@/lib/corridor";
 import { getHistoryDigest } from "@/lib/history-digest";
-import { getTimeFormatPref, isHour12 } from "@/lib/user-prefs";
 import { CoverageNote } from "@/components/CoverageNote";
 import {
   HourHistogram,
@@ -27,9 +27,14 @@ import { CAMERAS } from "@/lib/cameras-data";
 import { camerasNearRoad } from "@/lib/road-cameras";
 import { quietHeadline } from "@/lib/road-quiet";
 
-// Cookies (time-format pref) make the route dynamic; the 30-day digest
-// behind it is cached for 5 minutes (lib/history-digest.ts).
-export const dynamic = "force-dynamic";
+// ISR: every road is built ahead and re-rendered at most every 5 minutes,
+// the same window as the 30-day digest behind it (lib/history-digest.ts).
+// Times render in both clocks (components/Ts.tsx), so no cookie is read.
+export const revalidate = 300;
+
+export function generateStaticParams() {
+  return CORRIDORS.map((c) => ({ id: c.id }));
+}
 
 type Props = { params: { id: string } };
 
@@ -50,7 +55,6 @@ export function generateMetadata({ params }: Props): Metadata {
 export default async function RoadPage({ params }: Props) {
   const c = corridorById(params.id);
   if (!c) notFound();
-  const hour12 = isHour12(getTimeFormatPref());
   const digest = await getHistoryDigest();
   const s = digest.roads[c.id] ?? emptyRoadSummary(c);
   const area = digest.roadCoverage[c.id] ?? digest.coverage.weakest?.name ?? null;
@@ -118,13 +122,13 @@ export default async function RoadPage({ params }: Props) {
           ) : null}
 
           <HourHistogram hours={s.hourMinutes} />
-          <RecentPasses passes={s.recent} hour12={hour12} />
+          <RecentPasses passes={s.recent} />
         </div>
 
         <aside className={styles.col} aria-label={`${c.name} breakdown`}>
           <Stretches summary={s} />
           <Missions summary={s} />
-          <RecentEvents summary={s} hour12={hour12} />
+          <RecentEvents summary={s} />
           <RoadCamerasCard roadName={c.name} cams={camerasNearRoad(CAMERAS.cameras, c)} />
           <section className={styles.card}>
             <h2 className={`ss-eyebrow ${styles.sectionTitle}`}>How this is counted</h2>

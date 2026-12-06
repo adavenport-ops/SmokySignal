@@ -1,15 +1,16 @@
 "use client";
 
-// "Anything up near Puyallup right now?" on a town page. The server
-// renders the answer from the cached snapshot; the shared 10 s poller
-// (lib/hooks/useAircraft.ts) keeps it current while the tab is visible.
+// "Anything up near Puyallup right now?" on a town page. The town page is
+// ISR, so the server renders the loading state, never a snapshot that may
+// be minutes old; the shared 10 s poller (lib/hooks/useAircraft.ts) fetches
+// on mount and keeps it current while the tab is visible.
 // Orange only when a Smokey tail is up near the town; green only when
 // nothing we track is airborne.
 
 import Link from "next/link";
 import { useAircraft } from "@/lib/hooks/useAircraft";
 import { townLiveLine, townLiveState } from "@/lib/town-live";
-import { formatTs } from "@/lib/time";
+import { Ts } from "./Ts";
 import { SS_TOKENS } from "@/lib/tokens";
 import type { Snapshot } from "@/lib/types";
 import styles from "./pattern-pages.module.css";
@@ -20,14 +21,12 @@ export function TownLive({
   name,
   lat,
   lon,
-  initial,
-  hour12,
+  initial = null,
 }: {
   name: string;
   lat: number;
   lon: number;
-  initial: Snapshot | null;
-  hour12: boolean;
+  initial?: Snapshot | null;
 }) {
   const snap = useAircraft(initial ?? EMPTY);
   const state = townLiveState(snap, { lat, lon });
@@ -58,7 +57,11 @@ export function TownLive({
         <span data-testid="town-live-line">{line}</span>
       </p>
       <p className="ss-mono" style={{ margin: "8px 0 0", fontSize: 12, lineHeight: 1.5, color: SS_TOKENS.fg1 }}>
-        {snap.fetched_at > 0 ? `As of ${formatTs(snap.fetched_at, "time", { hour12 })}. ` : ""}
+        {snap.fetched_at > 0 ? (
+          <>
+            As of <Ts ts={snap.fetched_at} style="time" />.{" "}
+          </>
+        ) : null}
         Only what receivers hear; a low pass can go unheard.{" "}
         <Link href="/radar" style={{ color: SS_TOKENS.fg0, textDecoration: "underline" }}>
           Live map

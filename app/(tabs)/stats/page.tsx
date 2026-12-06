@@ -11,20 +11,21 @@ import {
   type StatsSummary,
   type TailStat,
 } from "@/lib/rollup-core";
-import { formatTs, fmtDurationHuman } from "@/lib/time";
-import { getTimeFormatPref, isHour12 } from "@/lib/user-prefs";
+import { fmtDurationHuman, formatHour } from "@/lib/time";
+import { Hour, Ts } from "@/components/Ts";
 import { BackLink } from "@/components/BackLink";
 import { Related } from "@/components/Related";
 import { wrapYearFor } from "@/lib/nav";
 import { ScrollX } from "@/components/ScrollX";
 import { SeasonWrapCard } from "@/components/SeasonWrapCard";
 import { pageMeta } from "@/lib/seo/site";
-import { getRegistry } from "@/lib/registry";
+import { getRegistryCached } from "@/lib/registry";
 import { getDataSince } from "@/lib/data-since";
 
-// Cookies (time-format pref, flags in the tabs layout) make the route
-// dynamic; the KV reads behind it are cached for 5 minutes instead.
-export const dynamic = "force-dynamic";
+// ISR, re-rendered at most every 5 minutes like the rollup read behind it.
+// Times render in both clocks (components/Ts.tsx), so no cookie is read;
+// every KV read goes through unstable_cache (AGENTS.md, static/ISR pages).
+export const revalidate = 300;
 export const metadata = pageMeta({
   title: "Stats: daily flight hours for every tracked tail",
   description:
@@ -49,7 +50,6 @@ const loadStats = unstable_cache(
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
 
 export default async function StatsPage() {
-  const hour12 = isHour12(getTimeFormatPref());
   let stats: StatsSummary | null = null;
   try {
     stats = await loadStats();
@@ -57,7 +57,7 @@ export default async function StatsPage() {
     console.warn("[stats] load failed:", e);
   }
   const empty = !stats || stats.days_on_record === 0;
-  const known = new Set((await getRegistry()).map((f) => f.tail));
+  const known = new Set((await getRegistryCached()).map((f) => f.tail));
   const since = await getDataSince();
   // Days actually rolled up, not the calendar span from `since`.
   const spanDays = stats?.days_on_record ?? 0;
@@ -103,7 +103,7 @@ export default async function StatsPage() {
         </p>
       </section>
 
-      {empty ? <EmptyState /> : <StatsBody stats={stats!} hour12={hour12} known={known} />}
+      {empty ? <EmptyState /> : <StatsBody stats={stats!} known={known} />}
 
       <SeasonWrapCard />
 
@@ -147,7 +147,7 @@ function EmptyState() {
   );
 }
 
-function StatsBody({ stats, hour12, known }: { stats: StatsSummary; hour12: boolean; known: ReadonlySet<string> }) {
+function StatsBody({ stats, known }: { stats: StatsSummary; known: ReadonlySet<string> }) {
   const { totals, busiest_day: busiest, longest_sortie: longest } = stats;
   return (
     <>
@@ -175,14 +175,18 @@ function StatsBody({ stats, hour12, known }: { stats: StatsSummary; hour12: bool
           value={longest ? fmtDurationHuman(longest.duration_s) : "—"}
           sub={
             longest
-              ? `${longest.nickname ?? longest.tail} · ${formatTs(longest.start_ts, "datetime", { hour12 })}`
+              ? (
+                  <>
+                    {longest.nickname ?? longest.tail} · <Ts ts={longest.start_ts} style="datetime" />
+                  </>
+                )
               : "no flights logged"
           }
         />
       </section>
 
       <WeeklyBars stats={stats} />
-      <WeekGrid grid={stats.week_grid} hour12={hour12} days={stats.days_on_record} />
+      <WeekGrid grid={stats.week_grid} days={stats.days_on_record} />
       <TailTable rows={stats.per_tail} known={known} />
 
       <p
@@ -200,7 +204,7 @@ function StatsBody({ stats, hour12, known }: { stats: StatsSummary; hour12: bool
   );
 }
 
-function Tile({ label, value, sub }: { label: string; value: string; sub: string }) {
+function Tile({ label, value, sub }: { label: string; value: React.ReactNode; sub: React.ReactNode }) {
   return (
     <div
       style={{
@@ -300,7 +304,7 @@ function WeeklyBars({ stats }: { stats: StatsSummary }) {
   );
 }
 
-function WeekGrid({ grid, hour12, days }: { grid: number[][]; hour12: boolean; days: number }) {
+function WeekGrid({ grid, days }: { grid: number[][]; days: number }) {
   let max = 0;
   let peak: { dow: number; hour: number; min: number } | null = null;
   for (let d = 0; d < 7; d++) {
@@ -312,9 +316,17 @@ function WeekGrid({ grid, hour12, days }: { grid: number[][]; hour12: boolean; d
       }
     }
   }
-  const summary = peak
-    ? `Most time aloft: ${DAYS[peak.dow]} ${fmtHour(peak.hour, hour12)} PT, ${Math.round(peak.min)} min over ${days} day${days === 1 ? "" : "s"}.`
-    : "No time aloft logged yet.";
+  const tail = peak ? ` PT, ${Math.round(peak.min)} min over ${days} day${days === 1 ? "" : "s"}.` : "";
+  // aria-label is a plain string, so it stays on the 24-hour brand default.
+  const summary = peak ? `Most time aloft: ${DAYS[peak.dow]} ${formatHour(peak.hour)}${tail}` : "No time aloft logged yet.";
+  const summaryText = peak ? (
+    <>
+      Most time aloft: {DAYS[peak.dow]} <Hour h={peak.hour} />
+      {tail}
+    </>
+  ) : (
+    summary
+  );
   return (
     <section data-testid="stats-grid">
       <SectionHead
@@ -353,7 +365,7 @@ function WeekGrid({ grid, hour12, days }: { grid: number[][]; hour12: boolean; d
         </div>
       </ScrollX>
       <p className="ss-mono" style={{ fontSize: 12, color: SS_TOKENS.fg1, margin: "8px 0 0" }}>
-        {summary}
+        {summaryText}
       </p>
     </section>
   );
@@ -485,10 +497,3 @@ function fmtHours(seconds: number): string {
   return (seconds / 3600).toFixed(1);
 }
 
-function fmtHour(h: number, hour12: boolean): string {
-  if (!hour12) return `${String(h).padStart(2, "0")}:00`;
-  if (h === 0) return "12:00 AM";
-  if (h < 12) return `${h}:00 AM`;
-  if (h === 12) return "12:00 PM";
-  return `${h - 12}:00 PM`;
-}
