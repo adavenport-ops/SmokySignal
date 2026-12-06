@@ -10,13 +10,13 @@ import { BackLink } from "@/components/BackLink";
 import { ScrollX } from "@/components/ScrollX";
 import { SeasonWrapCard } from "@/components/SeasonWrapCard";
 import { pageMeta } from "@/lib/seo/site";
-import { getRegistry } from "@/lib/registry";
+import { getRegistryCached } from "@/lib/registry";
 import { JsonLd } from "@/components/JsonLd";
 import { breadcrumbJsonLd, datasetJsonLd } from "@/lib/seo/jsonld";
 
-// Cookies in the tabs layout make the route dynamic; the KV reads behind
-// it are cached for 10 minutes (lib/rollup-read.ts).
-export const dynamic = "force-dynamic";
+// Static, rebuilt every 10 minutes. Every KV read goes through the data
+// cache (lib/rollup-read.ts, getRegistryCached, getDataSince).
+export const revalidate = 600;
 export const metadata = pageMeta({
   title: "Data and CSV: open flight-hours dataset",
   description:
@@ -35,7 +35,7 @@ export default async function DataPage() {
     failed = true;
     console.warn("[data] load failed:", e);
   }
-  const known = new Set((await getRegistry()).map((f) => f.tail));
+  const known = new Set((await getRegistryCached()).map((f) => f.tail));
   const since = await getDataSince();
   const months = ledgerMonths(rows);
   // Newest month first; missions keep their canonical order within it.

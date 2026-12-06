@@ -3,13 +3,14 @@ import { SS_TOKENS, TYPE } from "@/lib/tokens";
 import { Tooltip } from "@/components/Tooltip";
 import { Logo } from "@/components/brand/Logo";
 import { absUrl, pageMeta } from "@/lib/seo/site";
-import { getRegistry } from "@/lib/registry";
+import { getRegistryCached } from "@/lib/registry";
 import { JsonLd } from "@/components/JsonLd";
 import { KeyFacts } from "@/components/KeyFacts";
 import { organizationJsonLd } from "@/lib/seo/jsonld";
 import { MoreSheet } from "@/components/MoreSheet";
 
-export const dynamic = "force-dynamic";
+// Static, rebuilt every 10 minutes; registry via the data cache.
+export const revalidate = 600;
 
 // The Beacon how-to (Home Assistant + ESP32) lives in the public repo.
 const BEACON_DOC_URL =
@@ -26,7 +27,7 @@ export const metadata = pageMeta({
 // recently-up tails, then every section of the app (the same map as the
 // desktop sidebar, from lib/nav.ts). Direct links land here on any screen.
 export default async function AboutPage() {
-  const fleet = await getRegistry();
+  const fleet = await getRegistryCached();
   return (
     <main className="ss-page" style={{ gap: 22 }}>
       <JsonLd data={organizationJsonLd()} />

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getRegistry } from "@/lib/registry";
+import { getRegistryCached } from "@/lib/registry";
 import { SS_TOKENS } from "@/lib/tokens";
 import type { FleetEntry, Mission } from "@/lib/types";
 import { MISSIONS, isRotorcraftModel, normalizeMission } from "@/lib/mission";
@@ -19,7 +19,8 @@ import { pageMeta } from "@/lib/seo/site";
 // isn't. Agency + airframe lists render from the live registry, with
 // tentative entries marked. Unsourced facts say "We don't know."
 
-export const dynamic = "force-dynamic";
+// Static, rebuilt every 10 minutes; registry via the data cache.
+export const revalidate = 600;
 
 // Keep the static brand card here. The live status card is the home
 // route's image and would otherwise cascade into this segment.
@@ -137,7 +138,7 @@ const GLOSSARY: Array<[string, string]> = [
 ];
 
 export default async function ProgramPage() {
-  const fleet = await getRegistry();
+  const fleet = await getRegistryCached();
   const agencies = groupByOperator(fleet);
   const airframes = groupByModel(fleet);
 

@@ -6,7 +6,7 @@ import { Related } from "@/components/Related";
 import { simplePageJsonLd } from "@/lib/seo/jsonld";
 import { pageMeta } from "@/lib/seo/site";
 import { SS_TOKENS, TYPE } from "@/lib/tokens";
-import { getRegistry } from "@/lib/registry";
+import { getRegistryCached } from "@/lib/registry";
 import { resolveAllowedTails } from "@/lib/mission";
 import { getRollupIndex, getRollups } from "@/lib/rollup";
 import {
@@ -19,7 +19,8 @@ import {
   type WeekendOutlook,
 } from "@/lib/weekend-outlook";
 
-export const dynamic = "force-dynamic";
+// Static, rebuilt every 10 minutes; every KV read goes through the data cache.
+export const revalidate = 600;
 
 const TITLE = "Weekend outlook: how the last eight Saturdays and Sundays went";
 const DESCRIPTION =
@@ -57,7 +58,7 @@ function fmtMin(m: number): string {
 export default async function WeekendPage() {
   let outlook: WeekendOutlook | null = null;
   try {
-    const fleet = await getRegistry();
+    const fleet = await getRegistryCached();
     const allowed = resolveAllowedTails(fleet, { roles: ["police"] });
     outlook = await loadOutlook(allowed ? [...allowed].sort() : null, Math.floor(Date.now() / 3_600_000));
   } catch (e) {
