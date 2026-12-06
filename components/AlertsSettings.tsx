@@ -32,8 +32,11 @@ import { DEFAULT_MISSIONS, MISSIONS } from "@/lib/mission";
 import { isAlertMission, missionBlurb, missionLabel } from "@/lib/role-display";
 import {
   DEFAULT_PROXIMITY_NM,
+  DEFAULT_PROXIMITY_CLOSE_NM,
+  getProximityCloseNm,
   getProximityThresholdNm,
   isProximityEnabled,
+  setProximityCloseNm,
   setProximityEnabled,
   setProximityThresholdNm,
 } from "@/lib/proximity-alert";
@@ -75,6 +78,7 @@ export function AlertsSettings({ tails: registry = [] }: { tails?: TailOption[] 
   const [busy, setBusy] = useState(false);
   const [proximityOn, setProximityOn] = useState<boolean>(false);
   const [proximityNm, setProximityNm] = useState<number>(DEFAULT_PROXIMITY_NM);
+  const [proximityCloseNm, setProximityCloseNmState] = useState<number>(DEFAULT_PROXIMITY_CLOSE_NM);
   const [voiceOn, setVoiceOn] = useState<boolean>(false);
   const [voiceSupported, setVoiceSupported] = useState<boolean>(true);
   const [tonesOn, setTonesOn] = useState<boolean>(true);
@@ -88,6 +92,7 @@ export function AlertsSettings({ tails: registry = [] }: { tails?: TailOption[] 
   useEffect(() => {
     setProximityOn(isProximityEnabled());
     setProximityNm(getProximityThresholdNm());
+    setProximityCloseNmState(getProximityCloseNm());
     setVoiceOn(isVoiceModeEnabled());
     setVoiceSupported(isVoiceModeSupported());
     setTonesOn(areEarconsEnabled());
@@ -503,67 +508,59 @@ export function AlertsSettings({ tails: registry = [] }: { tails?: TailOption[] 
               position; pure client logic. */}
           <Section id="proximity" eyebrow="Proximity">
             <p style={{ fontSize: 13, color: SS_TOKENS.fg1, margin: 0, lineHeight: 1.45 }}>
-              While the app is open and GPS is granted, ping me when a
-              tracked bird gets within range.
+              While the app is open and GPS is granted, ping me twice as a
+              tracked bird comes in: a heads-up when it is in the area, and a
+              closer call when it is near. Each fires once per pass.
             </p>
-            <div
-              style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 10 }}
+            <label
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 8,
+                minHeight: TAP_MIN,
+                marginTop: 10,
+                cursor: "pointer",
+              }}
             >
-              <label
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 8,
-                  minHeight: TAP_MIN,
-                  cursor: "pointer",
-                }}
-              >
-                <input
-                  type="checkbox"
-                  checked={proximityOn}
-                  onChange={(e) => {
-                    const next = e.target.checked;
-                    setProximityOn(next);
-                    setProximityEnabled(next);
-                  }}
-                />
-                <span className="ss-mono" style={{ fontSize: 13, letterSpacing: ".04em" }}>
-                  ENABLED
-                </span>
-              </label>
-              <span style={{ flex: 1 }} />
               <input
-                type="number"
-                min={1}
-                max={50}
-                value={proximityNm}
+                type="checkbox"
+                checked={proximityOn}
                 onChange={(e) => {
-                  const n = Number(e.target.value);
-                  if (Number.isFinite(n) && n > 0) {
-                    setProximityNm(n);
-                    setProximityThresholdNm(n);
-                  }
-                }}
-                disabled={!proximityOn}
-                aria-label="Proximity threshold in nautical miles"
-                style={{
-                  width: 64,
-                  minHeight: TAP_MIN,
-                  padding: "6px 8px",
-                  background: SS_TOKENS.bg2,
-                  border: `.5px solid ${SS_TOKENS.hairline2}`,
-                  borderRadius: 6,
-                  color: SS_TOKENS.fg0,
-                  fontFamily: "var(--font-mono)",
-                  fontSize: 13,
-                  textAlign: "right",
-                  opacity: proximityOn ? 1 : 0.5,
+                  const next = e.target.checked;
+                  setProximityOn(next);
+                  setProximityEnabled(next);
                 }}
               />
-              <span className="ss-mono" style={{ fontSize: 12, color: SS_TOKENS.fg1 }}>
-                NM
+              <span className="ss-mono" style={{ fontSize: 13, letterSpacing: ".04em" }}>
+                ENABLED
               </span>
-            </div>
+            </label>
+            <ProximityRingInput
+              label="HEADS-UP"
+              hint="In the area"
+              testId="proximity-ahead-nm"
+              value={proximityNm}
+              disabled={!proximityOn}
+              onChange={(n) => {
+                setProximityNm(n);
+                setProximityThresholdNm(n);
+              }}
+            />
+            <ProximityRingInput
+              label="CLOSE"
+              hint={
+                proximityCloseNm >= proximityNm
+                  ? "Same as heads-up: one ping only"
+                  : "Near you"
+              }
+              testId="proximity-close-nm"
+              value={proximityCloseNm}
+              disabled={!proximityOn}
+              onChange={(n) => {
+                setProximityCloseNmState(n);
+                setProximityCloseNm(n);
+              }}
+            />
           </Section>
 
           {/* Voice readback (NX4) — when an alert fires while the page
@@ -953,5 +950,62 @@ function IosNotPwaCard({
           : "Alerts only work after you Add to Home Screen. Tap Share, then Add to Home Screen, then open the app icon."}
       </p>
     </Card>
+  );
+}
+
+function ProximityRingInput({
+  label,
+  hint,
+  testId,
+  value,
+  disabled,
+  onChange,
+}: {
+  label: string;
+  hint: string;
+  testId: string;
+  value: number;
+  disabled: boolean;
+  onChange: (nm: number) => void;
+}) {
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 6 }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+        <span className="ss-mono" style={{ fontSize: 12, letterSpacing: ".06em", color: SS_TOKENS.fg0 }}>
+          {label}
+        </span>
+        <span style={{ fontSize: 13, color: SS_TOKENS.fg2 }}>{hint}</span>
+      </div>
+      <span style={{ flex: 1 }} />
+      <input
+        type="number"
+        min={1}
+        max={50}
+        value={value}
+        data-testid={testId}
+        onChange={(e) => {
+          const n = Number(e.target.value);
+          if (Number.isFinite(n) && n > 0) onChange(n);
+        }}
+        disabled={disabled}
+        aria-label={`${label.toLowerCase()} distance in nautical miles`}
+        style={{
+          width: 64,
+          minHeight: TAP_MIN,
+          padding: "6px 8px",
+          background: SS_TOKENS.bg2,
+          border: `.5px solid ${SS_TOKENS.hairline2}`,
+          borderRadius: 6,
+          color: SS_TOKENS.fg0,
+          fontFamily: "var(--font-mono)",
+          fontSize: 13,
+          textAlign: "right",
+          opacity: disabled ? 0.5 : 1,
+        }}
+      />
+      <span className="ss-mono" style={{ fontSize: 12, color: SS_TOKENS.fg1 }}>
+        NM
+      </span>
+    </div>
   );
 }

@@ -34,7 +34,7 @@ Every preference lives on your device — browser localStorage or a non-tracking
 
 **Voice readback** — Toggle on the radar. When armed, the page speaks the headline and tail count any time a state changes. Foreground only — your phone's screen has to be on and the tab visible.
 
-**Proximity ping** — Bell icon on the radar. When armed, plays a short ping any time an alert-tier tail comes within your chosen radius (default 8 nm). Browser-only; uses your device's geolocation.
+**Proximity ping** — Set in Settings, Alerts. Two steps while the app is open: a heads-up when a Smokey-class bird is in the area (default 5 nm), then a closer call when it is near (default 2 nm). Each fires once per pass, with its own tone when voice is on. Browser-only; uses your device's geolocation.
 
 **Custom zones** — [Your zones](/settings/zones) lets you draw geofences around your home, work, or favorite roads. When a Smokey enters a zone you've armed for alerts, it gets called out.
 

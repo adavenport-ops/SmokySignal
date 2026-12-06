@@ -4,8 +4,9 @@
 // service worker. No server-side rider position storage — this is
 // pure client-side logic per CLAUDE.md privacy posture.
 //
-// Per-tail cooldown via localStorage prevents re-firing on every
-// 10s poll while a plane orbits within the threshold.
+// Two tiers since B38 (lib/proximity-tiers.ts): a heads-up at the outer
+// ring, a close call at the inner one, each once per pass. Pass state
+// lives in localStorage so a reload mid-pass does not re-fire.
 
 "use client";
 
@@ -13,26 +14,47 @@ import { haversineNm } from "./geo";
 import type { Aircraft, FleetRole, PoliceUnit } from "./types";
 import { countsAsSmokey } from "./mission";
 import { speakAlert } from "./voice-mode";
+import {
+  DEFAULT_AHEAD_NM,
+  DEFAULT_CLOSE_NM,
+  clampNm,
+  parseNm,
+  parsePassState,
+  planProximityTiers,
+  proximityCopy,
+  type PassState,
+  type ProximityTier,
+} from "./proximity-tiers";
 
 export const PROXIMITY_THRESHOLD_KEY = "ss_proximity_threshold_nm";
+export const PROXIMITY_CLOSE_KEY = "ss_proximity_close_nm";
 export const PROXIMITY_ENABLED_KEY = "ss_proximity_enabled";
-export const DEFAULT_PROXIMITY_NM = 5;
-const COOLDOWN_MS = 15 * 60 * 1000;
-const COOLDOWN_PREFIX = "ss_proximity_seen:";
+export const PROXIMITY_PASSES_KEY = "ss_proximity_passes";
+export const DEFAULT_PROXIMITY_NM = DEFAULT_AHEAD_NM;
+export const DEFAULT_PROXIMITY_CLOSE_NM = DEFAULT_CLOSE_NM;
+// Pre-B38 per-tail cooldown keys. Swept once on first read.
+const LEGACY_COOLDOWN_PREFIX = "ss_proximity_seen:";
 
-
+/** Outer ring (heads-up), nm. */
 export function getProximityThresholdNm(): number {
   if (typeof window === "undefined") return DEFAULT_PROXIMITY_NM;
-  const raw = window.localStorage.getItem(PROXIMITY_THRESHOLD_KEY);
-  const n = Number(raw);
-  if (!Number.isFinite(n) || n <= 0 || n > 50) return DEFAULT_PROXIMITY_NM;
-  return n;
+  return parseNm(window.localStorage.getItem(PROXIMITY_THRESHOLD_KEY), DEFAULT_PROXIMITY_NM);
 }
 
 export function setProximityThresholdNm(nm: number): void {
   if (typeof window === "undefined") return;
-  const clamped = Math.max(1, Math.min(50, Math.round(nm)));
-  window.localStorage.setItem(PROXIMITY_THRESHOLD_KEY, String(clamped));
+  window.localStorage.setItem(PROXIMITY_THRESHOLD_KEY, String(clampNm(nm)));
+}
+
+/** Inner ring (close), nm. */
+export function getProximityCloseNm(): number {
+  if (typeof window === "undefined") return DEFAULT_PROXIMITY_CLOSE_NM;
+  return parseNm(window.localStorage.getItem(PROXIMITY_CLOSE_KEY), DEFAULT_PROXIMITY_CLOSE_NM);
+}
+
+export function setProximityCloseNm(nm: number): void {
+  if (typeof window === "undefined") return;
+  window.localStorage.setItem(PROXIMITY_CLOSE_KEY, String(clampNm(nm)));
 }
 
 export function isProximityEnabled(): boolean {
@@ -45,18 +67,24 @@ export function setProximityEnabled(on: boolean): void {
   window.localStorage.setItem(PROXIMITY_ENABLED_KEY, on ? "1" : "0");
 }
 
-function recentlySeen(tail: string): boolean {
-  if (typeof window === "undefined") return false;
-  const raw = window.localStorage.getItem(`${COOLDOWN_PREFIX}${tail}`);
-  if (!raw) return false;
-  const ts = Number(raw);
-  if (!Number.isFinite(ts)) return false;
-  return Date.now() - ts < COOLDOWN_MS;
+function sweepLegacyCooldowns(): void {
+  const ls = window.localStorage;
+  const stale: string[] = [];
+  for (let i = 0; i < ls.length; i++) {
+    const k = ls.key(i);
+    if (k && k.startsWith(LEGACY_COOLDOWN_PREFIX)) stale.push(k);
+  }
+  for (const k of stale) ls.removeItem(k);
 }
 
-function markSeen(tail: string): void {
-  if (typeof window === "undefined") return;
-  window.localStorage.setItem(`${COOLDOWN_PREFIX}${tail}`, String(Date.now()));
+function loadPasses(): PassState {
+  const raw = window.localStorage.getItem(PROXIMITY_PASSES_KEY);
+  if (raw == null) sweepLegacyCooldowns();
+  return parsePassState(raw);
+}
+
+function savePasses(state: PassState): void {
+  window.localStorage.setItem(PROXIMITY_PASSES_KEY, JSON.stringify(state));
 }
 
 export type ProximityHit = {
@@ -65,43 +93,54 @@ export type ProximityHit = {
   role: FleetRole;
   policeUnit?: PoliceUnit;
   distanceNm: number;
+  tier: ProximityTier;
 };
 
 /**
- * Returns alert-tier aircraft inside the threshold that haven't fired
- * a notification within the cooldown window. Caller is responsible for
- * actually firing notifications and (on success) calling markSeen.
+ * Alert-class aircraft that cross into a ring this poll. Updates the
+ * stored pass state, so call once per poll.
  */
 export function detectProximityHits(
   aircraft: Aircraft[],
   rider: { lat: number; lon: number },
-  thresholdNm: number,
+  aheadNm: number,
+  closeNm: number = getProximityCloseNm(),
 ): ProximityHit[] {
-  const hits: ProximityHit[] = [];
+  if (typeof window === "undefined") return [];
+  const byTail = new Map<string, Aircraft>();
+  const candidates: { tail: string; distanceNm: number }[] = [];
   for (const a of aircraft) {
     if (!a.airborne) continue;
     if (a.lat == null || a.lon == null) continue;
     if (!countsAsSmokey(a)) continue;
-    if (recentlySeen(a.tail)) continue;
-    const d = haversineNm(rider.lat, rider.lon, a.lat, a.lon);
-    if (d <= thresholdNm) {
-      hits.push({
-        tail: a.tail,
-        nickname: a.nickname,
-        role: a.role,
-        policeUnit: a.policeUnit,
-        distanceNm: d,
-      });
-    }
+    byTail.set(a.tail, a);
+    candidates.push({ tail: a.tail, distanceNm: haversineNm(rider.lat, rider.lon, a.lat, a.lon) });
   }
-  return hits;
+  const plan = planProximityTiers({
+    candidates,
+    aheadNm,
+    closeNm,
+    state: loadPasses(),
+    nowMs: Date.now(),
+  });
+  savePasses(plan.state);
+  return plan.fire.map((f) => {
+    const a = byTail.get(f.tail)!;
+    return {
+      tail: f.tail,
+      nickname: a.nickname,
+      role: a.role,
+      policeUnit: a.policeUnit,
+      distanceNm: f.distanceNm,
+      tier: f.tier,
+    };
+  });
 }
 
 /**
- * Fire a local SW notification for each new proximity hit. Returns the
- * count of notifications successfully posted. Per-tail cooldown is
- * recorded only on successful post so a transient SW failure doesn't
- * silently swallow the next opportunity.
+ * Fire a local SW notification for each hit. Returns the count posted.
+ * The pass is already recorded, so a failed post is not retried: a
+ * missed heads-up still leaves the close call to fire.
  */
 export async function fireProximityNotifications(
   hits: ProximityHit[],
@@ -115,33 +154,25 @@ export async function fireProximityNotifications(
   if (!reg) return 0;
   let posted = 0;
   for (const h of hits) {
-    const name = h.nickname ?? h.tail;
-    const dist = h.distanceNm.toFixed(1);
+    const copy = proximityCopy({
+      name: h.nickname ?? h.tail,
+      tier: h.tier,
+      distanceNm: h.distanceNm,
+      wsp: h.policeUnit === "wsp",
+    });
     try {
-      const title = `${name} nearby`;
-      // Smokey umbrella: every alert-class proximity hit reads as
-      // Smokey. The smokey-class FLIR detail (Watching.) is preserved
-      // for fixed-wing speed enforcement; the rest collapse to a plain
-      // distance-only body since the title already names the plane.
-      const body =
-        h.policeUnit === "wsp"
-          ? `${dist} nm out. Watching.`
-          : `${dist} nm out.`;
-      await reg.showNotification(title, {
-        body,
+      await reg.showNotification(copy.title, {
+        body: copy.body,
         icon: "/icons/icon-192.png",
         badge: "/icons/favicon-96.png",
+        // One notification per tail: the close call replaces the heads-up.
         tag: `proximity-${h.tail}`,
-        data: { url: `/plane/${h.tail}`, tail: h.tail, kind: "proximity" },
+        data: { url: `/plane/${h.tail}`, tail: h.tail, kind: "proximity", tier: h.tier },
       });
-      // Voice-mode readback (no-op when off / unsupported). Title + body
-      // separated by a period so the synth pauses naturally; the "near"
-      // earcon goes first when tones are on.
-      speakAlert(`${title}. ${body}`, "near");
-      markSeen(h.tail);
+      speakAlert(copy.speech, copy.earcon);
       posted += 1;
     } catch {
-      // Best-effort. Don't markSeen on failure.
+      // Best-effort.
     }
   }
   return posted;

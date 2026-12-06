@@ -38,6 +38,59 @@ current month into full items here and ranks them.
 
 ## Ranked
 
+### B48 · Camera direction cones
+- **Route:** `/radar`
+- **Why:** A speed camera on the far side of a divided road does not see you. OSM often records which way a camera faces; using it cuts false callouts and shows riders what a camera covers.
+- **Size:** S
+- **One weekly run:** yes
+- **Files:** `lib/cameras.ts`, `scripts/cameras.ts`, `data/cameras/wa.json`, `components/CameraLayer.tsx`, `lib/camera-callouts.ts`
+- **Acceptance:** `direction` / `camera:direction` (degrees or compass points) parsed into `Camera.dir`; radar draws a short wedge for cameras with a direction; Ride mode skips a speed or red-light camera that faces away from the rider's travel; cameras without a direction behave as before; tests.
+- **Blog line:** Cameras on the radar show which way they face now, and Ride mode stops calling out the ones pointed at the other carriageway.
+
+### B49 · Cameras along a road
+- **Route:** `/road/i-5`
+- **Why:** Riders plan by road. The road pages already show where the bird works; the fixed cameras on the same road belong beside it.
+- **Size:** S
+- **One weekly run:** yes
+- **Files:** `lib/cameras.ts`, `lib/road.ts`, `app/(tabs)/road/[id]/page.tsx`
+- **Acceptance:** each /road/[id] lists speed and red-light cameras within about 0.3 nm of the corridor line, north to south, with town and count of plate readers; empty roads say so; tests on the corridor match.
+- **Blog line:** Every road page now lists the speed and red-light cameras along it.
+
+### B50 · Ride summary
+- **Route:** `/glance`
+- **Why:** After a ride, "what was up while I was out" closes the loop. It also shows riders the app was listening.
+- **Size:** M
+- **One weekly run:** yes
+- **Files:** `app/glance/GlanceView.tsx`, a new `lib/ride-summary.ts`
+- **Acceptance:** STOP RIDE shows a card: ride length, birds up during it, closest approach per bird (distance and time, Pacific 24-hour), cameras passed; computed on the device from the ride's own samples, never sent or stored past the session; tests.
+- **Blog line:** End a ride and SmokySignal tells you what was up while you were out, and how close it came. None of it leaves your phone.
+
+### B51 · Oregon cameras
+- **Route:** `/cameras`
+- **Why:** Portland and the I-5 corridor south have dense speed and red-light camera programs, and riders cross the river. First non-WA data, ahead of the Oregon launch.
+- **Size:** S
+- **One weekly run:** no (Overpass fetch runs on helm)
+- **Files:** `scripts/cameras.ts`, `lib/cameras.ts`, `lib/cameras-data.ts`, `data/cameras/or.json`
+- **Acceptance:** `npm run cameras -- --state OR` writes `data/cameras/or.json`; layer, /api/cameras and Ride callouts read both states; /cameras shows per-state counts; tests.
+- **Blog line:** Oregon's fixed cameras are on the map now, Portland included.
+
+### B52 · Quiet streak on road pages
+- **Route:** `/road/i-5`
+- **Why:** "Smokey has not worked SR-512 in 11 days" is the number a rider actually wants, and it costs one fold over data the road pages already read.
+- **Size:** S
+- **One weekly run:** yes
+- **Files:** `lib/road.ts`, `app/(tabs)/road/[id]/page.tsx`
+- **Acceptance:** each road page shows days since the last Smokey pass, and the longest quiet run in the last 90 days; honest wording when history is short; tests.
+- **Blog line:** Road pages now say how long since Smokey last worked them.
+
+### B53 · Weekend outlook
+- **Why:** Friday evening is when riders plan. A short read on Saturday and Sunday from the last eight weekends sets expectations before the ride.
+- **Size:** M
+- **One weekly run:** no (push schedule and copy need a decision)
+- **Files:** `lib/forecast-*.ts`, a new `app/(tabs)/weekend/page.tsx`, `lib/push/*`
+- **Acceptance:** /weekend shows, per weekend day, how often Smokey flew in the last eight, busiest hours and roads; an opt-in Friday 18:00 push links to it; tests.
+- **Blog line:** A weekend outlook every Friday: how the last eight Saturdays and Sundays went.
+
 ### B27 · Telegram go-live and locked-phone audio guide
 - **Why:** The only path that speaks with the phone locked is a messaging app the phone reads aloud (iPhone Announce Notifications, CarPlay, Android Auto). The Telegram bot is built and waits for a token.
 - **Size:** S
@@ -128,14 +181,6 @@ current month into full items here and ranks them.
 - **Blocked:** needs B35 shipped
 - **Acceptance:** per state: registry reviewed, region config, landing page, sitemap, llms.txt facts, IndexNow, blog paragraph; nothing launches with fewer than 3 confirmed police aircraft broadcasting.
 - **Blog line:** [State] is live: its patrol aircraft, hot roads and alerts.
-
-### B38 · Proximity tiers
-- **Why:** One threshold is either too chatty or too late. Two tiers (heads-up farther out, close nearer in) match how riders react.
-- **Size:** M
-- **One weekly run:** yes
-- **Files:** `lib/proximity-alert.ts`, `lib/push/dispatcher.ts`, `components/AlertsSettings.tsx`
-- **Acceptance:** riders set a heads-up and a close distance; different push copy, voice phrasing and earcon per tier; each tier fires once per pass; tests.
-- **Blog line:** Alerts come in two steps now: a heads-up when the bird is in the area, and a closer call when it is near.
 
 ### B01 · Corridor push alerts
 - **Why:** Riders care about their road, not the whole state. "Smokey up over SR-512" beats "Smokey up somewhere in WA".
@@ -276,6 +321,7 @@ current month into full items here and ranks them.
 ## Shipped
 
 <!-- The weekly job prepends one line per shipped item: - YYYY-MM-DD · B0x · Title · #PR -->
+- 2026-12-06 · B38 · Proximity tiers: a heads-up in the area, a closer call when near · #233
 - 2026-12-05 · B34a · Home state picker: Washington is the default and the only state lit · #232
 - 2026-12-05 · B44 · Monthly data report: draft generator for who flew, how much and where · #231
 - 2026-12-05 · B41 · Drone programs on agency pages, sourced, Atlas of Surveillance attributed · #227
