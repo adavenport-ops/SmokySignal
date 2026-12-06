@@ -8,13 +8,46 @@
 // with kind, brand, operator and the OSM link where corrections go.
 
 import { useEffect, useRef, useState } from "react";
-import type { Map as MaplibreMap, MapMouseEvent, MapGeoJSONFeature } from "maplibre-gl";
+import type { ExpressionSpecification, Map as MaplibreMap, MapMouseEvent, MapGeoJSONFeature } from "maplibre-gl";
 import { SS_TOKENS } from "@/lib/tokens";
-import { CAMERAS_PATH, KIND_COLOR, cameraLine, osmUrl, type CameraKind } from "@/lib/cameras";
+import {
+  CAMERAS_PATH,
+  KIND_COLOR,
+  cameraConesGeoJson,
+  cameraLine,
+  osmUrl,
+  type CameraKind,
+} from "@/lib/cameras";
 import { CAMERAS_VISIBLE_KEY, LAYER_VISIBILITY_EVENT, readCamerasVisible } from "@/lib/camera-toggle";
 
 const SOURCE_ID = "fixed-cameras";
 const LAYER_ID = "fixed-cameras-dot";
+const CONE_SOURCE_ID = "fixed-cameras-cone";
+const CONE_LAYER_ID = "fixed-cameras-cone-fill";
+/** Wedges only from street level up: at region zoom they are sub-pixel noise. */
+const CONE_MIN_ZOOM = 13;
+
+const KIND_MATCH = [
+  "match",
+  ["get", "kind"],
+  "alpr", KIND_COLOR.alpr,
+  "speed", KIND_COLOR.speed,
+  "red_light", KIND_COLOR.red_light,
+  SS_TOKENS.fg1,
+] as unknown as ExpressionSpecification;
+
+function conesFrom(data: GeoJSON.FeatureCollection): GeoJSON.FeatureCollection {
+  const pts: { lat: number; lon: number; kind: CameraKind; dirs: number[] }[] = [];
+  for (const f of data.features) {
+    if (f.geometry?.type !== "Point") continue;
+    const raw = (f.properties as { dirs?: unknown; kind?: CameraKind } | null)?.dirs;
+    if (typeof raw !== "string" || raw === "") continue;
+    const dirs = raw.split(";").map(Number).filter(Number.isFinite);
+    const [lon, lat] = f.geometry.coordinates as [number, number];
+    pts.push({ lat, lon, kind: (f.properties as { kind: CameraKind }).kind, dirs });
+  }
+  return cameraConesGeoJson(pts);
+}
 
 type Picked = { id: string; kind: CameraKind; brand?: string; operator?: string };
 
@@ -62,6 +95,19 @@ export function CameraLayer({ map, suppressed = false }: { map: MaplibreMap | nu
       if (!map.isStyleLoaded() || map.getSource(SOURCE_ID)) return;
       const beforeId = map.getLayer("aircraft") ? "aircraft" : undefined;
       map.addSource(SOURCE_ID, { type: "geojson", data });
+      const cones = conesFrom(data);
+      map.addSource(CONE_SOURCE_ID, { type: "geojson", data: cones });
+      map.addLayer(
+        {
+          id: CONE_LAYER_ID,
+          type: "fill",
+          source: CONE_SOURCE_ID,
+          minzoom: CONE_MIN_ZOOM,
+          layout: { visibility: visibleRef.current ? "visible" : "none" },
+          paint: { "fill-color": KIND_MATCH, "fill-opacity": 0.22, "fill-outline-color": KIND_MATCH },
+        },
+        beforeId,
+      );
       map.addLayer(
         {
           id: LAYER_ID,
@@ -69,14 +115,7 @@ export function CameraLayer({ map, suppressed = false }: { map: MaplibreMap | nu
           source: SOURCE_ID,
           layout: { visibility: visibleRef.current ? "visible" : "none" },
           paint: {
-            "circle-color": [
-              "match",
-              ["get", "kind"],
-              "alpr", KIND_COLOR.alpr,
-              "speed", KIND_COLOR.speed,
-              "red_light", KIND_COLOR.red_light,
-              SS_TOKENS.fg1,
-            ],
+            "circle-color": KIND_MATCH,
             "circle-radius": ["interpolate", ["linear"], ["zoom"], 6, 2, 10, 3.5, 14, 6],
             "circle-stroke-color": SS_TOKENS.bg0,
             "circle-stroke-width": 1,
@@ -86,6 +125,7 @@ export function CameraLayer({ map, suppressed = false }: { map: MaplibreMap | nu
         beforeId,
       );
       map.getContainer().setAttribute("data-cameras", String(data.features.length));
+      map.getContainer().setAttribute("data-camera-cones", String(cones.features.length));
     };
     if (map.isStyleLoaded()) ensure();
     map.on("load", ensure);
@@ -109,7 +149,9 @@ export function CameraLayer({ map, suppressed = false }: { map: MaplibreMap | nu
       map.off("mouseleave", LAYER_ID, onLeave);
       try {
         if (map.getLayer(LAYER_ID)) map.removeLayer(LAYER_ID);
+        if (map.getLayer(CONE_LAYER_ID)) map.removeLayer(CONE_LAYER_ID);
         if (map.getSource(SOURCE_ID)) map.removeSource(SOURCE_ID);
+        if (map.getSource(CONE_SOURCE_ID)) map.removeSource(CONE_SOURCE_ID);
       } catch {
         /* map torn down */
       }
@@ -120,8 +162,10 @@ export function CameraLayer({ map, suppressed = false }: { map: MaplibreMap | nu
   useEffect(() => {
     if (!map) return;
     try {
-      if (map.getLayer(LAYER_ID)) {
-        map.setLayoutProperty(LAYER_ID, "visibility", enabled && !suppressed ? "visible" : "none");
+      for (const id of [LAYER_ID, CONE_LAYER_ID]) {
+        if (map.getLayer(id)) {
+          map.setLayoutProperty(id, "visibility", enabled && !suppressed ? "visible" : "none");
+        }
       }
     } catch {
       /* not attached */

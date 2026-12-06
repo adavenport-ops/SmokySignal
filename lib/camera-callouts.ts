@@ -5,6 +5,12 @@
 //
 //   "Speed camera, a quarter mile ahead."
 //   "Red-light camera, under a quarter mile northeast."
+//   "Speed camera, half a mile ahead, facing you."
+//
+// When OSM records which way a camera faces (B48), the line says whether
+// the rider is in front of the lens ("facing you") or behind it ("facing
+// away"). Nothing is skipped on direction alone: rear-plate cameras exist,
+// and the tag is crowd-mapped.
 //
 // Only speed and red-light cameras are called out. Plate readers are
 // everywhere (thousands, often in parking lots) and a callout per reader
@@ -17,7 +23,7 @@
 import { bearingDeg, compass8, haversineNm } from "./geo";
 import { compassWord } from "./ride-callouts";
 import type { Camera, CameraKind } from "./cameras";
-import { KIND_ONE } from "./cameras";
+import { KIND_ONE, parseDirections } from "./cameras";
 
 export const CAMERA_CALLOUT_KEY = "ss_ride_camera_callouts";
 /** Announce inside this distance, miles. */
@@ -81,6 +87,23 @@ export function camerasInRange(cams: readonly Camera[], rider: RiderFix): Camera
   return out.sort((a, b) => a.miles - b.miles);
 }
 
+/** Rider counts as in front of the lens inside this angle of the camera's facing. */
+export const FACING_DEG = 60;
+
+/**
+ * " facing you" when the rider sits in front of the camera's lens, " facing
+ * away" when behind it, "" when the direction is unknown or side-on.
+ * `bearingToCamera` is from the rider to the camera.
+ */
+export function facingPhrase(direction: string | undefined, bearingToCamera: number): string {
+  const dirs = parseDirections(direction);
+  if (dirs.length === 0) return "";
+  const fromCamera = (bearingToCamera + 180) % 360;
+  if (dirs.some((d) => angleBetween(d, fromCamera) <= FACING_DEG)) return ", facing you";
+  if (dirs.every((d) => angleBetween(d, fromCamera) >= 180 - FACING_DEG)) return ", facing away";
+  return "";
+}
+
 export type CameraPlan = { say: string | null; state: CameraCalloutState };
 
 /**
@@ -113,6 +136,6 @@ export function planCameraCallout(
   if (!pick) return { say: null, state };
 
   const where = heading == null ? compassWord(compass8(pick.bearing)) : "ahead";
-  const say = `${KIND_ONE[pick.camera.kind]}, ${shortDistance(pick.miles)} ${where}.`;
+  const say = `${KIND_ONE[pick.camera.kind]}, ${shortDistance(pick.miles)} ${where}${facingPhrase(pick.camera.direction, pick.bearing)}.`;
   return { say, state: { said: [...state.said, pick.camera.id] } };
 }

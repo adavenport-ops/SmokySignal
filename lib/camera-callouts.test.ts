@@ -4,6 +4,7 @@ import {
   CAMERA_REARM_MI,
   INITIAL_CAMERA_STATE,
   angleBetween,
+  facingPhrase,
   camerasInRange,
   headingFrom,
   planCameraCallout,
@@ -80,4 +81,21 @@ test("no rider fix, no line; spoken lines hold no banned words", () => {
   for (const mi of [0.1, 0.3, 0.45]) assert.doesNotMatch(shortDistance(mi), /police|!|evade/i);
   const line = planCameraCallout(INITIAL_CAMERA_STATE, [red], RIDER, null, true).say ?? "";
   assert.doesNotMatch(line, /police|cop|trap|evade|!/i);
+});
+
+test("facing phrase from the mapped direction", () => {
+  // Rider due south of the camera: bearing rider -> camera is 0.
+  assert.equal(facingPhrase("180", 0), ", facing you");
+  assert.equal(facingPhrase("S", 0), ", facing you");
+  assert.equal(facingPhrase("0", 0), ", facing away");
+  assert.equal(facingPhrase("90", 0), "");
+  assert.equal(facingPhrase("0;180", 0), ", facing you");
+  assert.equal(facingPhrase(undefined, 0), "");
+  assert.equal(facingPhrase("forward", 0), "");
+});
+
+test("callout adds facing when the camera has a direction", () => {
+  const cam: Camera = { id: "n9", kind: "speed", lat: 47.003, lon: -122, direction: "180" };
+  const plan = planCameraCallout({ said: [] }, [cam], { lat: 47, lon: -122 }, 0, true);
+  assert.equal(plan.say, "Speed camera, a quarter mile ahead, facing you.");
 });

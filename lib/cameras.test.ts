@@ -6,6 +6,9 @@ import {
   cameraLine,
   camerasFromOverpass,
   camerasGeoJson,
+  cameraConesGeoJson,
+  conePolygon,
+  parseDirections,
   countByKind,
   operatorName,
   osmUrl,
@@ -118,4 +121,34 @@ test("nothing the committed data renders says a banned word", () => {
   for (const c of CAMERAS.cameras) {
     assert.doesNotMatch(cameraLine(c), /\b(?:police|cops?|law enforcement)\b|!/i, c.id);
   }
+});
+
+test("parseDirections reads degrees, compass points and lists", () => {
+  assert.deepEqual(parseDirections("90"), [90]);
+  assert.deepEqual(parseDirections("370"), [10]);
+  assert.deepEqual(parseDirections("-90"), [270]);
+  assert.deepEqual(parseDirections("NE"), [45]);
+  assert.deepEqual(parseDirections("ssw"), [202.5]);
+  assert.deepEqual(parseDirections("90;270"), [90, 270]);
+  assert.deepEqual(parseDirections("forward"), []);
+  assert.deepEqual(parseDirections("90;sideways"), []);
+  assert.deepEqual(parseDirections(undefined), []);
+});
+
+test("cone points the right way and closes", () => {
+  const north = conePolygon(47, -122, 0).coordinates[0]!;
+  assert.deepEqual(north[0], [-122, 47]);
+  assert.deepEqual(north[north.length - 1], [-122, 47]);
+  const mid = north[Math.floor(north.length / 2)]!;
+  assert.ok(mid[1]! > 47 && Math.abs(mid[0]! + 122) < 1e-6, "middle of the arc is due north");
+  const east = conePolygon(47, -122, 90).coordinates[0]!;
+  const emid = east[Math.floor(east.length / 2)]!;
+  assert.ok(emid[0]! > -122 && Math.abs(emid[1]! - 47) < 1e-6, "middle of the arc is due east");
+  const fc = cameraConesGeoJson([
+    { lat: 47, lon: -122, kind: "speed", dirs: [0, 180] },
+    { lat: 47, lon: -122, kind: "alpr", dirs: [] },
+  ]);
+  assert.equal(fc.features.length, 2);
+  const g = camerasGeoJson([{ id: "n1", kind: "speed", lat: 47, lon: -122, direction: "N;S" }]);
+  assert.equal(g.features[0]?.properties?.dirs, "0;180");
 });
