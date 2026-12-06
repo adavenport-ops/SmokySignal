@@ -35,6 +35,9 @@ export type Metar = {
 /** Puget Sound fields, in tie-break order: Olympia (WSP base), Boeing Field, Tacoma Narrows, Paine. */
 export const WEATHER_STATIONS = ["KOLM", "KBFI", "KTIW", "KPAE"] as const;
 
+/** Mountain pass fields (B65): fetched with the rest, never picked for the home line. */
+export const PASS_STATIONS = ["KSMP"] as const;
+
 /** Reports older than this are not shown. */
 export const WEATHER_MAX_AGE_MS = 2 * 60 * 60 * 1000;
 
@@ -145,6 +148,7 @@ export function pickStation(reports: ReadonlyArray<Metar>, nowMs: number): Metar
   // Newest report per station only.
   const newest = new Map<string, Metar>();
   for (const m of reports) {
+    if (order(m.station) === WEATHER_STATIONS.length) continue;
     if (nowMs - m.obsMs > WEATHER_MAX_AGE_MS || m.obsMs - nowMs >= 15 * 60_000) continue;
     const seen = newest.get(m.station);
     if (!seen || m.obsMs > seen.obsMs) newest.set(m.station, m);
@@ -189,4 +193,74 @@ export function weatherLine(m: Metar): string {
     );
   }
   return parts.join(" · ");
+}
+
+/** FAA flight category from ceiling and visibility (B65). */
+export type FlightCategory = "VFR" | "MVFR" | "IFR" | "LIFR";
+
+export function flightCategory(m: Pick<Metar, "ceilingFt" | "visSm">): FlightCategory {
+  const c = m.ceilingFt ?? Infinity;
+  const v = m.visSm ?? Infinity;
+  if (c < 500 || v < 1) return "LIFR";
+  if (c < 1000 || v < 3) return "IFR";
+  if (c <= 3000 || v <= 5) return "MVFR";
+  return "VFR";
+}
+
+export const CATEGORY_WORDS: Record<FlightCategory, string> = {
+  VFR: "Visual flight rules: good flying weather",
+  MVFR: "Marginal VFR: low or hazy, still flyable",
+  IFR: "IFR: low cloud or poor visibility, fewer patrol flights",
+  LIFR: "Low IFR: very low cloud or fog, patrol flights unlikely to see the road",
+};
+
+export const FIELD_NAMES: Record<string, string> = {
+  KOLM: "Olympia",
+  KBFI: "Boeing Field",
+  KTIW: "Tacoma Narrows",
+  KPAE: "Paine Field",
+  KSMP: "Stampede Pass",
+};
+
+const WX_WORDS: Record<string, string> = {
+  BR: "mist", FG: "fog", HZ: "haze", FU: "smoke", RA: "rain", DZ: "drizzle", SN: "snow",
+  TS: "thunderstorms", SH: "showers", FZ: "freezing", PL: "ice pellets", GR: "hail", GS: "small hail",
+};
+
+function wxWords(code: string): string {
+  const intensity = code.startsWith("-") ? "light " : code.startsWith("+") ? "heavy " : "";
+  const body = code.replace(/^[-+]/, "").replace(/^VC/, "");
+  const parts: string[] = [];
+  for (let i = 0; i < body.length; i += 2) {
+    const w = WX_WORDS[body.slice(i, i + 2)];
+    if (w) parts.push(w);
+  }
+  return parts.length ? intensity + parts.join(" ") : code;
+}
+
+/** Plain-English decode of a report, for the tap-to-decode line on home. */
+export function decodeMetar(m: Metar): string {
+  const field = FIELD_NAMES[m.station] ?? m.station;
+  const parts: string[] = [];
+  const cover = { BKN: "broken cloud", OVC: "overcast", VV: "sky obscured" } as const;
+  if (m.ceilingCover && m.ceilingFt === 0) parts.push(cover[m.ceilingCover]);
+  else if (m.ceilingCover && m.ceilingFt !== null) parts.push(`${cover[m.ceilingCover]} at ${m.ceilingFt.toLocaleString("en-US")} ft`);
+  else parts.push(m.lowestLayer ? `scattered cloud, lowest ${m.lowestLayer.replace(/ (FEW|SCT)$/, " ft")}` : "clear");
+  if (m.visSm !== null) parts.push(`visibility ${m.visText} ${m.visSm <= 1 ? "mile" : "miles"}`);
+  if (m.wx.length) parts.push(m.wx.map(wxWords).join(", "));
+  if (m.windKt !== null) {
+    parts.push(m.windKt === 0 && m.gustKt === null ? "wind calm" : `wind ${m.windKt} kt${m.gustKt !== null ? ` gusting ${m.gustKt}` : ""}`);
+  }
+  return `${field}: ${parts.join(", ")}. ${CATEGORY_WORDS[flightCategory(m)]}.`;
+}
+
+/** Newest fresh report for one station, or null. */
+export function newestFor(reports: ReadonlyArray<Metar>, station: string, nowMs: number): Metar | null {
+  let best: Metar | null = null;
+  for (const m of reports) {
+    if (m.station !== station) continue;
+    if (nowMs - m.obsMs > WEATHER_MAX_AGE_MS || m.obsMs - nowMs >= 15 * 60_000) continue;
+    if (!best || m.obsMs > best.obsMs) best = m;
+  }
+  return best;
 }

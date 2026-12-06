@@ -925,3 +925,6 @@ body {
   border-color: var(--ss-alert);
   color: var(--ss-bg0);
 }
+
+/* Tap-to-decode weather line (B65): no disclosure triangle in Safari. */
+[data-testid="weather-detail"] > summary::-webkit-details-marker { display: none; }

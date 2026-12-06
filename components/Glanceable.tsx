@@ -279,24 +279,52 @@ export function Glanceable({
   );
 }
 
+const CATEGORY_COLOR: Record<WeatherRead["category"], string> = {
+  VFR: SS_TOKENS.fg2,
+  MVFR: SS_TOKENS.fg1,
+  IFR: SS_TOKENS.fg0,
+  LIFR: SS_TOKENS.fg0,
+};
+
 function WeatherLine({ weather, hour12 }: { weather: WeatherRead; hour12: boolean }) {
   const at = formatTsBare(weather.obs_ms, "time", { hour12 });
+  // Tap to decode (B65): the summary keeps the one mono line; the decode opens under it.
   return (
-    <p
-      className="ss-mono"
-      data-testid="weather-line"
-      title={`Field weather at ${at}, ${weather.source}`}
-      style={{
-        fontSize: 13,
-        color: SS_TOKENS.fg1,
-        margin: "-4px 4px 0",
-        letterSpacing: ".02em",
-        lineHeight: 1.4,
-      }}
-    >
-      {weather.line}
-      <span style={{ color: SS_TOKENS.fg2 }}> · {at}</span>
-    </p>
+    <details data-testid="weather-detail" style={{ margin: "-4px 4px 0" }}>
+      <summary
+        style={{ listStyle: "none", cursor: "pointer", display: "flex", alignItems: "baseline", gap: 8 }}
+        title={`Field weather at ${at}, ${weather.source}. Tap to decode.`}
+      >
+        <span
+          className="ss-mono"
+          data-testid="weather-category"
+          data-category={weather.category}
+          style={{
+            fontSize: 11,
+            fontWeight: 700,
+            letterSpacing: ".06em",
+            padding: "1px 5px",
+            borderRadius: 4,
+            border: `1px solid ${CATEGORY_COLOR[weather.category]}`,
+            color: CATEGORY_COLOR[weather.category],
+            flexShrink: 0,
+          }}
+        >
+          {weather.category}
+        </span>
+        <span
+          className="ss-mono"
+          data-testid="weather-line"
+          style={{ fontSize: 13, color: SS_TOKENS.fg1, letterSpacing: ".02em", lineHeight: 1.4 }}
+        >
+          {weather.line}
+          <span style={{ color: SS_TOKENS.fg2 }}> · {at}</span>
+        </span>
+      </summary>
+      <p data-testid="weather-decoded" style={{ margin: "6px 0 0", fontSize: 13, lineHeight: 1.5, color: SS_TOKENS.fg1 }}>
+        {weather.decoded} Observed {at}, {weather.source}.
+      </p>
+    </details>
   );
 }
 

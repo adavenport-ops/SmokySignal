@@ -89,3 +89,29 @@ test("pickStation: only the newest report per station counts; a high deck ranks 
   assert.equal(pickStation([old, fresh], REF)!.visSm, 10);
   assert.equal(pickStation([high, fog], REF)!.station, "KPAE");
 });
+
+// B65: flight category, decode, and the pass station kept out of the pick.
+import { decodeMetar, flightCategory, newestFor } from "./weather-core";
+
+test("flight category follows the FAA thresholds", () => {
+  assert.equal(flightCategory({ ceilingFt: null, visSm: 10 }), "VFR");
+  assert.equal(flightCategory({ ceilingFt: 3000, visSm: 10 }), "MVFR");
+  assert.equal(flightCategory({ ceilingFt: 5000, visSm: 4 }), "MVFR");
+  assert.equal(flightCategory({ ceilingFt: 800, visSm: 10 }), "IFR");
+  assert.equal(flightCategory({ ceilingFt: 300, visSm: 10 }), "LIFR");
+  assert.equal(flightCategory({ ceilingFt: null, visSm: 0.5 }), "LIFR");
+});
+
+test("decode reads as plain English with the category", () => {
+  const m = parseMetar("SPECI KOLM 060511Z AUTO 05003KT 1/2SM FG OVC003 04/04 A3028", REF)!;
+  assert.equal(decodeMetar(m), "Olympia: overcast at 300 ft, visibility 1/2 mile, fog, wind 3 kt. Low IFR: very low cloud or fog, patrol flights unlikely to see the road.");
+  const g = parseMetar("METAR KBFI 060453Z 18018G26KT 10SM -RA BKN012 OVC025 08/06 A2990", REF)!;
+  assert.match(decodeMetar(g), /^Boeing Field: broken cloud at 1,200 ft, visibility 10 miles, light rain, wind 18 kt gusting 26\. Marginal VFR/);
+});
+
+test("KSMP never wins the home pick but newestFor finds it", () => {
+  const smp = parseMetar("METAR KSMP 060456Z 00000KT 1/4SM SN VV002 M02/M02 A3001", REF)!;
+  const olm = parseMetar("METAR KOLM 060454Z 00000KT 10SM CLR 04/01 A3028", REF)!;
+  assert.equal(pickStation([smp, olm], REF)?.station, "KOLM");
+  assert.equal(newestFor([smp, olm], "KSMP", REF)?.station, "KSMP");
+});

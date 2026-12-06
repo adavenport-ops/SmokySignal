@@ -3,6 +3,7 @@ import { unstable_cache } from "next/cache";
 import { JsonLd } from "@/components/JsonLd";
 import { BackLink } from "@/components/BackLink";
 import { Related } from "@/components/Related";
+import { PassWeather } from "@/components/PassWeather";
 import { AnnouncedPatrols } from "@/components/AnnouncedPatrols";
 import { getAnnouncedPatrols } from "@/lib/agency-watch/read";
 import { simplePageJsonLd } from "@/lib/seo/jsonld";
@@ -94,6 +95,8 @@ export default async function WeekendPage() {
       ) : null}
 
       <AnnouncedPatrols variant="page" all={announced} />
+
+      <PassWeather />
 
       <p style={{ ...leadStyle, fontSize: 12 }}>
         Counts the last {WEEKEND_LOOKBACK} of each day that we have data for; a day the feeds missed is left out, not
