@@ -43,6 +43,14 @@ import {
 } from "@/lib/camera-callouts";
 import type { Camera } from "@/lib/cameras";
 import { MIN_GAP_MS } from "@/lib/ride-callouts";
+import { countsAsSmokey } from "@/lib/mission";
+import {
+  foldRideSample,
+  rideSummaryView,
+  startRideSummary,
+  type RideState,
+  type RideSummaryView,
+} from "@/lib/ride-summary";
 import {
   CALLOUT_REPEATS,
   CALLOUT_REPEAT_KEY,
@@ -310,10 +318,13 @@ export function GlanceView({
       .then((j) => {
         if (dead || !j?.features) return;
         const list: Camera[] = [];
-        for (const f of j.features as Array<{ properties: { id: string; kind: Camera["kind"] }; geometry: { coordinates: [number, number] } }>) {
+        for (const f of j.features as Array<{ properties: { id: string; kind: Camera["kind"]; dirs?: string }; geometry: { coordinates: [number, number] } }>) {
           const kind = f.properties.kind;
           if (kind !== "speed" && kind !== "red_light") continue;
-          list.push({ id: f.properties.id, kind, lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0] });
+          const cam: Camera = { id: f.properties.id, kind, lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0] };
+          // dirs is "0;180" in degrees; parseDirections reads it back for "facing you" (B48).
+          if (f.properties.dirs) cam.direction = f.properties.dirs;
+          list.push(cam);
         }
         setCams(list);
       })
@@ -350,6 +361,33 @@ export function GlanceView({
       callouts.current = noteSpoken(callouts.current, t);
     }
   }, [riding, camsOn, cams, rider, calloutTick]);
+  // Ride summary (B50): folded in memory while riding, shown once at STOP.
+  const rideState = useRef<RideState | null>(null);
+  const wasRiding = useRef(false);
+  const [summary, setSummary] = useState<RideSummaryView | null>(null);
+  useEffect(() => {
+    if (riding && !wasRiding.current) {
+      rideState.current = startRideSummary(Date.now());
+      setSummary(null);
+    } else if (!riding && wasRiding.current && rideState.current) {
+      setSummary(rideSummaryView(rideState.current, Date.now()));
+      rideState.current = null;
+    }
+    wasRiding.current = riding;
+  }, [riding]);
+  useEffect(() => {
+    if (!riding || !rideState.current) return;
+    const birds = (snap?.aircraft ?? [])
+      .filter((a) => a.airborne && countsAsSmokey(a))
+      .map((a) => ({ tail: a.tail, name: a.nickname ?? a.tail, lat: a.lat ?? null, lon: a.lon ?? null }));
+    rideState.current = foldRideSample(rideState.current, {
+      nowMs: Date.now(),
+      rider,
+      birds,
+      cameras: camsOn ? cams : null,
+    });
+  }, [riding, snap, rider, camsOn, cams]);
+
   const toggleCams = () => {
     const next = !camsOn;
     setCamsOn(next);
@@ -463,6 +501,26 @@ export function GlanceView({
         </div>
         <Panel m={m} read={read} />
       </div>
+
+      {mounted && !riding && summary && (
+        <section className={s.rideSummary} data-testid="ride-summary" aria-label="Ride summary">
+          <p className={`${s.rideSummaryHead} ss-mono`}>{summary.headline}</p>
+          {summary.birds.length > 0 ? (
+            <ul className={s.rideSummaryList}>
+              {summary.birds.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          ) : (
+            <p className={s.rideSummaryLine}>Nothing we track was up while you rode.</p>
+          )}
+          {summary.cameras ? <p className={s.rideSummaryLine}>{summary.cameras}</p> : null}
+          <p className={s.rideNote}>Worked out on this phone. Not sent anywhere, gone when you close the page.</p>
+          <button type="button" className={`${s.rideBtn} ss-mono`} data-testid="ride-summary-done" onClick={() => setSummary(null)}>
+            DONE
+          </button>
+        </section>
+      )}
 
       {mounted && riding && (
         <p className={s.rideNote} data-testid="ride-mode-note">

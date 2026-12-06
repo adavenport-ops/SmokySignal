@@ -235,6 +235,51 @@
   line-height: 1.4;
 }
 
+/* Ride summary (B50), shown once after STOP. */
+.rideSummary {
+  /* A sheet over the screen: the glance layout is sized to the viewport,
+     so a card in the flow would squeeze the status word. */
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 20;
+  max-height: 75vh;
+  overflow-y: auto;
+  background: var(--g-bg);
+  box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.6);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 14px 16px;
+  border: 1px solid var(--g-dim);
+  border-radius: 12px;
+}
+
+.rideSummaryHead {
+  margin: 0;
+  color: var(--g-fg);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.rideSummaryList {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--g-fg);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.rideSummaryLine {
+  margin: 0;
+  color: var(--g-fg);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
 .rideRow {
   display: flex;
   align-items: center;
