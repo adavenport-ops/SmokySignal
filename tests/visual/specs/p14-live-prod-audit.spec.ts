@@ -4060,7 +4060,6 @@ test.describe("p14 live-prod audit · drone programs", () => {
     expect(pass).toBe(true);
   });
 });
-});
 
 test.describe("p14 live-prod audit · fixed cameras", () => {
   test("105. /cameras: plate-reader, speed and red-light counts with OSM attribution; /api/cameras serves points", async ({ page, request }) => {
