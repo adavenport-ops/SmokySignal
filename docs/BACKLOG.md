@@ -27,13 +27,14 @@ exclamation marks, none of the voice-gate words).
 
 ## This week
 
-### B29 · Flight split audit · 2026-12-05
-- **Why:** After the backfill, one tail showed 6 flights for a week where the live log had 30. Gaps were splitting flights. Measure and tune the session rules on complete data.
+### B03 · Weather line · 2026-12-05
+- **Why:** A low ceiling or high wind explains a quiet morning before a rider wonders whether the app is broken.
+- **Route:** `/`
 - **Size:** S
 - **One weekly run:** yes
-- **Files:** `lib/flights.ts`, `lib/flight-gap.ts`, `lib/rollup-core.ts`, `scripts/flight-split-audit.ts`, tests
-- **Acceptance:** a script compares session counts from archive-complete days against the live-only period; gap and ground thresholds tuned so a fuel stop is two flights and a receiver gap is one; before and after counts in the PR.
-- **Blog line:** Flight counts are more honest now: a receiver gap no longer turns one flight into three.
+- **Files:** `lib/weather-core.ts` (pure METAR parse, station pick, line), `lib/weather.ts` (aviationweather.gov, cached 10 min), `components/Glanceable.tsx`, `app/api/weather/route.ts`
+- **Acceptance:** home shows one mono line such as `KBFI 1,200 OVC · WIND 18G26`; it hides itself when the source fails; history framing only, never a prediction of whether the bird will fly; node:test for the parser.
+- **Blog line:** A one-line ceiling and wind read under the hero, so a gray, gusty morning explains a quiet sky.
 
 ## Roadmap
 
@@ -145,14 +146,6 @@ current month into full items here and ranks them.
 - **Files:** `lib/push/types.ts`, `lib/push/validate.ts`, `lib/push/dispatcher.ts`, `lib/corridor.ts`, `app/(tabs)/settings/alerts/page.tsx`, `components/AlertsSettings.tsx`
 - **Acceptance:** a rider can pick one or more corridors in /settings/alerts; a takeoff or a pass within 2 nm of a picked corridor pushes, others do not; legacy prefs without corridors behave as before; node:test covers matching and validation.
 - **Blog line:** Alerts can follow your road now: pick I-5 or SR-167 and you only hear about the bird over it.
-
-### B03 · Weather line
-- **Why:** A low ceiling or high wind explains a quiet morning before a rider wonders whether the app is broken.
-- **Size:** S
-- **One weekly run:** yes
-- **Files:** a new `lib/weather.ts` (pure parse plus fetch of a public METAR source for KOLM, KBFI, KTIW, KPAE), `components/Glanceable.tsx` (one line under the hero), `app/api/weather/route.ts` (cached 10 min)
-- **Acceptance:** home shows one mono line such as `KBFI 1,200 OVC · WIND 18G26`; it hides itself when the source fails; history framing only, never a prediction of whether the bird will fly; node:test for the parser.
-- **Blog line:** A one-line ceiling and wind read under the hero, so a gray, gusty morning explains a quiet sky.
 
 ### B04 · Signature moment: bird-up takeover
 - **Why:** The moment Smokey goes up should read across a parking lot: full-bleed orange edge, a 96 px readout, a needle toward the bird.
@@ -270,6 +263,8 @@ current month into full items here and ranks them.
 
 <!-- The weekly job prepends one line per shipped item: - YYYY-MM-DD · B0x · Title · #PR -->
 - 2026-12-06 · B02 · Radar key and coverage gaps layer · #252
+- 2026-12-06 · B03 · Field weather line under the hero · #251
+- 2026-12-05 · B29 · Flight split audit: a receiver gap no longer splits a flight · #249
 - 2026-12-06 · B55 · Friday weekend push · #246
 - 2026-12-06 · B53 · Weekend outlook · #244
 - 2026-12-06 · B50 · Ride summary at STOP: what was up, how close, cameras passed, on the phone only · #240
