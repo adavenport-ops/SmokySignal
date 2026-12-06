@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PassWeather } from "@/components/PassWeather";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { SS_TOKENS } from "@/lib/tokens";
@@ -85,6 +86,8 @@ export default async function RoadPage({ params }: Props) {
         </p>
         <CoverageNote area={area} />
       </section>
+
+      {c.id === "i-90" ? <PassWeather /> : null}
 
       <div className={styles.cols}>
         <div className={styles.col}>
