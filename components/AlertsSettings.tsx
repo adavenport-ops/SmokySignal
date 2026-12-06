@@ -577,7 +577,7 @@ export function AlertsSettings({ tails: registry = [] }: { tails?: TailOption[] 
           <Section id="voice" eyebrow="Voice">
             <p style={{ fontSize: 13, color: SS_TOKENS.fg1, margin: 0, lineHeight: 1.45 }}>
               Read alerts aloud while the page is open. Useful with helmet
-              audio. Closed-tab background pings don't speak.
+              audio. Closed-tab background pings don&apos;t speak.
             </p>
             <div
               style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 10 }}
