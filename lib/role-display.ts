@@ -155,3 +155,46 @@ export function sourceLabel(url: string): string {
     return "source";
   }
 }
+
+/**
+ * Labels for a list of sources, telling apart two links on the same site
+ * (N305DK cites two wsp.wa.gov pages, which both read "wsp.wa.gov"). A
+ * repeated host gets the page's date when the path carries one
+ * (/2023/05/10/ -> "wsp.wa.gov, 2023-05-10"), else its first path words,
+ * else a WordPress post id, else a running number.
+ */
+export function sourceLabels(urls: readonly string[]): string[] {
+  const base = urls.map(sourceLabel);
+  const seen = new Map<string, number>();
+  for (const b of base) seen.set(b, (seen.get(b) ?? 0) + 1);
+  const nth = new Map<string, number>();
+  return urls.map((url, i) => {
+    const b = base[i]!;
+    if ((seen.get(b) ?? 0) < 2) return b;
+    const k = (nth.get(b) ?? 0) + 1;
+    nth.set(b, k);
+    return `${b}, ${sourceDetail(url) ?? `link ${k}`}`;
+  });
+}
+
+function sourceDetail(url: string): string | null {
+  let u: URL;
+  try {
+    u = new URL(url);
+  } catch {
+    return null;
+  }
+  const date = /\/(\d{4})\/(\d{2})\/(\d{2})(?:\/|$)/.exec(u.pathname);
+  if (date) return `${date[1]}-${date[2]}-${date[3]}`;
+  const words = u.pathname
+    .split("/")
+    .filter((seg) => /[a-z]/i.test(seg))
+    .pop();
+  if (words) {
+    const text = decodeURIComponent(words).replace(/\.[a-z]{2,4}$/i, "").replace(/[-_]+/g, " ").trim();
+    if (text) return text.length > 28 ? `${text.slice(0, 27).trimEnd()}…` : text;
+  }
+  const post = u.searchParams.get("p");
+  if (post && /^\d+$/.test(post)) return `post ${post}`;
+  return null;
+}
