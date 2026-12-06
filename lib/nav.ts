@@ -317,6 +317,14 @@ export function navSections(nowMs: number = Date.now()): NavSection[] {
           keywords: ["about", "program", "flir", "how it works", "agencies", "wsp", "ads-b"],
         },
         {
+          id: "story",
+          label: "Why Smokey",
+          blurb: "The hat, the CB word and the plane",
+          href: "/story",
+          icon: "program",
+          keywords: ["why smokey", "name", "story", "origin", "campaign hat", "cb", "channel 19", "bear in the air", "smokey bear", "smokey and the bandit"],
+        },
+        {
           id: "blog",
           label: "Blog",
           blurb: "What shipped, and when the bird flew each week",
@@ -466,6 +474,7 @@ const DAY_MS = 86_400_000;
  * purpose: add a row when a feature ships, and it ages out on its own.
  */
 export const SHIPPED: ReadonlyArray<{ id: string; date: string; pr: number }> = [
+  { id: "story", date: "2026-12-06", pr: 287 },
   { id: "announced", date: "2026-12-06", pr: 275 },
   { id: "weekend", date: "2026-12-06", pr: 244 },
   { id: "cameras", date: "2026-12-05", pr: 229 },

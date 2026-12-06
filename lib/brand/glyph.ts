@@ -23,8 +23,16 @@ export const COLORS = {
   FG: "#F2F4F7",
 } as const;
 
-// 64×64 grid. Full mark: hat + orbit blip + arc.
+// 64×64 grid. Full mark: hat + orbit blip + arc. Split into the blip
+// and the hat so the animated orbit (components/brand/OrbitMark.tsx) can
+// draw the same hat with a moving blip; the concatenation is
+// byte-identical to the original single template.
 export function markPaths(color: string = COLORS.A): string {
+  return blipPaths(color) + hatPaths(color);
+}
+
+/** The orbit blip and signal arc above the crown. */
+export function blipPaths(color: string = COLORS.A): string {
   return `
     <!-- ORBIT BLIP above the peak (CB whip + circling aircraft) -->
     <circle cx="32" cy="9" r="2.6" fill="${color}"/>
@@ -33,7 +41,12 @@ export function markPaths(color: string = COLORS.A): string {
           fill="none" stroke="${color}" stroke-width="1.8"
           stroke-linecap="round" opacity="0.7"/>
 
-    <!-- CROWN: pinched campaign hat, drawn as one solid silhouette. -->
+`;
+}
+
+/** The hat alone: crown, dent, band, buckle and brim. */
+export function hatPaths(color: string = COLORS.A): string {
+  return `    <!-- CROWN: pinched campaign hat, drawn as one solid silhouette. -->
     <path d="M 19 44
              L 19 28
              Q 19 19.5 24 18

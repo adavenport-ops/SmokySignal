@@ -76,7 +76,11 @@ export default async function AboutPage() {
           The name: WSP troopers wear a campaign hat with the silhouette of
           Smokey Bear, CB-era truckers made Smokey the word for a trooper,
           and WSP Aviation flies under the callsign Smokey. Add the smoke
-          signal, the oldest warning beacon there is, and you have the app.
+          signal, the oldest warning beacon there is, and you have the app.{" "}
+          <Link href="/story" style={INLINE_LINK} data-testid="about-story-link">
+            The whole story
+          </Link>
+          .
         </p>
       </Section>
 

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { SS_TOKENS } from "@/lib/tokens";
-import { Logo } from "@/components/brand/Logo";
+import { OrbitMark } from "@/components/brand/OrbitMark";
 
 export const metadata = {
   title: "Lost your signal",
@@ -22,12 +22,8 @@ export default function NotFound() {
         color: SS_TOKENS.fg1,
       }}
     >
-      <div
-        aria-hidden
-        className="ss-spin"
-        style={{ color: SS_TOKENS.fg3 }}
-      >
-        <Logo size={96} mono />
+      <div aria-hidden style={{ color: SS_TOKENS.fg2 }}>
+        <OrbitMark size={112} blip={SS_TOKENS.fg0} />
       </div>
 
       <header style={{ display: "flex", flexDirection: "column", gap: 10 }}>

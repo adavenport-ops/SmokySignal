@@ -47,6 +47,7 @@ export const KEY_PAGES: readonly Link[] = [
   { path: "/settings/alerts", title: "Alerts", note: "Push alerts when a tracked aircraft takes off or enters a rider's zone. The lock-screen title names the aircraft and, for riders with saved zones, how far it is from the nearest one; the body names the road and altitude, and a newer alert for the same aircraft replaces the older one. Also a proximity ping and voice readback with a short tone first so helmet intercoms catch the first word. No account." },
   { path: "/blog", title: "Blog", note: "What shipped on SmokySignal, and a weekly log of when the bird flew." },
   { path: "/legal", title: "Legal", note: "Privacy, disclaimers and data attribution." },
+  { path: "/story", title: "Why Smokey", note: "Why Washington State Patrol troopers and their planes are called Smokey: the campaign hat, 1970s CB slang (bear in the air), WSP's own Smokey 3, and where the name SmokySignal comes from. Sourced." },
   { path: "/about", title: "About", note: "What SmokySignal is, key facts about the tracked aircraft, and every tool past the main tabs." },
   { path: "/press", title: "Press kit", note: "Description, key facts, logos, screenshots and how to cite the open data." },
   { path: "/board", title: "Shop board", note: "Full-screen split-flap departures board for a shop or garage TV: which birds are up and which came down." },

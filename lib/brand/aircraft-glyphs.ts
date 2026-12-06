@@ -143,6 +143,11 @@ function heliBlip(): string {
   return `<circle cx="12" cy="1.4" r="0.8" fill="${ALERT_STROKE}"/>`;
 }
 
+/** Plain top-down plane in one fill, no blip: for illustrations (/story). */
+export function planeGlyphPaths(fill: string): string {
+  return planeBody(fill, null);
+}
+
 export function pathPlaneAlert(): string {
   return planeBody(ALERT_FILL, ALERT_STROKE) + planeBlip();
 }
