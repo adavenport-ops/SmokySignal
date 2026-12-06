@@ -18,6 +18,7 @@ import {
   osmUrl,
   type CameraKind,
 } from "@/lib/cameras";
+import { attachWhenReady } from "@/lib/map-attach";
 import { CAMERAS_VISIBLE_KEY, LAYER_VISIBILITY_EVENT, readCamerasVisible } from "@/lib/camera-toggle";
 
 const SOURCE_ID = "fixed-cameras";
@@ -91,13 +92,13 @@ export function CameraLayer({ map, suppressed = false }: { map: MaplibreMap | nu
   // Attach the source + layer once data and the style are there.
   useEffect(() => {
     if (!map || !data) return;
-    const ensure = () => {
-      if (!map.isStyleLoaded() || map.getSource(SOURCE_ID)) return;
+    // Not gated on isStyleLoaded(): see lib/map-attach.ts.
+    const cones = conesFrom(data);
+    const attach = () => {
       const beforeId = map.getLayer("aircraft") ? "aircraft" : undefined;
-      map.addSource(SOURCE_ID, { type: "geojson", data });
-      const cones = conesFrom(data);
-      map.addSource(CONE_SOURCE_ID, { type: "geojson", data: cones });
-      map.addLayer(
+      if (!map.getSource(SOURCE_ID)) map.addSource(SOURCE_ID, { type: "geojson", data });
+      if (!map.getSource(CONE_SOURCE_ID)) map.addSource(CONE_SOURCE_ID, { type: "geojson", data: cones });
+      if (!map.getLayer(CONE_LAYER_ID)) map.addLayer(
         {
           id: CONE_LAYER_ID,
           type: "fill",
@@ -127,9 +128,12 @@ export function CameraLayer({ map, suppressed = false }: { map: MaplibreMap | nu
       map.getContainer().setAttribute("data-cameras", String(data.features.length));
       map.getContainer().setAttribute("data-camera-cones", String(cones.features.length));
     };
-    if (map.isStyleLoaded()) ensure();
-    map.on("load", ensure);
-    map.on("styledata", ensure);
+    const stopAttach = attachWhenReady(map, {
+      done: () => !!map.getLayer(LAYER_ID),
+      attach,
+      layers: [LAYER_ID, CONE_LAYER_ID],
+      sources: [SOURCE_ID, CONE_SOURCE_ID],
+    });
 
     const onClick = (e: MapMouseEvent & { features?: MapGeoJSONFeature[] }) => {
       if (map.queryRenderedFeatures(e.point, { layers: ["aircraft"] }).length > 0) return;
@@ -142,8 +146,7 @@ export function CameraLayer({ map, suppressed = false }: { map: MaplibreMap | nu
     map.on("mouseenter", LAYER_ID, onEnter);
     map.on("mouseleave", LAYER_ID, onLeave);
     return () => {
-      map.off("load", ensure);
-      map.off("styledata", ensure);
+      stopAttach();
       map.off("click", LAYER_ID, onClick);
       map.off("mouseenter", LAYER_ID, onEnter);
       map.off("mouseleave", LAYER_ID, onLeave);

@@ -28,6 +28,7 @@
 import { useEffect, useRef } from "react";
 import type { Map as MaplibreMap, GeoJSONSource } from "maplibre-gl";
 import { SS_TOKENS } from "@/lib/tokens";
+import { attachWhenReady } from "@/lib/map-attach";
 import type { Aircraft } from "@/lib/types";
 
 const SOURCE_ID = "aircraft-trails";
@@ -144,7 +145,6 @@ export function AircraftTrailLayer({
   useEffect(() => {
     if (!map) return;
     const attach = () => {
-      if (!map.isStyleLoaded() || map.getSource(SOURCE_ID)) return;
       console.debug("[trail] attach: adding sources + layers");
       map.addSource(SOURCE_ID, {
         type: "geojson",
@@ -240,9 +240,14 @@ export function AircraftTrailLayer({
         hasAircraft: !!map.getLayer(AIRCRAFT_LAYER_ID),
       });
     };
-    if (map.isStyleLoaded()) attach();
-    map.on("load", attach);
-    map.on("styledata", attach);
+    // Not gated on isStyleLoaded(), which can stay false for good once live
+    // sources update: the trail never attached on prod. See lib/map-attach.ts.
+    const stopAttach = attachWhenReady(map, {
+      done: () => !!map.getLayer(END_DOT_LAYER_ID),
+      attach,
+      layers: [END_DOT_LAYER_ID, START_DOT_LAYER_ID, LAYER_ID, HALO_LAYER_ID],
+      sources: [ENDPOINTS_SOURCE_ID, SOURCE_ID],
+    });
 
     // Pulse the end dot every animation frame. setPaintProperty is
     // cheap; the radius expression covers every airborne tail in a
@@ -266,8 +271,7 @@ export function AircraftTrailLayer({
     pulseRef.current = requestAnimationFrame(tick);
 
     return () => {
-      map.off("load", attach);
-      map.off("styledata", attach);
+      stopAttach();
       if (pulseRef.current != null) cancelAnimationFrame(pulseRef.current);
       pulseRef.current = null;
       try {

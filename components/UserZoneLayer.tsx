@@ -11,6 +11,7 @@ import type {
   MapGeoJSONFeature,
 } from "maplibre-gl";
 import { SS_TOKENS } from "@/lib/tokens";
+import { attachWhenReady } from "@/lib/map-attach";
 import {
   readUserZones,
   removeUserZone,
@@ -57,7 +58,6 @@ export function UserZoneLayer({ map }: { map: MaplibreMap | null }) {
     zonesRef.current = readUserZones();
 
     const ensureLayer = () => {
-      if (!map.isStyleLoaded() || map.getSource(SOURCE_ID)) return;
       const beforeId = map.getLayer("aircraft") ? "aircraft" : undefined;
       map.addSource(SOURCE_ID, { type: "geojson", data: toGeoJSON(zonesRef.current) });
       map.addLayer({
@@ -79,9 +79,13 @@ export function UserZoneLayer({ map }: { map: MaplibreMap | null }) {
       }, beforeId);
     };
 
-    if (map.isStyleLoaded()) ensureLayer();
-    map.on("load", ensureLayer);
-    map.on("styledata", ensureLayer);
+    // Not gated on isStyleLoaded(): see lib/map-attach.ts.
+    const stopAttach = attachWhenReady(map, {
+      done: () => !!map.getLayer(LINE_LAYER_ID),
+      attach: ensureLayer,
+      layers: [LINE_LAYER_ID, FILL_LAYER_ID],
+      sources: [SOURCE_ID],
+    });
 
     const onZonesChange = (e: Event) => {
       const detail = (e as CustomEvent<UserZone[]>).detail;
@@ -107,8 +111,7 @@ export function UserZoneLayer({ map }: { map: MaplibreMap | null }) {
 
     return () => {
       window.removeEventListener(USER_ZONES_CHANGE_EVENT, onZonesChange);
-      map.off("load", ensureLayer);
-      map.off("styledata", ensureLayer);
+      stopAttach();
       map.off("click", FILL_LAYER_ID, onZoneClick);
       try {
         if (map.getLayer(LINE_LAYER_ID)) map.removeLayer(LINE_LAYER_ID);
