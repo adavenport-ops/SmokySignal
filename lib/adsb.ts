@@ -16,7 +16,7 @@ import {
   rememberFeedRows,
   writeFeedStatus,
 } from "./feed-runtime";
-import { fetchAdsbFi } from "./feeds/adsbfi";
+import { fetchAdsbFiWithList, type FiListResult } from "./feeds/adsbfi";
 import { fetchAdsbLol } from "./feeds/adsblol";
 import { airplanesLiveEnabled, fetchAirplanesLive } from "./feeds/airplaneslive";
 import { FeedHttpError } from "./feeds/http";
@@ -79,12 +79,21 @@ function gated(
   };
 }
 
-function regionalFeeds(budget: AbortSignal, fleet: Set<string>): FeedSpec[] {
+function regionalFeeds(
+  budget: AbortSignal,
+  fleet: Set<string>,
+  onList: (l: FiListResult | null) => void,
+): FeedSpec[] {
   const limits = providerLimits();
   return [
     {
       src: "fi",
-      fetch: () => fetchAdsbFi(REGION, budget),
+      // Circle, plus the registry hex list when SS_FEED_HEXLIST=1 (B34b).
+      fetch: async () => {
+        const r = await fetchAdsbFiWithList(REGION, [...fleet], budget);
+        onList(r.list);
+        return r.rows;
+      },
       zeroIsFailure: ZERO_IS_FAILURE,
       ...gated("fi", minIntervalS(limits.fi), fleet),
     },
@@ -106,6 +115,29 @@ function regionalFeeds(budget: AbortSignal, fleet: Set<string>): FeedSpec[] {
 
 // ─── Normalize + merge ─────────────────────────────────────────────────────
 
+/**
+ * Fleet rows by hex, split into live (a circle feed saw it) and away (only
+ * the adsb.fi registry hex list returned it, so it is outside the circle).
+ * A list row that another circle feed also reported is live.
+ */
+export function splitLiveAway(
+  raw: readonly NormalizedAc[],
+  fleetHexes: ReadonlySet<string>,
+  listHexes: readonly string[],
+): { live: Map<string, NormalizedAc>; away: Map<string, NormalizedAc> } {
+  const fromList = new Set(listHexes.map((h) => h.toLowerCase()));
+  const live = new Map<string, NormalizedAc>();
+  const away = new Map<string, NormalizedAc>();
+  for (const ac of raw) {
+    const hex = ac.hex.toLowerCase();
+    if (!fleetHexes.has(hex)) continue;
+    const circleSaw = (ac.sources ?? [ac.src]).some((s) => s && s !== "fi");
+    if (fromList.has(hex) && !circleSaw) away.set(hex, ac);
+    else live.set(hex, ac);
+  }
+  return { live, away };
+}
+
 export async function buildSnapshot(): Promise<Snapshot> {
   // Resolve the registry once per snapshot regen — getRegistry caches in
   // memory for 5s so this isn't a hot path on KV.
@@ -124,9 +156,13 @@ export async function buildSnapshot(): Promise<Snapshot> {
   // below still gets built (every tail airborne:false) so consumers keep a
   // valid shape, but the flag tells the activity diff, track log, freshness
   // pointer and snapshot cache to treat it as a placeholder.
+  let list: FiListResult | null = null;
   const { raw, source, degraded, feeds } = await selectFeed({
-    sources: regionalFeeds(budget, new Set(fleetHexes)),
+    sources: regionalFeeds(budget, new Set(fleetHexes), (l) => {
+      list = l;
+    }),
   });
+  const listStats = list as FiListResult | null;
   // Per-feed status for /api/health. Best-effort: never fail the regen.
   try {
     await writeFeedStatus(feeds);
@@ -135,11 +171,13 @@ export async function buildSnapshot(): Promise<Snapshot> {
   }
 
   const now = Date.now();
-  const liveByIcao = new Map<string, NormalizedAc>();
-  for (const ac of raw) {
-    const hex = ac.hex.toLowerCase();
-    if (fleetByIcao.has(hex)) liveByIcao.set(hex, ac);
-  }
+  // Rows only the adsb.fi hex list returned (no circle feed saw them) are
+  // outside the Washington circle: shown as `away`, never as airborne.
+  const { live: liveByIcao, away: awayByIcao } = splitLiveAway(
+    raw,
+    new Set(fleetByIcao.keys()),
+    (listStats?.rows ?? []).map((r) => r.hex),
+  );
 
   // Update first-seen state
   for (const [hex, _] of liveByIcao) {
@@ -161,11 +199,23 @@ export async function buildSnapshot(): Promise<Snapshot> {
       const last_seen_min = seen
         ? Math.floor((now - seen.lastSeenAt) / 60_000)
         : null;
+      const away = awayByIcao.get(hex);
       const live: AircraftLive = {
         tail: entry.tail,
         icao24: hex,
         airborne: false,
         last_seen_min,
+        ...(away && typeof away.lat === "number" && typeof away.lon === "number"
+          ? {
+              away: {
+                lat: away.lat,
+                lon: away.lon,
+                ...(typeof away.alt_baro === "number" ? { altitude_ft: away.alt_baro } : {}),
+                ...(typeof away.gs === "number" ? { ground_speed_kt: away.gs } : {}),
+                on_ground: away.alt_baro === "ground",
+              },
+            }
+          : {}),
       };
       return { ...entry, ...live };
     }
@@ -202,6 +252,16 @@ export async function buildSnapshot(): Promise<Snapshot> {
     source,
     aircraft,
     live_seen_count: raw.length,
+    ...(listStats
+      ? {
+          hexlist: {
+            asked: listStats.asked,
+            found: listStats.found,
+            tails: listStats.rows.map((r) => fleetByIcao.get(r.hex.toLowerCase())?.tail).filter((t): t is string => !!t),
+            ...(listStats.error ? { error: listStats.error } : {}),
+          },
+        }
+      : {}),
     ...(uas.length ? { uas } : {}),
     ...(degraded ? { degraded: true } : {}),
   };
