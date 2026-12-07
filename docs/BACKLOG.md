@@ -60,7 +60,8 @@ current month into full items here and ranks them.
 ### B34b · Feeds per region
 - **Size:** M
 - **One weekly run:** yes
-- **Blocked:** Alex, 2026-12-05: leave alone for now (changes how every snapshot tick reads feeds).
+- **Status (2026-12-07):** Alex's 2026-12-05 hold was lifted on 2026-12-06 ("if you feel confident"). Steps 1 and 2 shipped as the registry hex list on adsb.fi (#247 behind a flag, #248 on by default, kill switch `SS_FEED_HEXLIST=0`). The per-region tick below is not built.
+- **Blocked:** the per-region tick only pays off with a second lit region; waits on B35 (Oregon and Idaho launch).
 - **Acceptance:** each snapshot tick covers every enabled region within the B30 budget; the snapshot carries a region per aircraft; KV keys for non-WA regions go through regionPrefix; WA keys unchanged byte for byte; health reports per-region freshness.
 - **Blog line:** Behind the scenes: the feeds can now watch more than one state at a time.
 
@@ -86,6 +87,7 @@ about current code were checked against main at f2e2f44. -->
 - **Acceptance:** a ground row on a known field with ground speed of 4 kt or more on two ticks shows a "warming up" line; it never flips SMOKEY UP, never pushes and never starts a track; run-ups in place stay silent; fixture tests. Risk to check first: how often the aggregators see ground rows at KOLM and the other bases at all.
 - **Blog line:** When a Smokey starts taxiing, the home screen says so before it is in the air.
 - **Status (2026-12-06, CC):** Parked. The risk check came back poor: in public `/api/history` for 2026-11-22..12-05, 102 flights, only 5 start at null/0 ft and 35 start under 500 ft. The community feeders rarely hear a Smokey on the ramp at its base, so the note would almost never fire. Revisit if the home receiver or a feeder near KOLM starts seeing ground rows.
+- **Blocked:** parked on the risk check above (2026-12-06); the weekly job skips it until ground rows show up.
 
 ### B34c · Region-scoped history, hot zones, forecast and alerts
 - **Size:** M
@@ -95,6 +97,7 @@ about current code were checked against main at f2e2f44. -->
 
 ### B43 · National map and every-state pages
 - **Status (2026-12-06, Alex):** Blocked. Rollout stays WA, OR and ID for now; no national push.
+- **Blocked:** Alex, 2026-12-06: no national push; rollout stays WA, OR and ID.
 - **Why:** The goal is every state. Once tracking is by tail (B30) and registries are pulled (B31), each state can show its active aircraft without a hand-built region.
 - **Route:** `/states`
 - **Size:** M
@@ -110,6 +113,7 @@ about current code were checked against main at f2e2f44. -->
 - **Files:** `docs/research/`
 - **Acceptance:** run the B31 pipeline for OR, ID, CO, OH, MO, MN, FL; sample the live feeds by hex for 7 days; a table of tails found, hours airborne and share hidden (LADD or PIA); a recommended launch order.
 - **Blog line:** We checked which states' patrol aircraft actually fly and broadcast, before promising any.
+- **Scope (2026-12-07):** OR and ID only while the rollout stays WA, OR and ID (Alex, 2026-12-06); CO, OH, MO, MN and FL wait.
 - **Note (2026-11-23, #203 review):** the 22 ID USDA Forest Service "FIRE & AVIATION" rows classify as `natural_resources`, which `lib/seed.ts` maps to mission `unknown`; map them to wildfire before any state loader is wired in.
 
 ### B33 · Infra check before more states
@@ -133,8 +137,8 @@ about current code were checked against main at f2e2f44. -->
 - **Route:** `/state/or`
 - **Size:** M
 - **One weekly run:** yes
-- **Blocked:** needs B34a to B34c and the B32 check
-- **Acceptance:** OR and ID registries reviewed and loaded; both selectable; state landing pages with sourced facts; SEO and llms.txt updated; blog post.
+- **Blocked:** needs B34c and the B32 check (B34a shipped in #232; the /state/or and /state/id pages shipped with B37 in #291)
+- **Acceptance:** OR and ID registries reviewed and loaded; both selectable; state landing pages with sourced facts (done in B37: extend, don't rebuild); SEO and llms.txt updated; blog post.
 - **Blog line:** Oregon and Idaho are on the map now, with their own skies and alerts.
 
 ### B36 · Next state launches (one per run)
@@ -166,7 +170,7 @@ about current code were checked against main at f2e2f44. -->
 ### B05 · Signature moment: radar sweep
 - **Why:** An idle map looks frozen. A slow CB-radio sweep says the receiver is live without adding noise.
 - **Size:** S
-- **One weekly run:** yes, once B02 has landed (radar files)
+- **One weekly run:** yes (B02 landed in #252)
 - **Files:** `components/RadarMap.tsx` (one overlay layer), `lib/radar-zoom.ts`
 - **Acceptance:** a faint sweep every 8 s when nothing is up and the tab is visible; off under reduced motion; never orange; no extra network requests.
 - **Blog line:** The radar sweeps now when the sky is quiet, so you can tell it is listening.
@@ -251,6 +255,15 @@ about current code were checked against main at f2e2f44. -->
 - **Acceptance:** first visit shows a one-line "Get a ping when Smokey goes up" link instead of the card; the card appears from the second visit or after a tap; closes #71.
 - **Blog line:** First-time visitors see the sky first and the alerts pitch second.
 
+### B68 · Ledger says "no altitude", not 0 ft
+- **Route:** `/data`
+- **Why:** `peakAltitudeFt()` returns 0 when no fix in a flight carried a usable altitude, and the monthly ledger and CSV print that as `0`. Found 2026-12-07: N4343Z (Hood River SO), 2026-12 row, 2 flights on 2026-12-02 near The Dalles, 45 fixes, none with altitude, `max_alt_ft` 0. A real flight read as one that never left the ground.
+- **Size:** S
+- **One weekly run:** yes
+- **Files:** `lib/altitude-filter.ts`, `lib/ledger.ts`, `lib/rollup-core.ts`, `app/(tabs)/data/` (the ledger table), `lib/ledger.test.ts`
+- **Acceptance:** a session with no altitude fix carries null, not 0; the ledger table shows a dash and the CSV an empty field; tail and month totals ignore nulls; existing rows with real altitudes unchanged; tests.
+- **Blog line:** The flight ledger now says when a flight sent no altitude, instead of calling it 0 ft.
+
 ### Idea pool (2026-12-06, not ranked)
 
 One line each; expand into a full item before building. AG = Antigravity, CC = Claude.
@@ -291,6 +304,7 @@ One line each; expand into a full item before building. AG = Antigravity, CC = C
 - 2026-12-06 · B02 · Radar key and coverage gaps layer · #252
 - 2026-12-05 · B03 · Weather line: one-line field ceiling, visibility and wind under the hero · #251
 - 2026-12-05 · B29 · Flight split audit: a receiver gap no longer splits a flight · #249
+- 2026-12-06 · B34b · Registry hex list on adsb.fi: tails the circle misses, on by default (steps 1 and 2; #247 flagged) · #248
 - 2026-12-06 · B55 · Friday weekend push · #246
 - 2026-12-06 · B53 · Weekend outlook · #244
 - 2026-12-06 · B50 · Ride summary at STOP: what was up, how close, cameras passed, on the phone only · #240
