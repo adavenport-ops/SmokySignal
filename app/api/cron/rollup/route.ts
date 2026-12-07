@@ -5,8 +5,9 @@
 // overwrites the same keys with the same content.
 // Schedule: 09:15 UTC daily (01:15 PST / 02:15 PDT), well after the
 // UTC day it summarizes has closed. Auth: Bearer CRON_SECRET.
-// Last, a best-effort IndexNow ping for new /flight pages and blog posts
-// (lib/seo/indexnow-server.ts; production only, deduped in KV).
+// Last, a best-effort IndexNow ping for every sitemap URL, new /flight
+// pages and blog posts (lib/seo/indexnow-server.ts; production only,
+// deduped in KV, so each URL goes out once).
 
 import { createHash, timingSafeEqual } from "crypto";
 import { NextResponse } from "next/server";
@@ -85,11 +86,13 @@ export async function GET(req: Request) {
     } catch (e) {
       console.warn("[cron/rollup] backfillActivityArchive failed:", e);
     }
-    // Tell IndexNow about new flight pages and posts. Never fails the run,
-    // and waits for tomorrow when the rollup used most of the budget.
+    // Tell IndexNow about new pages. Never fails the run, and waits for
+    // tomorrow when the rollup used most of the budget. The sitemap read
+    // (up to 5 s) only runs with time to spare.
     let indexnow: PingResult | null = null;
     try {
-      if (Date.now() - started < 48_000) indexnow = await pingIndexNow(Date.now());
+      const elapsed = Date.now() - started;
+      if (elapsed < 48_000) indexnow = await pingIndexNow(Date.now(), { sitemap: elapsed < 40_000 });
     } catch (e) {
       console.warn("[cron/rollup] indexnow ping failed:", e);
     }

@@ -1,8 +1,11 @@
-// The daily IndexNow ping, run at the end of /api/cron/rollup: new
-// /flight pages from the last two days and every blog post, minus what
-// was already submitted (a KV set), in one POST. Best effort: it never
-// throws, it times out after 8 s, and it only runs on the production
-// deploy so previews never ping for a host they do not serve.
+// The daily IndexNow ping, run at the end of /api/cron/rollup: every URL
+// in the live sitemap (hub, plane, road, town, agency pages and recent
+// flights), plus new /flight pages from the last two days and every blog
+// post, minus what was already submitted (a KV set), in one POST. Each
+// URL is sent once, the day it first appears. Best effort: it never
+// throws, the sitemap read times out after 5 s and the POST after 8 s,
+// and it only runs on the production deploy so previews never ping for a
+// host they do not serve.
 //
 // The set only grows by URLs IndexNow accepted, so a failed POST is
 // retried on the next run.
@@ -13,11 +16,12 @@ import { loadHistory } from "../history";
 import { parseHistoryQuery } from "../history-core";
 import { formatTs } from "../time";
 import { getAllPosts } from "../blog";
-import { buildIndexNowPayloads, indexNowAccepted, INDEXNOW_ENDPOINT, normalizeUrls } from "./indexnow";
-import { absUrl } from "./site";
+import { buildIndexNowPayloads, indexNowAccepted, INDEXNOW_ENDPOINT, normalizeUrls, parseSitemapLocs } from "./indexnow";
+import { absUrl, SITE_URL } from "./site";
 
 const DAY_MS = 86_400_000;
 const TIMEOUT_MS = 8_000;
+const SITEMAP_TIMEOUT_MS = 5_000;
 /** Flights from this many Pacific days back (today included). */
 const FLIGHT_DAYS = 2;
 
@@ -74,6 +78,24 @@ async function recentFlightUrls(nowMs: number): Promise<string[]> {
   return r.body.sessions.map((s) => absUrl(`/flight/${s.tail}/${s.id}`));
 }
 
+/**
+ * Every <loc> in the live sitemap, read from the production origin (an
+ * edge-cached ISR response), so the ping covers exactly what the sitemap
+ * lists. Any failure is an empty list: the flight and blog candidates
+ * still go out.
+ */
+export async function sitemapUrls(
+  get: (url: string, init: RequestInit) => Promise<{ ok: boolean; text(): Promise<string> }>,
+): Promise<string[]> {
+  try {
+    const r = await get(`${SITE_URL}/sitemap.xml`, { signal: AbortSignal.timeout(SITEMAP_TIMEOUT_MS) });
+    if (!r.ok) return [];
+    return parseSitemapLocs(await r.text());
+  } catch {
+    return [];
+  }
+}
+
 function blogUrls(): string[] {
   try {
     return getAllPosts().map((p) => absUrl(`/blog/${p.slug}`));
@@ -82,8 +104,14 @@ function blogUrls(): string[] {
   }
 }
 
-/** The cron's entry point. Never throws. */
-export async function pingIndexNow(nowMs: number = Date.now()): Promise<PingResult> {
+/**
+ * The cron's entry point. Never throws. `sitemap: false` skips the
+ * sitemap read when the rollup has little time left.
+ */
+export async function pingIndexNow(
+  nowMs: number = Date.now(),
+  opts: { sitemap?: boolean } = {},
+): Promise<PingResult> {
   if (process.env.VERCEL_ENV !== "production") return { ok: false, skipped: "not_production" };
   if (!hasKv()) return { ok: false, skipped: "no_kv" };
   try {
@@ -93,8 +121,11 @@ export async function pingIndexNow(nowMs: number = Date.now()): Promise<PingResu
       smismember: (key, members) => redis.smismember(key, members) as Promise<(0 | 1)[]>,
       sadd: (key, ...members) => redis.sadd(key, members[0]!, ...members.slice(1)),
     };
-    const flights = await recentFlightUrls(nowMs).catch(() => [] as string[]);
-    const urls = [...blogUrls(), ...flights];
+    const [flights, listed] = await Promise.all([
+      recentFlightUrls(nowMs).catch(() => [] as string[]),
+      opts.sitemap === false ? Promise.resolve([] as string[]) : sitemapUrls(fetch),
+    ]);
+    const urls = [...blogUrls(), ...flights, ...listed];
     const res = await submitNew(set, urls, (url, init) =>
       fetch(url, { ...init, signal: AbortSignal.timeout(TIMEOUT_MS) }),
     );
