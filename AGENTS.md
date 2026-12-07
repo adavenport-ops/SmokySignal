@@ -48,9 +48,16 @@ Audience: Puget Sound motorcyclists. Brand voice: dark theme, mono numerics,
   `use context7` to the prompt. Context7 fetches current docs into the
   model's context — beats relying on training-cutoff knowledge.
 
-### Continuous testing surfaces (P20 wired)
+### Continuous testing surfaces (P20 wired, all off since 2026-11-19)
 
-Four GitHub Actions / spec layers run in addition to `npm run verify-prod`:
+**State as of 2026-12-07:** all nine workflows in `.github/workflows/` are
+disabled (eight manually, `deploy-watchdog.yml` by inactivity); the last
+Actions run was 2026-11-19. Decision 2026-12-05: no CI on this repo. The
+gate is `npm run preflight` (secret scan, voice gate, typecheck, lint,
+tests, build) before every merge, then the Vercel build. Nothing below
+runs until someone re-enables it.
+
+Four GitHub Actions / spec layers, when enabled, run in addition to `npm run verify-prod`:
 
 - **Voice gate** (`.github/workflows/voice-gate.yml`) — every PR. Pure
   regex/wordlist (no LLM, no auth) checking rider-facing copy against
@@ -179,7 +186,9 @@ and claim 62 asserts the gate itself.
   `/api/health` reports `snapshot_age_s` and `last_refresh_age_s`. The
   GitHub `heartbeat.yml` workflow (and `last_heartbeat_*` fields) was
   retired; it never had its KV secrets.
-- Feed-down alerting: `.github/workflows/feed-health.yml` (hourly) reads
+- Feed-down alerting (disabled with the rest of Actions since 2026-11-19, so
+  nothing alerts on a dead feed today; `/api/health` and the beacon are the
+  checks): `.github/workflows/feed-health.yml` (hourly) reads
   `/api/health` and opens one `infra-alert` issue when `ok` is false,
   `snapshot_age_s` > 600, `feeds.fi` is not ok, or `kv` is not ok, then
   closes it on recovery. Rules: `.github/scripts/feed-health.mjs`.
