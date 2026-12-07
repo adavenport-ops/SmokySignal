@@ -87,6 +87,7 @@ about current code were checked against main at f2e2f44. -->
 - **Acceptance:** a ground row on a known field with ground speed of 4 kt or more on two ticks shows a "warming up" line; it never flips SMOKEY UP, never pushes and never starts a track; run-ups in place stay silent; fixture tests. Risk to check first: how often the aggregators see ground rows at KOLM and the other bases at all.
 - **Blog line:** When a Smokey starts taxiing, the home screen says so before it is in the air.
 - **Status (2026-12-06, CC):** Parked. The risk check came back poor: in public `/api/history` for 2026-11-22..12-05, 102 flights, only 5 start at null/0 ft and 35 start under 500 ft. The community feeders rarely hear a Smokey on the ramp at its base, so the note would almost never fire. Revisit if the home receiver or a feeder near KOLM starts seeing ground rows.
+- **Blocked:** parked on the risk check above (2026-12-06); the weekly job skips it until ground rows show up.
 
 ### B34c · Region-scoped history, hot zones, forecast and alerts
 - **Size:** M
@@ -96,6 +97,7 @@ about current code were checked against main at f2e2f44. -->
 
 ### B43 · National map and every-state pages
 - **Status (2026-12-06, Alex):** Blocked. Rollout stays WA, OR and ID for now; no national push.
+- **Blocked:** Alex, 2026-12-06: no national push; rollout stays WA, OR and ID.
 - **Why:** The goal is every state. Once tracking is by tail (B30) and registries are pulled (B31), each state can show its active aircraft without a hand-built region.
 - **Route:** `/states`
 - **Size:** M
@@ -111,6 +113,7 @@ about current code were checked against main at f2e2f44. -->
 - **Files:** `docs/research/`
 - **Acceptance:** run the B31 pipeline for OR, ID, CO, OH, MO, MN, FL; sample the live feeds by hex for 7 days; a table of tails found, hours airborne and share hidden (LADD or PIA); a recommended launch order.
 - **Blog line:** We checked which states' patrol aircraft actually fly and broadcast, before promising any.
+- **Scope (2026-12-07):** OR and ID only while the rollout stays WA, OR and ID (Alex, 2026-12-06); CO, OH, MO, MN and FL wait.
 - **Note (2026-11-23, #203 review):** the 22 ID USDA Forest Service "FIRE & AVIATION" rows classify as `natural_resources`, which `lib/seed.ts` maps to mission `unknown`; map them to wildfire before any state loader is wired in.
 
 ### B33 · Infra check before more states
