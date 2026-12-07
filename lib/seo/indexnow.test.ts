@@ -161,3 +161,24 @@ test("daily ping: skips what was sent, records only what IndexNow accepted", asy
   assert.deepEqual(bad, { candidates: 1, submitted: 0, status: 403 });
   assert.equal(set.members.size, before);
 });
+
+test("daily ping: sitemap URLs come from the live sitemap, any failure is an empty list", async () => {
+  const { sitemapUrls } = await import("./indexnow-server");
+  const seen: string[] = [];
+  const xml = `<urlset><url><loc>${S}/</loc></url><url><loc>${S}/near/fife</loc></url></urlset>`;
+  assert.deepEqual(
+    await sitemapUrls(async (url) => {
+      seen.push(url);
+      return { ok: true, text: async () => xml };
+    }),
+    [`${S}/`, `${S}/near/fife`],
+  );
+  assert.deepEqual(seen, [`${S}/sitemap.xml`]);
+  assert.deepEqual(await sitemapUrls(async () => ({ ok: false, text: async () => xml })), []);
+  assert.deepEqual(
+    await sitemapUrls(async () => {
+      throw new Error("timeout");
+    }),
+    [],
+  );
+});

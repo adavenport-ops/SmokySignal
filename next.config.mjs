@@ -20,6 +20,11 @@
 // Dev additionally needs 'unsafe-eval' for React Refresh.
 // Vercel preview deploys inject the vercel.live comments toolbar; allow
 // it there only (VERCEL_ENV is set at build time on Vercel).
+// Canonical origin (lib/seo/site.ts SITE_URL) and the alias hosts that
+// redirect to it, as a regex Next anchors (^...$) against the Host name.
+export const CANONICAL_ORIGIN = "https://www.smokysignal.app";
+export const ALIAS_HOSTS = "(?:www\\.)?smokeysignal\\.app";
+
 const isDev = process.env.NODE_ENV !== "production";
 const isPreview = process.env.VERCEL_ENV === "preview";
 const live = isPreview ? " https://vercel.live" : "";
@@ -99,6 +104,17 @@ const nextConfig = {
   // redirects keep already-installed PWAs from breaking.
   async redirects() {
     return [
+      // The misspelt alias (smokeysignal.app, www or apex) served the whole
+      // site with a 200, and Bing indexed it as a second copy. Page
+      // requests 308 to the canonical host. /api/, /_next/ and /sw.js stay
+      // served there so an app already installed on the alias keeps its
+      // service worker, push and polling until its next page load moves it.
+      {
+        source: "/:path((?!api/|_next/|sw\\.js$).*)",
+        has: [{ type: "host", value: ALIAS_HOSTS }],
+        destination: `${CANONICAL_ORIGIN}/:path`,
+        permanent: true,
+      },
       // Navigation pass: /dash and /activity merged into /flights.
       // Next passes the incoming query through, so /dash?mock=up lands
       // on /flights?tab=now&mock=up. Not permanent, so browsers don't
