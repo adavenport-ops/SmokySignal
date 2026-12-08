@@ -27,15 +27,7 @@ exclamation marks, none of the voice-gate words).
 
 ## This week
 
-### B57 · Dead-zone honesty: cached cameras in a dead zone
-- **Route:** `/glance`
-- **Why:** SR-410 past Greenwater, US-2 past Index and Hood Canal lose signal for half an hour. Ride mode now says so (B57a, #264); the fixed-camera callouts still need the camera list in hand when the signal goes. (AG, sharpened)
-- **Size:** S
-- **One weekly run:** yes
-- **Files:** `public/sw.js`, `lib/camera-callouts.ts`, `app/glance/GlanceView.tsx`
-- **Acceptance:** with CAMERAS ON, the speed and red-light camera list is kept on the phone, stamped with its OSM fetch date, and callouts keep working offline; the cache is replaced when the dataset date changes; aircraft JSON is never cached; tested with the network off in dev.
-- **Blog line:** Lose signal on a mountain road and the camera callouts keep working, while the sky is called unknown, not clear.
-- **Picked:** 2026-12-07 (Monday run). decision: keep the list in localStorage on the ride screen, not in `public/sw.js`, because the worker's rule is to never cache `/api/*` or `.json`, and the list only matters to Ride mode.
+_Nothing picked yet._
 
 ## Roadmap
 
@@ -276,11 +268,13 @@ One line each; expand into a full item before building. AG = Antigravity, CC = C
 - Relay corridor filters and a "pattern started" event for club channels; overlaps B01 (AG)
 - Night dim and eco polling on /glance: red or amber on black, 45 s polls while clear, back to 15 s the moment a bird is up (AG)
 - Weather hold line: "ceiling 700 ft at Olympia; on days like this the birds flew 2 of 41", from an IEM METAR backfill on helm (CC)
+- B57 follow-up: with no camera copy on the phone and a connection that hangs without going offline, retry /api/cameras every 30 s instead of waiting for the online event (CC, from the #297 review)
 - Season log on the phone: ride summaries folded across rides ("41 rides, Smokey up on 12"), never sent (CC)
 
 ## Shipped
 
 <!-- The weekly job prepends one line per shipped item: - YYYY-MM-DD · B0x · Title · #PR -->
+- 2026-12-07 · B57 · Dead-zone honesty: camera list kept on the phone for Ride mode callouts · #297
 - 2026-12-06 · B37 · State pages for Washington, Oregon and Idaho · #291
 - 2026-12-06 · B63b · Usual orbit length per road on circling pages · #290
 - 2026-12-06 · B67 · WSDOT highway alerts near a circling bird · #289
