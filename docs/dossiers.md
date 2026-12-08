@@ -51,3 +51,21 @@ Before setting `"reviewed": true` on a file:
 Hand facts are the place for what the FAA cannot say: the program it
 flies for, when the agency bought it, what it carries (FLIR, downlink),
 with the agency page or a news report as the source.
+
+## Hand facts log
+
+Each run that adds hand facts records what it read and what it left out.
+Files stay `"reviewed": false` until a person works the checklist above.
+
+- 2026-12-07 (Monday run): one hand fact each on the seven WSP Aviation
+  Section tails (N2446X, N305DK, N646JS, N823EG, N102LP, N305RC, N207HB),
+  all from the Joint Transportation Committee's *WSP Cessna Fleet
+  Evaluation* (November 2022, leg.wa.gov), which names N2446X and N305DK
+  as the two 206s, N102LP as the 182 with the lowest airframe hours and
+  N305RC as one of the two with the highest. Text checked against the PDF.
+  Each of these files already held four script facts, so one hand fact
+  fills it. Left for a later run: King County N422CT (the agency page
+  lists Guardian One's equipment; its Medium post returns 403), Spokane
+  N509DV and N509JS (Spokesman-Review and HeliHub read only through a
+  summary, quotes not yet checked) and Pierce N9446P and N7561N
+  (piercecountywa.gov returns 403 to scripts).
