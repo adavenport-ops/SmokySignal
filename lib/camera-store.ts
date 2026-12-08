@@ -67,6 +67,9 @@ export function callableFromGeoJson(body: unknown): StoredCameras | null {
     const cam = cameraOf(raw.properties?.id, raw.properties?.kind, c[1], c[0], raw.properties?.dirs);
     if (cam) cameras.push(cam);
   }
+  // An empty list or the epoch fallback (lib/cameras-data.ts, no dated
+  // file) must never overwrite a good copy: callouts would go quiet.
+  if (cameras.length === 0 || Date.parse(b.fetched) <= 0) return null;
   return { fetched: b.fetched, cameras };
 }
 
@@ -100,10 +103,19 @@ export function parseStored(raw: string | null): StoredCameras | null {
   return { fetched: o.fetched, cameras };
 }
 
-/** A fetched list replaces the stored one when its dataset date differs. */
+/**
+ * A fetched list replaces the stored one when its dataset is newer. An
+ * older one (a stale CDN copy) never rolls the phone back.
+ */
 export function shouldReplace(stored: StoredCameras | null, fresh: StoredCameras): boolean {
-  return !stored || stored.fetched !== fresh.fetched;
+  return !stored || Date.parse(fresh.fetched) > Date.parse(stored.fetched);
 }
+
+/** How long Ride mode waits for /api/cameras before using the phone copy, ms. */
+export const CAMERA_FETCH_TIMEOUT_MS = 8000;
+
+/** Shown when there is no signal and no copy on the phone yet. */
+export const NO_CAMERA_LIST_LINE = "No signal and no camera map on this phone yet. Camera callouts start once the map loads.";
 
 const PT_DATE = new Intl.DateTimeFormat("sv-SE", {
   timeZone: "America/Los_Angeles",

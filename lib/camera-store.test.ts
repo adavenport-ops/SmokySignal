@@ -70,6 +70,14 @@ test("shouldReplace only when the dataset date changes", () => {
   assert.equal(shouldReplace(null, a), true);
   assert.equal(shouldReplace(a, { ...a }), false);
   assert.equal(shouldReplace(a, b), true);
+  // an older dataset (stale CDN copy) never rolls the phone back
+  assert.equal(shouldReplace(b, a), false);
+});
+
+test("callableFromGeoJson refuses an empty list or the epoch fallback date", () => {
+  assert.equal(callableFromGeoJson({ ...body, features: [] }), null);
+  assert.equal(callableFromGeoJson({ ...body, features: [body.features[2]] }), null);
+  assert.equal(callableFromGeoJson({ ...body, fetched: new Date(0).toISOString() }), null);
 });
 
 test("cameraListLine names the count and the Pacific map date", () => {

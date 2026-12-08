@@ -44,7 +44,9 @@ import {
 } from "@/lib/camera-callouts";
 import type { Camera } from "@/lib/cameras";
 import {
+  CAMERA_FETCH_TIMEOUT_MS,
   CAMERA_STORE_KEY,
+  NO_CAMERA_LIST_LINE,
   callableFromGeoJson,
   cameraListLine,
   parseStored,
@@ -343,7 +345,7 @@ export function GlanceView({
   // page or turns them on in a dead zone; a newer dataset replaces it.
   const [camsOn, setCamsOn] = useState(false);
   const [cams, setCams] = useState<Camera[]>([]);
-  const [camList, setCamList] = useState<{ list: StoredCameras; fromPhone: boolean } | null>(null);
+  const [camList, setCamList] = useState<{ list: StoredCameras; fromPhone: boolean } | "none" | null>(null);
   const camState = useRef<CameraCalloutState>(INITIAL_CAMERA_STATE);
   const lastFix = useRef<{ lat: number; lon: number } | null>(null);
   const lastFixAt = useRef<number>(0);
@@ -358,6 +360,7 @@ export function GlanceView({
   useEffect(() => {
     if (!camsOn) return;
     let dead = false;
+    let ctrl: AbortController | null = null;
     let stored: StoredCameras | null = null;
     try {
       stored = parseStored(window.localStorage.getItem(CAMERA_STORE_KEY));
@@ -365,36 +368,53 @@ export function GlanceView({
       // storage blocked: network only
     }
     if (stored) {
+      // Callouts work from the phone copy at once; the line says which map
+      // once the network has answered or timed out.
       setCams(stored.cameras);
       setCamList({ list: stored, fromPhone: false });
     }
     const fallBackToPhone = () => {
-      if (!dead && stored) setCamList({ list: stored, fromPhone: true });
+      if (dead) return;
+      if (stored) {
+        setCams(stored.cameras);
+        setCamList({ list: stored, fromPhone: true });
+      } else {
+        setCamList("none");
+      }
     };
-    const load = () =>
-      fetch("/api/cameras")
+    const load = () => {
+      ctrl?.abort();
+      const mine = new AbortController();
+      ctrl = mine;
+      const timer = window.setTimeout(() => mine.abort(), CAMERA_FETCH_TIMEOUT_MS);
+      fetch("/api/cameras", { signal: mine.signal })
         .then((r) => (r.ok ? r.json() : null))
         .then((j) => {
-          if (dead) return;
+          if (dead || ctrl !== mine) return;
           const fresh = callableFromGeoJson(j);
           if (!fresh) return fallBackToPhone();
           if (shouldReplace(stored, fresh)) {
+            stored = fresh;
             try {
               window.localStorage.setItem(CAMERA_STORE_KEY, serializeStored(fresh));
             } catch {
-              // storage full or blocked: this page only
+              // storage full or blocked: kept for this page only
             }
-            stored = fresh;
           }
-          setCams(fresh.cameras);
-          setCamList({ list: fresh, fromPhone: false });
+          setCams(stored!.cameras);
+          setCamList({ list: stored!, fromPhone: false });
         })
-        .catch(fallBackToPhone);
-    void load();
+        .catch(() => {
+          if (ctrl === mine) fallBackToPhone();
+        })
+        .finally(() => window.clearTimeout(timer));
+    };
+    load();
     // Signal back after a dead zone: check for a newer map.
     window.addEventListener("online", load);
     return () => {
       dead = true;
+      ctrl?.abort();
       window.removeEventListener("online", load);
     };
   }, [camsOn]);
@@ -594,7 +614,12 @@ export function GlanceView({
         </section>
       )}
 
-      {mounted && riding && camsOn && camList && (
+      {mounted && riding && camsOn && camList === "none" && (
+        <p className={s.rideNote} data-testid="ride-camera-list" data-from="none">
+          {NO_CAMERA_LIST_LINE}
+        </p>
+      )}
+      {mounted && riding && camsOn && camList && camList !== "none" && (
         <p className={s.rideNote} data-testid="ride-camera-list" data-from={camList.fromPhone ? "phone" : "network"}>
           {cameraListLine(camList.list, camList.fromPhone)
             .split(/(\d{4}-\d{2}-\d{2})/)
