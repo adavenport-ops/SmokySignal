@@ -4381,3 +4381,76 @@ test.describe("p14 live-prod audit · sat-nav camera files", () => {
     expect(pass).toBe(true);
   });
 });
+
+test.describe("p14 live-prod audit · dead-zone cameras", () => {
+  test("119. Ride mode keeps the camera list on the phone and calls out from it when /api/cameras is unreachable (B57)", async ({ browser }) => {
+    // Local-only: the list is a localStorage key; nothing is written server-side.
+    // The rider point sits by a mapped speed camera in Lynnwood (OSM n10098451891);
+    // geolocation stays in the browser, nothing about it is sent.
+    const ctx = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+      geolocation: { latitude: 47.8165, longitude: -122.2923 },
+      permissions: ["geolocation"],
+    });
+    try {
+      const page = await ctx.newPage();
+      await page.addInitScript(() => {
+        (window as unknown as { __said: string[] }).__said = [];
+        if ("speechSynthesis" in window)
+          window.speechSynthesis.speak = (u: SpeechSynthesisUtterance) => {
+            (window as unknown as { __said: string[] }).__said.push(u.text);
+          };
+        window.localStorage.setItem("ss_ride_camera_callouts", "1");
+      });
+      const r = await page.goto("/glance", { waitUntil: "load" });
+      await page.locator('[data-testid="ride-mode-start"]').click();
+      const line = page.locator('[data-testid="ride-camera-list"]');
+      await line.waitFor({ state: "visible", timeout: 8000 });
+      const online = { from: await line.getAttribute("data-from"), text: (await line.innerText()).trim() };
+      const kept = await page.evaluate(() => {
+        const raw = window.localStorage.getItem("ss_ride_cameras_v1");
+        const j = raw ? JSON.parse(raw) : null;
+        const sky = /"aircraft"|"airborne"/.test(raw ?? "") ? ["ss_ride_cameras_v1"] : [];
+        return { fetched: j?.fetched ?? null, n: Array.isArray(j?.cameras) ? j.cameras.length : 0, sky };
+      });
+      await page.locator('[data-testid="ride-mode-stop"]').click();
+      // Dead zone: the camera endpoint cannot be reached (routing also bypasses the HTTP cache).
+      await page.route("**/api/cameras*", (route) => route.abort("internetdisconnected"));
+      await page.reload({ waitUntil: "load" });
+      await page.locator('[data-testid="ride-mode-start"]').click().catch(() => {});
+      await page.locator('[data-testid="ride-camera-list"][data-from="phone"]').waitFor({ state: "visible", timeout: 8000 }).catch(() => {});
+      const offline = {
+        from: await line.getAttribute("data-from").catch(() => null),
+        text: (await line.innerText().catch(() => "")).trim(),
+      };
+      const spoke = await page
+        .waitForFunction(() => (window as unknown as { __said: string[] }).__said.some((t) => /camera/i.test(t)), null, { timeout: 25000 })
+        .then(() => true)
+        .catch(() => false);
+      const said = await page.evaluate(() => (window as unknown as { __said: string[] }).__said);
+      const screenshot = await shot(page, "119-dead-zone-cameras");
+      await page.locator('[data-testid="ride-mode-stop"]').click().catch(() => {});
+      const pass =
+        r?.status() === 200 &&
+        online.from === "network" &&
+        /^Camera map of \d{4}-\d{2}-\d{2}: \d+ speed and red-light/.test(online.text) &&
+        kept.fetched != null &&
+        kept.n > 0 &&
+        kept.sky.length === 0 &&
+        offline.from === "phone" &&
+        spoke &&
+        /^No signal\. Calling out from the camera map of \d{4}-\d{2}-\d{2} on this phone\.$/.test(offline.text);
+      record({
+        claim: "Ride mode keeps the speed and red-light camera list on the phone, stamped with its map date, and calls out from it when /api/cameras is unreachable; no aircraft JSON is kept",
+        category: pass ? "working_as_designed" : "unshipped",
+        pass,
+        evidence: `HTTP ${r?.status()} · online=${JSON.stringify(online)} kept=${JSON.stringify(kept)} offline=${JSON.stringify(offline)} said=${JSON.stringify(said)}`,
+        screenshot,
+      });
+      expect(pass).toBe(true);
+    } finally {
+      await ctx.close();
+    }
+  });
+});

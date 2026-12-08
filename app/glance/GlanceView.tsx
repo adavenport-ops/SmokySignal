@@ -43,6 +43,17 @@ import {
   type CameraCalloutState,
 } from "@/lib/camera-callouts";
 import type { Camera } from "@/lib/cameras";
+import {
+  CAMERA_FETCH_TIMEOUT_MS,
+  CAMERA_STORE_KEY,
+  NO_CAMERA_LIST_LINE,
+  callableFromGeoJson,
+  cameraListLine,
+  parseStored,
+  serializeStored,
+  shouldReplace,
+  type StoredCameras,
+} from "@/lib/camera-store";
 import { MIN_GAP_MS } from "@/lib/ride-callouts";
 import { countsAsSmokey } from "@/lib/mission";
 import {
@@ -329,9 +340,12 @@ export function GlanceView({
   ]);
 
   // Camera callouts (lib/camera-callouts.ts): off by default, speed and
-  // red-light cameras only, fetched once when the rider turns them on.
+  // red-light cameras only. The list is kept on the phone (B57,
+  // lib/camera-store.ts) so callouts keep working when the rider reopens the
+  // page or turns them on in a dead zone; a newer dataset replaces it.
   const [camsOn, setCamsOn] = useState(false);
   const [cams, setCams] = useState<Camera[]>([]);
+  const [camList, setCamList] = useState<{ list: StoredCameras; fromPhone: boolean } | "none" | null>(null);
   const camState = useRef<CameraCalloutState>(INITIAL_CAMERA_STATE);
   const lastFix = useRef<{ lat: number; lon: number } | null>(null);
   const lastFixAt = useRef<number>(0);
@@ -344,28 +358,66 @@ export function GlanceView({
     }
   }, []);
   useEffect(() => {
-    if (!camsOn || cams.length > 0) return;
+    if (!camsOn) return;
     let dead = false;
-    fetch("/api/cameras")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((j) => {
-        if (dead || !j?.features) return;
-        const list: Camera[] = [];
-        for (const f of j.features as Array<{ properties: { id: string; kind: Camera["kind"]; dirs?: string }; geometry: { coordinates: [number, number] } }>) {
-          const kind = f.properties.kind;
-          if (kind !== "speed" && kind !== "red_light") continue;
-          const cam: Camera = { id: f.properties.id, kind, lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0] };
-          // dirs is "0;180" in degrees; parseDirections reads it back for "facing you" (B48).
-          if (f.properties.dirs) cam.direction = f.properties.dirs;
-          list.push(cam);
-        }
-        setCams(list);
-      })
-      .catch(() => {});
+    let ctrl: AbortController | null = null;
+    let stored: StoredCameras | null = null;
+    try {
+      stored = parseStored(window.localStorage.getItem(CAMERA_STORE_KEY));
+    } catch {
+      // storage blocked: network only
+    }
+    if (stored) {
+      // Callouts work from the phone copy at once; the line says which map
+      // once the network has answered or timed out.
+      setCams(stored.cameras);
+      setCamList({ list: stored, fromPhone: false });
+    }
+    const fallBackToPhone = () => {
+      if (dead) return;
+      if (stored) {
+        setCams(stored.cameras);
+        setCamList({ list: stored, fromPhone: true });
+      } else {
+        setCamList("none");
+      }
+    };
+    const load = () => {
+      ctrl?.abort();
+      const mine = new AbortController();
+      ctrl = mine;
+      const timer = window.setTimeout(() => mine.abort(), CAMERA_FETCH_TIMEOUT_MS);
+      fetch("/api/cameras", { signal: mine.signal })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((j) => {
+          if (dead || ctrl !== mine) return;
+          const fresh = callableFromGeoJson(j);
+          if (!fresh) return fallBackToPhone();
+          if (shouldReplace(stored, fresh)) {
+            stored = fresh;
+            try {
+              window.localStorage.setItem(CAMERA_STORE_KEY, serializeStored(fresh));
+            } catch {
+              // storage full or blocked: kept for this page only
+            }
+          }
+          setCams(stored!.cameras);
+          setCamList({ list: stored!, fromPhone: false });
+        })
+        .catch(() => {
+          if (ctrl === mine) fallBackToPhone();
+        })
+        .finally(() => window.clearTimeout(timer));
+    };
+    load();
+    // Signal back after a dead zone: check for a newer map.
+    window.addEventListener("online", load);
     return () => {
       dead = true;
+      ctrl?.abort();
+      window.removeEventListener("online", load);
     };
-  }, [camsOn, cams.length]);
+  }, [camsOn]);
   // Heading from the last two meaningful fixes.
   useEffect(() => {
     if (!rider) return;
@@ -560,6 +612,19 @@ export function GlanceView({
             DONE
           </button>
         </section>
+      )}
+
+      {mounted && riding && camsOn && camList === "none" && (
+        <p className={s.rideNote} data-testid="ride-camera-list" data-from="none">
+          {NO_CAMERA_LIST_LINE}
+        </p>
+      )}
+      {mounted && riding && camsOn && camList && camList !== "none" && (
+        <p className={s.rideNote} data-testid="ride-camera-list" data-from={camList.fromPhone ? "phone" : "network"}>
+          {cameraListLine(camList.list, camList.fromPhone)
+            .split(/(\d{4}-\d{2}-\d{2})/)
+            .map((part, i) => (i % 2 ? <span key={i} style={{ whiteSpace: "nowrap" }}>{part}</span> : part))}
+        </p>
       )}
 
       {mounted && riding && (

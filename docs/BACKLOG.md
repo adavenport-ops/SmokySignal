@@ -27,7 +27,15 @@ exclamation marks, none of the voice-gate words).
 
 ## This week
 
-_Nothing picked yet._
+### B57 · Dead-zone honesty: cached cameras in a dead zone
+- **Route:** `/glance`
+- **Why:** SR-410 past Greenwater, US-2 past Index and Hood Canal lose signal for half an hour. Ride mode now says so (B57a, #264); the fixed-camera callouts still need the camera list in hand when the signal goes. (AG, sharpened)
+- **Size:** S
+- **One weekly run:** yes
+- **Files:** `public/sw.js`, `lib/camera-callouts.ts`, `app/glance/GlanceView.tsx`
+- **Acceptance:** with CAMERAS ON, the speed and red-light camera list is kept on the phone, stamped with its OSM fetch date, and callouts keep working offline; the cache is replaced when the dataset date changes; aircraft JSON is never cached; tested with the network off in dev.
+- **Blog line:** Lose signal on a mountain road and the camera callouts keep working, while the sky is called unknown, not clear.
+- **Picked:** 2026-12-07 (Monday run). decision: keep the list in localStorage on the ride screen, not in `public/sw.js`, because the worker's rule is to never cache `/api/*` or `.json`, and the list only matters to Ride mode.
 
 ## Roadmap
 
@@ -69,15 +77,6 @@ current month into full items here and ranks them.
 Antigravity review of this repo (agy CLI, Gemini 4 Neon, marked AG), rider and
 agency sources (WSP and WTSC releases, WSDOT APIs), and Claude (CC). Claims
 about current code were checked against main at f2e2f44. -->
-
-### B57 · Dead-zone honesty: cached cameras in a dead zone
-- **Route:** `/glance`
-- **Why:** SR-410 past Greenwater, US-2 past Index and Hood Canal lose signal for half an hour. Ride mode now says so (B57a, #264); the fixed-camera callouts still need the camera list in hand when the signal goes. (AG, sharpened)
-- **Size:** S
-- **One weekly run:** yes
-- **Files:** `public/sw.js`, `lib/camera-callouts.ts`, `app/glance/GlanceView.tsx`
-- **Acceptance:** with CAMERAS ON, the speed and red-light camera list is kept on the phone, stamped with its OSM fetch date, and callouts keep working offline; the cache is replaced when the dataset date changes; aircraft JSON is never cached; tested with the network off in dev.
-- **Blog line:** Lose signal on a mountain road and the camera callouts keep working, while the sky is called unknown, not clear.
 
 ### B62 · Warm-up note: transponder lit on the ramp
 - **Why:** A Smokey powers up and taxis 5 to 12 minutes before it leaves the ground. Ground rows arrive today (`alt_baro === "ground"` in `lib/adsb.ts`) and are folded into airborne false. A calm "warming up at Olympia" note is an early heads-up. (AG)
