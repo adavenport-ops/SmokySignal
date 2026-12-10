@@ -1,0 +1,53 @@
+{
+  "post": "2026-12-09-week-50",
+  "generatedAt": "2026-12-10T05:51:11.961Z",
+  "totalBytes": 172500,
+  "items": [
+    {
+      "id": "takeover-phone",
+      "kind": "screenshot",
+      "viewport": "phone",
+      "width": 780,
+      "height": 1688,
+      "displayWidth": 390,
+      "caption": "The takeover on a phone: range and a needle toward the bird, with location already allowed. Illustrative, from a local build with a mock sky.",
+      "alt": "Home screen covered edge to edge in orange: SMOKEY UP, a large range in nautical miles, a compass needle pointing at the bird, and an OK button.",
+      "illustrative": true,
+      "files": {
+        "webp": {
+          "path": "/blog/media/2026-12-09-week-50/takeover-phone.webp",
+          "bytes": 26474
+        },
+        "png": {
+          "path": "/blog/media/2026-12-09-week-50/takeover-phone.png",
+          "bytes": 55698
+        }
+      },
+      "source": "local build (fixtures) /?mock=up",
+      "capturedAt": "2026-12-10T05:51:07.150Z"
+    },
+    {
+      "id": "home-phone",
+      "kind": "screenshot",
+      "viewport": "phone",
+      "width": 780,
+      "height": 1688,
+      "displayWidth": 390,
+      "caption": "Home on smokysignal.app tonight: all clear, so the hero stays green and no takeover shows.",
+      "alt": "The SmokySignal home screen on a phone with the all-clear hero.",
+      "illustrative": false,
+      "files": {
+        "webp": {
+          "path": "/blog/media/2026-12-09-week-50/home-phone.webp",
+          "bytes": 47034
+        },
+        "png": {
+          "path": "/blog/media/2026-12-09-week-50/home-phone.png",
+          "bytes": 43294
+        }
+      },
+      "source": "https://www.smokysignal.app/",
+      "capturedAt": "2026-12-10T05:51:11.843Z"
+    }
+  ]
+}

@@ -27,15 +27,7 @@ exclamation marks, none of the voice-gate words).
 
 ## This week
 
-### B04 · Signature moment: bird-up takeover · 2026-12-09
-- **Route:** `/`
-- **Why:** The moment Smokey goes up should read across a parking lot: full-bleed orange edge, a 96 px readout, a needle toward the bird.
-- **Size:** S
-- **One weekly run:** yes
-- **Files:** `components/Glanceable.tsx`, `components/StatusPill.tsx`, a new `components/BirdUpTakeover.tsx`, `lib/tokens.ts` (read only)
-- **Acceptance:** shows for 8 s on an up transition while the page is visible, then settles to the normal hero; respects reduced motion; orange only on up; verified with `?mock=up` in dev.
-- **Blog line:** When the bird goes up, the home screen says so edge to edge, then gets out of the way.
-- **Pick (2026-12-09, weekly run):** decision: B04 because B34c has nothing to scope until a second region is lit (now marked Blocked), and B32 and B33 are research and platform items for the Monday data run (T1, T8).
+_Nothing picked yet._
 
 ## Roadmap
 
@@ -270,11 +262,13 @@ One line each; expand into a full item before building. AG = Antigravity, CC = C
 - Night dim and eco polling on /glance: red or amber on black, 45 s polls while clear, back to 15 s the moment a bird is up (AG)
 - Weather hold line: "ceiling 700 ft at Olympia; on days like this the birds flew 2 of 41", from an IEM METAR backfill on helm (CC)
 - B57 follow-up: with no camera copy on the phone and a connection that hangs without going offline, retry /api/cameras every 30 s instead of waiting for the online event (CC, from the #297 review)
+- Orange off the calm sky: the home "Learning the sky" card draws an orange rule while all clear, against the orange-only-on-up rule in `lib/tokens.ts` (CC, seen in the 2026-12-09 post shots)
 - Season log on the phone: ride summaries folded across rides ("41 rides, Smokey up on 12"), never sent (CC)
 
 ## Shipped
 
 <!-- The weekly job prepends one line per shipped item: - YYYY-MM-DD · B0x · Title · #PR -->
+- 2026-12-09 · B04 · Bird-up takeover: orange edge, range and needle for 8 s on a clear-to-up flip · #299
 - 2026-12-07 · B57 · Dead-zone honesty: camera list kept on the phone for Ride mode callouts · #297
 - 2026-12-06 · B37 · State pages for Washington, Oregon and Idaho · #291
 - 2026-12-06 · B63b · Usual orbit length per road on circling pages · #290

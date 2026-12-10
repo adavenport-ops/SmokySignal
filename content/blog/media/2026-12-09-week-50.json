@@ -1,0 +1,38 @@
+{
+  "post": "2026-12-09-week-50",
+  "shots": [
+    {
+      "id": "takeover-phone",
+      "kind": "screenshot",
+      "url": "/?mock=up",
+      "viewport": "phone",
+      "target": "local",
+      "illustrative": true,
+      "init": [
+        "speedWarningRider",
+        "quietPrompts"
+      ],
+      "steps": [
+        "waitfor [data-testid=takeover-needle]",
+        "wait 600"
+      ],
+      "caption": "The takeover on a phone: range and a needle toward the bird, with location already allowed. Illustrative, from a local build with a mock sky.",
+      "alt": "Home screen covered edge to edge in orange: SMOKEY UP, a large range in nautical miles, a compass needle pointing at the bird, and an OK button."
+    },
+    {
+      "id": "home-phone",
+      "kind": "screenshot",
+      "url": "/",
+      "viewport": "phone",
+      "init": [
+        "quietPrompts"
+      ],
+      "steps": [
+        "waitfor [data-testid=hero-headline]",
+        "wait 1500"
+      ],
+      "caption": "Home on smokysignal.app tonight: all clear, so the hero stays green and no takeover shows.",
+      "alt": "The SmokySignal home screen on a phone with the all-clear hero."
+    }
+  ]
+}
