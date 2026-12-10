@@ -38,7 +38,7 @@ test("Smokey 3 round trip from Olympia working I-5", () => {
   );
   assert.equal(
     n.description,
-    "Smokey 3 (N2446X) flew 1h 33m on 2026-11-28 from Olympia Regional and back, 12 loops over I-5 near Tacoma and I-5 near Lakewood. Track from public ADS-B.",
+    "Smokey 3 (N2446X) flew 1h 33m on 2026-11-28 at 17:29 PT from Olympia Regional and back, 12 loops over I-5 near Tacoma and I-5 near Lakewood.",
   );
 });
 

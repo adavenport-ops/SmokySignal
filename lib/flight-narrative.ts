@@ -235,6 +235,8 @@ export function narrateFlight(input: NarrativeInput): FlightNarrative | null {
 
 function describe(f: NarrativeFacts, inProgress: boolean): string {
   const date = formatTs(f.start_ts, "date");
+  // The start time keeps two short hops on the same day from sharing a description.
+  const time = formatTs(f.start_ts, "time");
   const dur = fmtDurationHuman(f.duration_s);
   const from = f.dep ? ` from ${f.dep.name}` : "";
   const to = inProgress ? ", still up" : f.arr ? (f.arr.id === f.dep?.id ? " and back" : ` to ${f.arr.name}`) : "";
@@ -250,7 +252,7 @@ function describe(f: NarrativeFacts, inProgress: boolean): string {
       ? `, ${plural(f.loops, "loop", "loops")} over ${f.worked[0]}`
       : `, ${plural(f.loops, "loop", "loops")}`
     : "";
-  const base = `${f.name} flew ${dur} on ${date}${from}${to}`;
+  const base = `${f.name} flew ${dur} on ${date} at ${time}${from}${to}`;
   const tail = " Track from public ADS-B.";
   return firstThatFits(
     [
