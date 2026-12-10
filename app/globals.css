@@ -136,6 +136,41 @@ body {
   }
 }
 
+/* Bird-up takeover (B04, components/BirdUpTakeover.tsx). The global
+   reduced-motion rule below flattens the fade. */
+@keyframes ss-takeover-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.ss-takeover {
+  animation: ss-fade 250ms ease-out;
+}
+.ss-takeover-out {
+  animation: ss-takeover-out 400ms ease-in forwards;
+  pointer-events: none;
+}
+.ss-takeover-readout {
+  font-size: 96px;
+}
+/* Short landscape screens (a phone on a handlebar mount): smaller readout
+   and needle so the column fits; the overlay scrolls if it still does not. */
+@media (max-height: 520px) {
+  .ss-takeover-readout {
+    font-size: 64px;
+  }
+  .ss-takeover-needle svg {
+    width: 64px;
+    height: 64px;
+  }
+  .ss-takeover-body {
+    gap: 8px !important;
+  }
+}
+
 /* OrbitMark (lib/brand/orbit.ts): SMIL ignores reduced motion, so the SVG
    carries the moving blip and the still mark, and exactly one shows. */
 .ss-orbit-still {

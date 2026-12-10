@@ -27,7 +27,15 @@ exclamation marks, none of the voice-gate words).
 
 ## This week
 
-_Nothing picked yet._
+### B04 · Signature moment: bird-up takeover · 2026-12-09
+- **Route:** `/`
+- **Why:** The moment Smokey goes up should read across a parking lot: full-bleed orange edge, a 96 px readout, a needle toward the bird.
+- **Size:** S
+- **One weekly run:** yes
+- **Files:** `components/Glanceable.tsx`, `components/StatusPill.tsx`, a new `components/BirdUpTakeover.tsx`, `lib/tokens.ts` (read only)
+- **Acceptance:** shows for 8 s on an up transition while the page is visible, then settles to the normal hero; respects reduced motion; orange only on up; verified with `?mock=up` in dev.
+- **Blog line:** When the bird goes up, the home screen says so edge to edge, then gets out of the way.
+- **Pick (2026-12-09, weekly run):** decision: B04 because B34c has nothing to scope until a second region is lit (now marked Blocked), and B32 and B33 are research and platform items for the Monday data run (T1, T8).
 
 ## Roadmap
 
@@ -83,6 +91,7 @@ about current code were checked against main at f2e2f44. -->
 ### B34c · Region-scoped history, hot zones, forecast and alerts
 - **Size:** M
 - **One weekly run:** yes
+- **Blocked:** 2026-12-09: only Washington is lit, so every rider's home state reads WA and there is no second region to scope or test against. Ships with B35 once the B32 check says Oregon and Idaho are worth lighting.
 - **Acceptance:** /, /radar, /forecast, /stats and push alerts read the rider's home state; a state switcher; WA unchanged; p14 claims for one non-WA region on a preview deploy.
 - **Blog line:** Each state gets its own sky: hot zones, history, forecast and alerts.
 
@@ -100,7 +109,7 @@ about current code were checked against main at f2e2f44. -->
 ### B32 · Research check: confirm the next states
 - **Why:** The 2026-11 research (`docs/research/us-police-aircraft-2026-11.md`) is mostly secondary sources. Confirm before building: who flies, how often, and whether they broadcast.
 - **Size:** S
-- **One weekly run:** yes
+- **One weekly run:** yes (Monday data run: the 7-day sample needs a start and a read a week later)
 - **Files:** `docs/research/`
 - **Acceptance:** run the B31 pipeline for OR, ID, CO, OH, MO, MN, FL; sample the live feeds by hex for 7 days; a table of tails found, hours airborne and share hidden (LADD or PIA); a recommended launch order.
 - **Blog line:** We checked which states' patrol aircraft actually fly and broadcast, before promising any.
@@ -110,7 +119,7 @@ about current code were checked against main at f2e2f44. -->
 ### B33 · Infra check before more states
 - **Why:** More states means more KV, more requests per tick and more push fan-out on a Vercel Hobby plan and one helm pinger.
 - **Size:** S
-- **One weekly run:** yes
+- **One weekly run:** yes (Monday data run, T8)
 - **Files:** `docs/ops/`, `lib/feed-budget.ts`
 - **Acceptance:** projected KV size, requests per day per feed, function invocations and push volume for 1, 3 and 8 states; the point at which Vercel Pro or a second pinger is needed; Upstash daily backup confirmed on.
 - **Blog line:** Behind the scenes: sizing the plumbing before the map gets bigger.
@@ -128,7 +137,7 @@ about current code were checked against main at f2e2f44. -->
 - **Route:** `/state/or`
 - **Size:** M
 - **One weekly run:** yes
-- **Blocked:** needs B34c and the B32 check (B34a shipped in #232; the /state/or and /state/id pages shipped with B37 in #291)
+- **Blocked:** needs the B32 check; B34c ships with it (B34a shipped in #232; the /state/or and /state/id pages shipped with B37 in #291)
 - **Acceptance:** OR and ID registries reviewed and loaded; both selectable; state landing pages with sourced facts (done in B37: extend, don't rebuild); SEO and llms.txt updated; blog post.
 - **Blog line:** Oregon and Idaho are on the map now, with their own skies and alerts.
 
@@ -149,14 +158,6 @@ about current code were checked against main at f2e2f44. -->
 - **Files:** `lib/push/types.ts`, `lib/push/validate.ts`, `lib/push/dispatcher.ts`, `lib/corridor.ts`, `app/(tabs)/settings/alerts/page.tsx`, `components/AlertsSettings.tsx`
 - **Acceptance:** a rider can pick one or more corridors in /settings/alerts; a takeoff or a pass within 2 nm of a picked corridor pushes, others do not; legacy prefs without corridors behave as before; node:test covers matching and validation.
 - **Blog line:** Alerts can follow your road now: pick I-5 or SR-167 and you only hear about the bird over it.
-
-### B04 · Signature moment: bird-up takeover
-- **Why:** The moment Smokey goes up should read across a parking lot: full-bleed orange edge, a 96 px readout, a needle toward the bird.
-- **Size:** S
-- **One weekly run:** yes
-- **Files:** `components/Glanceable.tsx`, `components/StatusPill.tsx`, a new `components/BirdUpTakeover.tsx`, `lib/tokens.ts` (read only)
-- **Acceptance:** shows for 8 s on an up transition while the page is visible, then settles to the normal hero; respects reduced motion; orange only on up; verified with `?mock=up` in dev.
-- **Blog line:** When the bird goes up, the home screen says so edge to edge, then gets out of the way.
 
 ### B05 · Signature moment: radar sweep
 - **Why:** An idle map looks frozen. A slow CB-radio sweep says the receiver is live without adding noise.

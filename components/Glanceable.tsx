@@ -25,6 +25,7 @@ import { AlertsResetBanner } from "./AlertsResetBanner";
 import { AlertsStateChip } from "./AlertsStateChip";
 import { IOSInstallPrompt } from "./IOSInstallPrompt";
 import { RideModeButton } from "./RideModeButton";
+import { BirdUpTakeover } from "./BirdUpTakeover";
 import { HomeMiniMap } from "./HomeMiniMap";
 import { ScreenAwakeToggle } from "./ScreenAwake";
 import { HomeRecent } from "./HomeRecent";
@@ -232,6 +233,7 @@ export function Glanceable({
       <div className="ss-home-grid">
         <div className="ss-home-col">
           <Hero status={status} />
+          <BirdUpTakeover status={status} rider={rider} demo={mockOn} />
 
           {weather && <WeatherLine weather={weather} hour12={hour12} />}
 
