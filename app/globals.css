@@ -136,6 +136,27 @@ body {
   }
 }
 
+/* Bird-up takeover (B04, components/BirdUpTakeover.tsx). The global
+   reduced-motion rule below flattens the fade and the needle swing. */
+@keyframes ss-takeover-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.ss-takeover {
+  animation: ss-fade 250ms ease-out;
+}
+.ss-takeover-out {
+  animation: ss-takeover-out 400ms ease-in forwards;
+  pointer-events: none;
+}
+.ss-takeover-needle {
+  transition: transform 600ms ease-out;
+}
+
 /* OrbitMark (lib/brand/orbit.ts): SMIL ignores reduced motion, so the SVG
    carries the moving blip and the still mark, and exactly one shows. */
 .ss-orbit-still {

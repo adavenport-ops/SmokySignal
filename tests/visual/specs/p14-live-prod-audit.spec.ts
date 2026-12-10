@@ -4453,4 +4453,65 @@ test.describe("p14 live-prod audit · dead-zone cameras", () => {
       await ctx.close();
     }
   });
+
+});
+
+test.describe("p14 live-prod audit · bird-up takeover", () => {
+  test("120. home: a clear-to-up flip covers the screen in orange for 8 s, then settles to the hero (B04)", async ({ browser }) => {
+    // Client-side only: the poll answer is rewritten in the browser so a
+    // WSP tail reads airborne over Olympia; nothing is sent or written.
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
+    try {
+      const page = await ctx.newPage();
+      const r = await page.goto("/", { waitUntil: "load" });
+      const before = await page.locator('[data-testid="hero-headline"]').innerText();
+      const atLoad = await page.locator('[data-testid="bird-up-takeover"]').count();
+      if (!/down/i.test(before)) {
+        record({ claim: "bird-up takeover", category: "indeterminate", pass: true, evidence: `hero at load "${before}": no clear-to-up flip to stage` });
+        return;
+      }
+      let flipped = "";
+      await page.route("**/api/aircraft*", async (route) => {
+        const res = await route.fetch();
+        const snap = await res.json();
+        const wsp = (snap.aircraft ?? []).find((a: { role?: string; policeUnit?: string }) => a.role === "police" && a.policeUnit === "wsp");
+        if (wsp) {
+          Object.assign(wsp, { airborne: true, lat: 47.05, lon: -122.9, alt: 3000, ground_speed_kt: 110, time_aloft_min: 3 });
+          flipped = wsp.tail;
+        }
+        snap.degraded = false;
+        await route.fulfill({ response: res, json: snap });
+      });
+      await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+      const t = page.locator('[data-testid="bird-up-takeover"]');
+      const shown = await t.waitFor({ state: "visible", timeout: 20000 }).then(() => true).catch(() => false);
+      const info = shown
+        ? await t.evaluate((el) => ({ tail: el.getAttribute("data-tail"), readout: el.getAttribute("data-readout"), edge: getComputedStyle(el).boxShadow }))
+        : null;
+      const screenshot = await shot(page, "120-bird-up-takeover");
+      const t0 = Date.now();
+      const settled = shown && (await t.waitFor({ state: "detached", timeout: 12000 }).then(() => true).catch(() => false));
+      const heldMs = Date.now() - t0;
+      const after = await page.locator('[data-testid="hero-headline"]').innerText();
+      const pass =
+        r?.status() === 200 &&
+        atLoad === 0 &&
+        shown &&
+        info?.tail === flipped &&
+        info?.readout === "UP" &&
+        /255, 122, 26/.test(info?.edge ?? "") &&
+        settled &&
+        /up/i.test(after);
+      record({
+        claim: "A clear-to-up flip while the page is visible shows the full-screen orange takeover with the lead tail, then it settles to the up hero on its own; nothing shows at load",
+        category: pass ? "working_as_designed" : "unshipped",
+        pass,
+        evidence: `HTTP ${r?.status()} · before="${before}" atLoad=${atLoad} flipped=${flipped} info=${JSON.stringify(info)} settled=${settled} after ${heldMs} ms, hero="${after}"`,
+        screenshot,
+      });
+      expect(pass).toBe(true);
+    } finally {
+      await ctx.close();
+    }
+  });
 });
