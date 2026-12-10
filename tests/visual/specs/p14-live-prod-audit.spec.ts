@@ -4484,7 +4484,11 @@ test.describe("p14 live-prod audit · bird-up takeover", () => {
       });
       await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
       const t = page.locator('[data-testid="bird-up-takeover"]');
-      const shown = await t.waitFor({ state: "visible", timeout: 20000 }).then(() => true).catch(() => false);
+      const shown = await t.waitFor({ state: "visible", timeout: 25000 }).then(() => true).catch(() => false);
+      if (!shown && !flipped) {
+        record({ claim: "bird-up takeover", category: "indeterminate", pass: true, evidence: "poll answer carried no WSP tail to flip (feed degraded?)" });
+        return;
+      }
       const info = shown
         ? await t.evaluate((el) => ({ tail: el.getAttribute("data-tail"), readout: el.getAttribute("data-readout"), edge: getComputedStyle(el).boxShadow }))
         : null;

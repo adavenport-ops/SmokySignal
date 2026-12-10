@@ -4,11 +4,13 @@
 // the page is visible, an orange edge and a 96 px readout cover the
 // screen for TAKEOVER_MS, with a needle toward the bird when the rider's
 // location is already granted. Then it fades back to the normal hero.
-// Tap anywhere, the OK button or Escape closes it early. Orange only on
-// up; reduced motion drops the fade and the needle swing (globals.css).
+// Tap anywhere, the OK button or Escape closes it early. It is a modal
+// dialog while it shows: focus moves to OK and goes back on close. Orange
+// only on up; reduced motion drops the fade (globals.css). Short
+// landscape screens (a handlebar mount) get a smaller readout and scroll.
 // Rules: lib/bird-up-takeover.ts.
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { SS_TOKENS, TAP_PREFERRED, TYPE } from "@/lib/tokens";
 import type { StatusKind, StatusState } from "@/lib/status";
 import type { GrantedPos } from "@/lib/hooks/useGrantedRiderPos";
@@ -31,6 +33,9 @@ export function BirdUpTakeover({ status, rider, demo = false }: Props) {
   const [open, setOpen] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const leadTail = status.lead?.aircraft.tail ?? null;
+  const okRef = useRef<HTMLButtonElement>(null);
+  const titleId = useId();
+  const lineId = useId();
 
   useEffect(() => {
     const p = prev.current;
@@ -57,14 +62,22 @@ export function BirdUpTakeover({ status, rider, demo = false }: Props) {
 
   useEffect(() => {
     if (!open) return;
+    const back = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    okRef.current?.focus({ preventScroll: true });
     const settle = setTimeout(() => setLeaving(true), TAKEOVER_MS);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setLeaving(true);
+      // One control in the dialog: Tab stays on it.
+      if (e.key === "Tab") {
+        e.preventDefault();
+        okRef.current?.focus({ preventScroll: true });
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => {
       clearTimeout(settle);
       window.removeEventListener("keydown", onKey);
+      if (back?.isConnected) back.focus({ preventScroll: true });
     };
   }, [open]);
 
@@ -85,7 +98,10 @@ export function BirdUpTakeover({ status, rider, demo = false }: Props) {
 
   return (
     <div
-      role="alert"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={titleId}
+      aria-describedby={lineId}
       data-testid="bird-up-takeover"
       data-tail={aircraft.tail}
       data-readout={readout.value}
@@ -97,10 +113,8 @@ export function BirdUpTakeover({ status, rider, demo = false }: Props) {
         inset: 0,
         zIndex: 1100,
         display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        gap: 14,
+        overflowY: "auto",
+        overscrollBehavior: "contain",
         padding:
           "max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom))",
         background: "rgba(11,13,16,0.97)",
@@ -109,20 +123,25 @@ export function BirdUpTakeover({ status, rider, demo = false }: Props) {
         cursor: "pointer",
       }}
     >
+      {/* margin auto centres the column when it fits and lets it scroll when it does not. */}
       <div
+        className="ss-takeover-body"
+        style={{ margin: "auto", display: "flex", flexDirection: "column", alignItems: "center", gap: 14 }}
+      >
+      <div
+        id={titleId}
         className="ss-eyebrow"
         style={{ color: SS_TOKENS.alert, fontSize: 13, letterSpacing: ".14em" }}
       >
         {status.pill}
-        {status.pillSub ? ` · ${status.pillSub.toUpperCase()}` : ""}
+        {status.alertCount > 1 ? ` · ${status.alertCount} BIRDS` : ""}
       </div>
 
       <div
-        className="ss-mono"
+        className="ss-mono ss-takeover-readout"
         data-testid="takeover-readout"
         style={{
           color: SS_TOKENS.alert,
-          fontSize: 96,
           fontWeight: 800,
           lineHeight: 1,
           letterSpacing: "-.04em",
@@ -153,6 +172,7 @@ export function BirdUpTakeover({ status, rider, demo = false }: Props) {
         )}
       </p>
       <p
+        id={lineId}
         data-testid="takeover-line"
         style={{ margin: 0, fontSize: TYPE.body, color: SS_TOKENS.fg1, lineHeight: 1.45, maxWidth: 320 }}
       >
@@ -163,6 +183,7 @@ export function BirdUpTakeover({ status, rider, demo = false }: Props) {
       </p>
 
       <button
+        ref={okRef}
         type="button"
         data-testid="takeover-dismiss"
         onClick={(e) => {
@@ -185,6 +206,7 @@ export function BirdUpTakeover({ status, rider, demo = false }: Props) {
       >
         OK
       </button>
+      </div>
     </div>
   );
 }
@@ -196,6 +218,7 @@ function Needle({ bearing, compass }: { bearing: number; compass: string }) {
       data-testid="takeover-needle"
       data-bearing={Math.round(bearing)}
       aria-hidden
+      className="ss-takeover-needle"
       style={{ display: "flex", alignItems: "center", gap: 12 }}
     >
       <svg width={96} height={96} viewBox="0 0 96 96">
@@ -203,7 +226,7 @@ function Needle({ bearing, compass }: { bearing: number; compass: string }) {
         <text x={48} y={16} textAnchor="middle" fontSize={12} fill={SS_TOKENS.fg1} fontFamily="inherit">
           N
         </text>
-        <g className="ss-takeover-needle" style={{ transform: `rotate(${bearing}deg)`, transformOrigin: "48px 48px" }}>
+        <g transform={`rotate(${bearing} 48 48)`}>
           <polygon points="48,20 56,52 48,46 40,52" fill={SS_TOKENS.alert} />
         </g>
         <circle cx={48} cy={48} r={3} fill={SS_TOKENS.fg1} />
