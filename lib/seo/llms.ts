@@ -24,7 +24,7 @@ import { CSV_PATH, ODBL_URL } from "./jsonld";
 type Link = { path: string; title: string; note: string };
 
 export const KEY_PAGES: readonly Link[] = [
-  { path: "/", title: "Home", note: "Is Smokey up right now: one status, the nearest aircraft, the last takeoff or landing." },
+  { path: "/", title: "Home", note: "Is Smokey up right now: one status, the nearest aircraft, the last takeoff or landing. When a patrol aircraft goes up while the page is open, the screen turns orange edge to edge for 8 seconds with its range and bearing (when location is already allowed), then settles back." },
   { path: "/radar", title: "Radar", note: "Live map of every tracked aircraft over Washington, with 30-day hot zones." },
   { path: "/circling", title: "What's circling", note: "Aircraft working a pattern right now, in plain words: who, what, which road, how long." },
   { path: "/seen", title: "Was that the plane I saw?", note: "Pick a time and place; lists every tracked aircraft that passed overhead and how close it came." },

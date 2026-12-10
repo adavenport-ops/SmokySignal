@@ -25,7 +25,7 @@ import {
 // Static, rebuilt every 10 minutes; every KV read goes through the data cache.
 export const revalidate = 600;
 
-const TITLE = "Weekend outlook: how the last eight Saturdays and Sundays went";
+const TITLE = "Weekend outlook: the last eight weekends";
 const DESCRIPTION =
   "How often the Washington State Patrol plane flew on recent weekends, the busiest hours and the roads it worked, from the flight log.";
 
